@@ -7,6 +7,7 @@
 Neix del *Vhal-Morn 3D* d'un alumne de l'Institut Els Tres Turons (Arenys de Mar).
 **Lliurament:** un sol fitxer `dist/grymbel.html` (~1,3 MB) que funciona sense connexió.
 **Versió actual:** 1.1 (desembre 2026).
+**Repositori:** `github.com/oriolbarber/MestresdAixa` · **Web:** GitHub Pages des de la carpeta `docs/` (`docs/index.html` portada, `docs/grymbel/` el joc).
 
 ---
 
@@ -14,7 +15,7 @@ Neix del *Vhal-Morn 3D* d'un alumne de l'Institut Els Tres Turons (Arenys de Mar
 
 ```bash
 npm install          # una sola vegada (three, esbuild, tipografies)
-node build.js        # munta dist/grymbel.html a partir de src/
+node build.js        # munta dist/grymbel.html i docs/grymbel/index.html a partir de src/
 ```
 
 - **No editis mai `dist/`**: es regenera sencer. Edita només `src/`.
