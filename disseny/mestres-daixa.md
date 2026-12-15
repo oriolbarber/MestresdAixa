@@ -1,7 +1,10 @@
-# Mestres d'Aixa · Document de disseny (esborrany 0.1)
+# Mestres d'Aixa · Document de disseny (esborrany 0.2)
 
 > Estat: **en disseny**. Les dades tècniques de fusteria (fustes, usos, eines, peces) són una primera proposta
 > i **les ha de validar l'Oriol** abans de programar-les. Marcades amb ⚑ les que cal revisar especialment.
+>
+> **Novetat 0.2:** §11 Personatges i §12 Com es juga (detall). Són propostes per discutir; tot el que és nou porta ⚑
+> fins que l'Oriol ho validi. S'han afegit les preguntes 6–12 al §10.
 
 ## 1. Idea en una frase
 Ets aprenent en una drassana de la costa: tales arbres, treballes la fusta, aconsegueixes eines i construeixes vaixells
@@ -107,3 +110,85 @@ Només això, i ben fet:
 3. Nivell de detall del muntatge: peça a peça o per fases?
 4. Ubicació: costa del Maresme real (Arenys, el Masnou) o un lloc inventat inspirat en ella?
 5. Es vol avaluar l'alumnat amb el joc (registre de partides) o és només de pràctica?
+6. Personatge: aprenent amb nom i aspecte triats pel jugador, o un personatge fix amb nom propi?
+7. Quins oficis del §11 hi han de ser a l'MVP? (Proposta, §12.6: mestre d'aixa i company aprenent; el ferrer si hi ha temps.)
+8. Els personatges són inventats o inspirats en mestres d'aixa reals de la zona (amb noms canviats)?
+9. Calendari de jornades (matí/tarda/vespre) o temps lliure sense rellotge?
+10. Els minijocs d'eina han de premiar la precisió (com un minijoc d'habilitat) o només triar bé l'eina i la fusta?
+11. Cal que es pugui treballar amb un company (serra de dos) en el mode local de dos jugadors, o només amb un NPC?
+12. Època: drassana tradicional (principis del s. XX) o actual amb eines elèctriques al final?
+
+## 11. Personatges (proposta 0.2 ⚑)
+Regla de disseny: **cada personatge ensenya una part de l'ofici** i obre eines, receptes o entrades del Còdex.
+Cap personatge és un enemic; els conflictes són d'ofici (presses, encàrrecs difícils, fusta escassa).
+
+### 11.1 Protagonista
+- **L'aprenent/a.** Arriba a la drassana sense saber-ne res. El jugador tria nom i aspecte (es reaprofita `Rig`). ⚑ preg. 6
+- Té tres **graus d'ofici**, que fan de nivell del joc: **aprenent → oficial → mestre d'aixa**.
+  El grau s'aconsegueix acabant vaixells que passen la prova al mar, no matant enemics.
+- No té vida ni combat. Té **energia de la jornada**: talar i serrar cansen; menjar i descansar la recuperen. ⚑
+
+### 11.2 Personatges de la drassana
+| Personatge | Ofici | Què fa al joc | Què ensenya / obre |
+|---|---|---|---|
+| **Mestre/a d'aixa** (el tutor) | Cap de la drassana | Dona les tasques, revisa cada peça i diu si està ben feta | Aixa, ordre de muntatge, grau d'oficial i de mestre |
+| **Company/a aprenent** | Aprenent com tu | Rival amistós; fa l'altra punta de la serra de dos; s'equivoca perquè tu ho vegis ⚑ | Serra de dos, errors típics (fusta verda, veta mal triada) |
+| **Calafat** | Calafatar | Apareix quan el buc ja és folrat | Ferros de calafat, estopa i quitrà, estanqueïtat |
+| **Ferrer/a** | Farga | Fa i millora eines; esmola | Qualitat de les eines, claus i reblons |
+| **Veler/a** | Veles i cordam | Només al nivell 4 | Vela llatina, antena, cordam |
+
+### 11.3 Personatges del poble i del bosc
+| Personatge | Rol | Què fa al joc |
+|---|---|---|
+| **Patró de pesca** | Client | Encarrega vaixells amb condicions («lleuger», «que duri») i paga |
+| **Pescadors de la platja** | Clients petits | Reparacions curtes (canviar una post del folre, calafatar) ⚑ |
+| **Guarda del bosc / propietari** | Permís de tala | Diu quins arbres es poden talar; si en tales massa, el bosc s'esgota. Cal **replantar** ⚑ |
+| **Botiguer/a** | Botiga | Corda, claus, quitrà, fusta importada (cara). ⚑ preg. 2 (diners) |
+| **Avi/àvia mestre retirat** | Saber antic | Explica vocabulari i històries de la drassana; desbloqueja entrades del Còdex ⚑ |
+
+### 11.4 Com parlen
+- Diàlegs curts (2–4 línies) amb **vocabulari real** de fusteria de ribera; cada mot tècnic nou queda subratllat i va al Còdex.
+- El mestre corregeix amb una explicació, no només amb «malament»: «Aquest om és per a la quilla: aguanta sempre sota l'aigua».
+- Català com a llengua principal; castellà com a segona (`tr()`), com a GRYMBEL.
+
+## 12. Com es juga (detall, proposta 0.2 ⚑)
+
+### 12.1 Una jornada
+1. **Matí:** el mestre dona la feina del dia (p. ex. «Avui fem la quilla del bot»).
+2. **Feina:** anar al bosc o al magatzem, triar la fusta, treballar-la al banc, muntar-la a la grada.
+3. **Revisió:** el mestre mira la peça: ✔ bona · ~ acceptable · ✘ s'ha de refer (s'explica per què).
+4. **Vespre:** resum de la jornada (què has après, mots nous del Còdex) i es desa la partida.
+⚑ preg. 9: si no es vol rellotge, la jornada passa a ser simplement «tasca del mestre».
+
+### 12.2 Qualitat d'una peça
+La qualitat de cada peça (0–100) surt de tres coses, i el joc sempre diu quina ha fallat:
+- **Fusta adequada** per a aquella peça (taula §4) — la que pesa més, perquè és el que s'ha d'aprendre.
+- **Estat de la fusta:** verda o seca.
+- **Eina i feina:** qualitat de l'eina + resultat del minijoc (si n'hi ha, preg. 10).
+
+Les estadístiques del vaixell (§7) són la suma ponderada de les peces: p. ex. una quilla dolenta baixa molt la
+durabilitat; un folre mal calafatat baixa l'estanqueïtat.
+
+### 12.3 Minijocs d'eina (simples, d'un sol gest) ⚑
+| Eina | Gest | Què es valora |
+|---|---|---|
+| Destral | Clicar quan l'indicador és al punt del tall | Direcció de caiguda de l'arbre |
+| Serra de dos | Alternar dues tecles al ritme (o amb el company) | Ritme: tall recte o tort |
+| Aixa | Seguir una línia corba marcada a la peça | Seguir la veta, no anar a contraveta |
+| Ribot | Passades fins que la superfície és llisa | No passar-se (la post s'aprima) |
+| Calafat | Omplir les juntes una per una | No deixar-ne cap (cada una buida = aigua a la prova) |
+
+### 12.4 Errors que ensenyen
+El joc deixa equivocar-se i ho mostra a la prova al mar: fusta verda → el folre s'obre; faig al buc → fa aigua
+amb el temps; quilla de pi → el vaixell es torça. Cap error és definitiu: la peça es pot desmuntar i refer.
+
+### 12.5 Progressió
+| Grau | Vaixells | S'obre |
+|---|---|---|
+| Aprenent | Rai, bot de rems | Destral, serra de dos, aixa, ribot |
+| Oficial | Llagut | Calafat, barrina, escarpra; primers encàrrecs |
+| Mestre d'aixa | Llaüt de vela llatina | Veler, fusta importada, millora de la drassana |
+
+### 12.6 Què entra a l'MVP (amplia el §9)
+Protagonista + mestre d'aixa + company aprenent (+ ferrer si hi ha temps). Grau d'aprenent complet: rai i bot de rems.
+Minijocs només de destral i serra. Sense calendari ni diners si l'Oriol no ho decideix abans de la T6.
