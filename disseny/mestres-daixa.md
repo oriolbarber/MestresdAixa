@@ -4,7 +4,7 @@
 > i **les ha de validar l'Oriol** abans de programar-les. Marcades amb ⚑ les que cal revisar especialment.
 >
 > **Novetat 0.2:** §11 Personatges i §12 Com es juga (detall). Són propostes per discutir; tot el que és nou porta ⚑
-> fins que l'Oriol ho validi. S'han afegit les preguntes 6–12 al §10.
+> fins que l'Oriol ho validi. S'han afegit les preguntes 6–12 al §10. Respostes de l'Oriol (2026-12-15) marcades amb ✅.
 
 ## 1. Idea en una frase
 Ets aprenent en una drassana de la costa: tales arbres, treballes la fusta, aconsegueixes eines i construeixes vaixells
@@ -30,7 +30,7 @@ BOSC ──tala──▶ TRONCS ──serrar──▶ TAULONS / PECES ──asse
 1. **Tala.** Cada arbre és d'una espècie. Es reconeix per la forma, l'escorça i el fullatge (el Còdex ensenya a identificar-los).
 2. **Transport.** Els troncs pesen: cal carro o arrossegar-los (més endavant: bou o mula).
 3. **Serrar.** A la serradora o amb serra de dos: tronc → taulons, llistons o peces corbes (si l'arbre té la forma adequada).
-4. **Assecar.** La fusta verda es deforma. Assecar-la porta temps de joc (dies del calendari intern).
+4. **Assecar.** La fusta verda es deforma. Com que no hi ha rellotge, la fusta s'asseca mentre fas altres tasques (p. ex. dues tasques del mestre) ⚑.
 5. **Treballar peces.** Minigames senzills: aixa per desbastar, ribot per allisar, barrina per foradar.
 6. **Muntar a la drassana.** Ordre real: quilla → roda i codast → quadernes → folre → coberta → calafatar → pal i vela.
 7. **Avarar i provar.** Una prova curta al mar. El vaixell té estadístiques que depenen de les fustes i de la feina feta.
@@ -105,28 +105,29 @@ Només això, i ben fet:
 **Fora de l'MVP:** assecat amb temps real, encàrrecs, vela llatina, multijugador.
 
 ## 10. Preguntes obertes (per decidir amb l'Oriol)
-1. Personatge en tercera persona (com GRYMBEL) o vista de drassana des de dalt?
+1. Personatge en tercera persona (com GRYMBEL) o vista de drassana des de dalt? → ✅ **Tercera persona.**
 2. Hi ha d'haver diners i botiga, o només encàrrecs?
 3. Nivell de detall del muntatge: peça a peça o per fases?
 4. Ubicació: costa del Maresme real (Arenys, el Masnou) o un lloc inventat inspirat en ella?
 5. Es vol avaluar l'alumnat amb el joc (registre de partides) o és només de pràctica?
-6. Personatge: aprenent amb nom i aspecte triats pel jugador, o un personatge fix amb nom propi?
+6. Personatge: aprenent amb nom i aspecte triats pel jugador, o un personatge fix amb nom propi? → ✅ **Personalitzable: es tria entre uns pocs models.**
 7. Quins oficis del §11 hi han de ser a l'MVP? (Proposta, §12.6: mestre d'aixa i company aprenent; el ferrer si hi ha temps.)
 8. Els personatges són inventats o inspirats en mestres d'aixa reals de la zona (amb noms canviats)?
-9. Calendari de jornades (matí/tarda/vespre) o temps lliure sense rellotge?
-10. Els minijocs d'eina han de premiar la precisió (com un minijoc d'habilitat) o només triar bé l'eina i la fusta?
+9. Calendari de jornades (matí/tarda/vespre) o temps lliure sense rellotge? → ✅ **Sense rellotge.**
+10. Els minijocs d'eina han de premiar la precisió (com un minijoc d'habilitat) o només triar bé l'eina i la fusta? → ✅ **Sí, la precisió compta.**
 11. Cal que es pugui treballar amb un company (serra de dos) en el mode local de dos jugadors, o només amb un NPC?
-12. Època: drassana tradicional (principis del s. XX) o actual amb eines elèctriques al final?
+12. Època: drassana tradicional (principis del s. XX) o actual amb eines elèctriques al final? → ✅ **Tradicional.**
 
 ## 11. Personatges (proposta 0.2 ⚑)
 Regla de disseny: **cada personatge ensenya una part de l'ofici** i obre eines, receptes o entrades del Còdex.
 Cap personatge és un enemic; els conflictes són d'ofici (presses, encàrrecs difícils, fusta escassa).
 
 ### 11.1 Protagonista
-- **L'aprenent/a.** Arriba a la drassana sense saber-ne res. El jugador tria nom i aspecte (es reaprofita `Rig`). ⚑ preg. 6
+- **L'aprenent/a.** Arriba a la drassana sense saber-ne res. Es juga en **tercera persona**. El jugador tria nom i un model
+  d'entre uns pocs predefinits (proposta: 4, amb variants de color de roba i cabell ⚑); es reaprofita `Rig`.
 - Té tres **graus d'ofici**, que fan de nivell del joc: **aprenent → oficial → mestre d'aixa**.
   El grau s'aconsegueix acabant vaixells que passen la prova al mar, no matant enemics.
-- No té vida ni combat. Té **energia de la jornada**: talar i serrar cansen; menjar i descansar la recuperen. ⚑
+- No té vida ni combat. Com que no hi ha rellotge, tampoc hi ha energia ni cansament.
 
 ### 11.2 Personatges de la drassana
 | Personatge | Ofici | Què fa al joc | Què ensenya / obre |
@@ -153,23 +154,23 @@ Cap personatge és un enemic; els conflictes són d'ofici (presses, encàrrecs d
 
 ## 12. Com es juga (detall, proposta 0.2 ⚑)
 
-### 12.1 Una jornada
-1. **Matí:** el mestre dona la feina del dia (p. ex. «Avui fem la quilla del bot»).
+### 12.1 Una tasca del mestre (sense rellotge)
+No hi ha hores ni dies: el joc avança per **tasques del mestre**, al ritme del jugador.
+1. **Encàrrec:** el mestre dona la feina següent (p. ex. «Ara fem la quilla del bot»).
 2. **Feina:** anar al bosc o al magatzem, triar la fusta, treballar-la al banc, muntar-la a la grada.
 3. **Revisió:** el mestre mira la peça: ✔ bona · ~ acceptable · ✘ s'ha de refer (s'explica per què).
-4. **Vespre:** resum de la jornada (què has après, mots nous del Còdex) i es desa la partida.
-⚑ preg. 9: si no es vol rellotge, la jornada passa a ser simplement «tasca del mestre».
+4. **Resum:** què has après, mots nous del Còdex, i es desa la partida.
 
 ### 12.2 Qualitat d'una peça
 La qualitat de cada peça (0–100) surt de tres coses, i el joc sempre diu quina ha fallat:
 - **Fusta adequada** per a aquella peça (taula §4) — la que pesa més, perquè és el que s'ha d'aprendre.
 - **Estat de la fusta:** verda o seca.
-- **Eina i feina:** qualitat de l'eina + resultat del minijoc (si n'hi ha, preg. 10).
+- **Eina i feina:** qualitat de l'eina + **precisió del minijoc**.
 
 Les estadístiques del vaixell (§7) són la suma ponderada de les peces: p. ex. una quilla dolenta baixa molt la
 durabilitat; un folre mal calafatat baixa l'estanqueïtat.
 
-### 12.3 Minijocs d'eina (simples, d'un sol gest) ⚑
+### 12.3 Minijocs d'eina (simples, d'un sol gest; la precisió compta) ⚑
 | Eina | Gest | Què es valora |
 |---|---|---|
 | Destral | Clicar quan l'indicador és al punt del tall | Direcció de caiguda de l'arbre |
@@ -191,4 +192,5 @@ amb el temps; quilla de pi → el vaixell es torça. Cap error és definitiu: la
 
 ### 12.6 Què entra a l'MVP (amplia el §9)
 Protagonista + mestre d'aixa + company aprenent (+ ferrer si hi ha temps). Grau d'aprenent complet: rai i bot de rems.
-Minijocs només de destral i serra. Sense calendari ni diners si l'Oriol no ho decideix abans de la T6.
+Minijocs només de destral i serra. Sense rellotge. Sense diners si l'Oriol no ho decideix abans de la T6.
+Època tradicional: cap eina elèctrica (la serra de cinta del §5 queda fora o com a millora molt tardana ⚑).
