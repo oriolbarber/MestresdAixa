@@ -1,0 +1,13 @@
+[["xi","(()=>{ VM.SEL.cls='guardiana'; VM.startGame(null); for(let i=0;i<12;i++)VM.advDlg(); ['cor_ignarok','anell_sang','amulet_saviesa','ferro','essencia','martell_ignarok'].forEach(k=>VM.give(k,1,true)); VM.use('cor_ignarok'); VM.use('anell_sang'); VM.openPanel('inv'); return {eq:VM.P.eq, hp:VM.P.hp}})()"],
+ ["inv","1"],
+ ["xt","(()=>{ VM.closePanel(); VM.P.tp=5; VM.openPanel('tal'); return 1})()"],
+ ["tal","1"],
+ ["xw","(()=>{ VM.closePanel(); VM.OPT.weather=1; VM.WTH.tg=1; VM.WTH.r=1; VM.WTH.storm=1; VM.WTH.T=99; VM.P.x=20; VM.P.z=20; VM.setYaw(-1); for(let i=0;i<20;i++)VM.tick(.05); return VM.WTH.r})()"],
+ ["rain","1"],
+ ["xs","(()=>{ VM.autosave(); const s=JSON.parse(localStorage.getItem('grymbel_save')); return {v:s.v, cls:s.cls, eq:s.eq, lore:s.lore} })()"],
+ ["xp","(()=>{ VM.pause(); return VM.mode})()"],
+ ["pause","1"],
+ ["xo","(()=>{ localStorage.removeItem('grymbel_save'); const old={v:2,cls:'mago',lvl:4,xp:10,gold:99,tp:1,tal:{},inv:{baston:1,pan:3},eq:{w:'baston',a:null,t:null},fuel:0,upg:{},frag:[1,0,0],bonf:['camp'],last:'camp',bossDead:{alfa:1},gate:0,dawn:0,kills:20,playT:600,chests:[],x:5,z:12,hp:50,Q:{m:2,k:4,s:{},gob:0,troll:0}}; localStorage.setItem('vm3d_save', JSON.stringify(old)); VM.toTitle(); for(let i=0;i<4;i++)VM.tick(.05); document.getElementById('mCont').click(); return 1})()"],
+ ["xo2","(()=>{ for(let i=0;i<10;i++)VM.tick(.05); return {mode:VM.mode, cls:VM.P.cls, lvl:VM.P.lvl, eq:VM.P.eq, lore:VM.P.lore, frag:VM.P.frag} })()"],
+ ["migrated","1"]
+]

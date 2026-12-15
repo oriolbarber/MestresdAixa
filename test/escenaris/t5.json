@@ -1,0 +1,7 @@
+[["xa","(()=>{ VM.SEL.cls='emperador'; VM.startGame(null); for(let i=0;i<12;i++)VM.advDlg(); VM.P.lvl=12; VM.P.x=VM.ASH.x+12; VM.P.z=VM.ASH.z+4; VM.setYaw(Math.PI); VM.setPitch(.3); for(let i=0;i<40;i++){VM.P.hp=999;VM.tick(.05);} const b=VM.E.find(e=>e.t=='ignarok'); return {ag:b&&b.aggro, d: b&&Math.hypot(b.x-VM.P.x,b.z-VM.P.z)}})()"],
+ ["ash2","1"],
+ ["xb","(()=>{ const b=VM.E.find(e=>e.t=='ignarok'); b.hp=b.mx*.2; for(let i=0;i<80;i++){VM.P.hp=999;VM.tick(.05);} return {ph:b.phase, E:VM.E.filter(e=>e.t=='golem').length} })()"],
+ ["ash_boss","1"],
+ ["xm","(()=>{ VM.P.x=60; VM.P.z=60; const L=['golem','murcielago','asesino','nigromante','esqueleto_escudo']; L.forEach((t,i)=>{const e=VM.spawnE(t,60-6+i*3,52,1); e.a=Math.PI/2;}); VM.setYaw(-Math.PI/2); VM.setPitch(.15); for(let i=0;i<6;i++)VM.tick(.05); VM.setCam(60,3.5+VM.H(60,62),62, 60,1.5+VM.H(60,52),52); VM.renderFrame(); return 1})()"],
+ ["monsters","1"]
+]

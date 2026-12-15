@@ -1,0 +1,12 @@
+[["xa","(()=>{ VM.SEL.cls='cabdill'; VM.startGame(null); for(let i=0;i<12;i++)VM.advDlg(); VM.P.lvl=12; VM.P.x=VM.ASH.x+22; VM.P.z=VM.ASH.z+6; VM.setYaw(Math.PI); VM.setPitch(.35); for(let i=0;i<60;i++)VM.tick(.05); return {E:VM.E.filter(e=>e.d.boss||e.t=='golem').map(e=>e.t+':'+e.aggro), lava:VM.onLava(VM.P.x,VM.P.z)}})()"],
+ ["ash","1"],
+ ["xq","(()=>{ VM.P.mp=999; VM.ultimate(); for(let i=0;i<30;i++)VM.tick(.05); const b=VM.E.find(e=>e.t=='ignarok'); return b?{hp:b.hp, ph:b.phase}:null })()"],
+ ["xb","(()=>{ const b=VM.E.find(e=>e.t=='ignarok'); b.hp=b.mx*.2; for(let i=0;i<60;i++){VM.P.hp=999;VM.tick(.05);} return {ph:b.phase, st:b.st, E:VM.E.length} })()"],
+ ["ash_boss","1"],
+ ["xc","(()=>{ VM.P.x=VM.CRYPT.x+8; VM.P.z=VM.CRYPT.z+12; VM.setYaw(-2.2); for(let i=0;i<50;i++){VM.P.hp=999;VM.tick(.05);} const v=VM.E.find(e=>e.t=='vesper'); return v?{ag:v.aggro}:null })()"],
+ ["crypt","1"],
+ ["xv","(()=>{ const v=VM.E.find(e=>e.t=='vesper'); v.hp=v.mx*.45; for(let i=0;i<40;i++){VM.P.hp=999;VM.tick(.05);} return {imm:v.immune, ph:v.phase} })()"],
+ ["vesper2","1"],
+ ["xl","(()=>{ const L=VM.LORES.find(l=>l.L.id=='desertor'); VM.P.x=L.x+1.5; VM.P.z=L.z+1.5; for(let i=0;i<4;i++)VM.tick(.05); VM.interact(); return {lore:VM.P.lore, mode:VM.mode} })()"],
+ ["codex","1"]
+]

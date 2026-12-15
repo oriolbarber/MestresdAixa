@@ -1,0 +1,20 @@
+{
+  "name": "grymbel",
+  "version": "1.1.0",
+  "description": "GRYMBEL · RPG d'acció 3D en un sol HTML (Three.js)",
+  "scripts": {
+    "build": "node build.js",
+    "vendor": "rm -f dist/vendor.min.js && node build.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/cinzel-decorative": "^5.3.1",
+    "@fontsource/eb-garamond": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.160.0"
+  },
+  "private": true
+}

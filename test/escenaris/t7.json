@@ -1,0 +1,6 @@
+[["xo","(()=>{ localStorage.removeItem('grymbel_save'); const old={v:2,cls:'mago',lvl:4,xp:10,gold:99,tp:1,tal:{},inv:{baston:1,pan:3},eq:{w:'baston',a:null,t:null},fuel:0,upg:{},frag:[1,0,0],bonf:['camp'],last:'camp',bossDead:{alfa:1},gate:0,dawn:0,kills:20,playT:600,chests:[],x:5,z:12,hp:50,Q:{m:2,k:4,s:{},gob:0,troll:0}}; localStorage.setItem('vm3d_save', JSON.stringify(old)); VM.toTitle(); for(let i=0;i<4;i++)VM.tick(.05); document.getElementById('mCont').click(); return new Promise(r=>setTimeout(()=>{for(let i=0;i<10;i++)VM.tick(.05); r({mode:VM.mode, cls:VM.P.cls, lvl:VM.P.lvl, eq:VM.P.eq, frag:VM.P.frag})},2500)) })()"],
+ ["migrated","1"],
+ ["xd","(()=>{ VM.P.hp=1; VM.P.iv=0; VM.P.dodge=0; const e=VM.spawnE('orco',VM.P.x+1,VM.P.z,1); VM.E.forEach(x=>{}); VM.P.hp=0; VM.tick(.05); return 1})()"],
+ ["xset","(()=>{ VM.toTitle(); VM.openPanel('set'); return 1})()"],
+ ["settings","1"]
+]

@@ -1,0 +1,9 @@
+[["xsel","(()=>{VM.openSelect(); VM.selPick('arcont'); for(let i=0;i<30;i++) VM.tick(.05); return 1})()"],
+ ["sel_arcont","1"],
+ ["xs2","(()=>{VM.selPick('guardiana'); for(let i=0;i<30;i++) VM.tick(.05); return 1})()"],
+ ["sel_guard","1"],
+ ["xg","(()=>{ VM.SEL.cls='arcont'; document.getElementById('sel').hidden=true; VM.startGame(null); for(let i=0;i<12;i++)VM.advDlg(); VM.P.lvl=6; VM.P.x=40; VM.P.z=30; VM.P.mp=999; for(let i=0;i<5;i++){const e=VM.spawnE(['lobo','esqueleto_escudo','asesino','golem','murcielago'][i], 46+i*1.5, 30+i, 1); e.aggro=1;} VM.setYaw(0); for(let i=0;i<10;i++)VM.tick(.05); VM.skill(); for(let i=0;i<4;i++)VM.tick(.05); return {mode:VM.mode, E:VM.E.length, f:VM.FIELDS.length}})()"],
+ ["game_arc_q","1"],
+ ["xu","(()=>{ VM.P.skcd=0; for(let i=0;i<20;i++)VM.tick(.05); VM.P.mp=999; VM.ultimate(); for(let i=0;i<10;i++)VM.tick(.05); return {f:VM.FIELDS.length, hp:VM.E.map(e=>e.t+':'+Math.round(e.hp))}})()"],
+ ["game_arc_r","1"]
+]

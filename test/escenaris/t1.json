@@ -1,0 +1,8 @@
+[["title","(()=>{VM.tick(.05); return VM.mode})()"],
+ ["xsel","(()=>{VM.openSelect(); for(let i=0;i<20;i++) VM.tick(.05); return [VM.mode, VM.SEL.cls]})()"],
+ ["sel_arcont","1"],
+ ["xs2","(()=>{VM.selPick('emperador'); for(let i=0;i<30;i++) VM.tick(.05); return 1})()"],
+ ["sel_emp","1"],
+ ["xs3","(()=>{VM.selPick('cabdill'); for(let i=0;i<30;i++) VM.tick(.05); return 1})()"],
+ ["sel_cab","1"]
+]

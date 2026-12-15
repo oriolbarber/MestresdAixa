@@ -1,0 +1,6 @@
+[["xp","(()=>{ VM.SEL.cls='arcont'; VM.startGame(null); for(let i=0;i<12;i++)VM.advDlg(); VM.pause(); return VM.mode})()"],
+ ["pause","1"],
+ ["xd","(()=>{ VM.mode='play'; document.getElementById('pause').hidden=true; VM.P.iv=0; VM.P.dodge=0; VM.P.hp=1; const e=VM.spawnE('orco',VM.P.x+1.5,VM.P.z,1); return 1})()"],
+ ["xd2","(()=>{ VM.P.iv=0; VM.P.blk=0; VM.P.dodge=0; VM.P.hp=1; return new Promise(r=>{ let n=0; const f=()=>{ VM.P.iv=0; VM.tick(.05); if(VM.mode==='dead'||n++>200) r(VM.mode); else f(); }; f(); }) })()"],
+ ["dead","1"]
+]
