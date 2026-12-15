@@ -1,12 +1,13 @@
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CHROME=os.environ.get('CHROME') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)  # None = Chromium de Playwright
 import asyncio, sys, json
 from playwright.async_api import async_playwright
 URL='file://'+ROOT+'/dist/grymbel.html?test'
 async def main():
     steps = json.load(open(sys.argv[1]))
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox'])
+        b = await p.chromium.launch(executable_path=CHROME, args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox'])
         pg = await b.new_page(viewport={'width':1280,'height':720})
         logs=[]
         pg.on('console', lambda m: logs.append(f'[{m.type}] {m.text}') if m.type in ('error','warning') and 'GL Driver' not in m.text else None)

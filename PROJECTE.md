@@ -2,6 +2,8 @@
 
 > **Llegeix això primer.** Aquest fitxer és el punt d'entrada per a qualsevol sessió nova (persona o IA).
 > Explica com està fet el joc, on és cada cosa i què toca fer després, perquè no calgui tornar a analitzar tot el codi.
+>
+> Altres documents: `AGENTS.md` (regles per a agents de codi) · `TASQUES.md` (tasques per ordre) · `disseny/mestres-daixa.md` (joc de fusteria).
 
 **Què és:** RPG d'acció 3D de fantasia fosca, en català i castellà, fet amb Three.js.
 Neix del *Vhal-Morn 3D* d'un alumne de l'Institut Els Tres Turons (Arenys de Mar).
@@ -14,7 +16,7 @@ Neix del *Vhal-Morn 3D* d'un alumne de l'Institut Els Tres Turons (Arenys de Mar
 ## 1. Com es treballa
 
 ```bash
-npm install          # una sola vegada (three, esbuild, tipografies)
+./scripts/setup.sh   # una sola vegada: dependències, Playwright i primera compilació
 node build.js        # munta dist/grymbel.html i docs/grymbel/index.html a partir de src/
 ```
 

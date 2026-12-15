@@ -13,10 +13,9 @@ Tots els jocs funcionen **en un sol fitxer HTML, sense connexió**.
 ## Per començar
 
 ```bash
-npm install
-node build.js
+./scripts/setup.sh   # o bé: npm ci && node build.js
 ```
 
-Tota la documentació tècnica és a **[PROJECTE.md](PROJECTE.md)**.
+Documentació: **[PROJECTE.md](PROJECTE.md)** (tècnica) · [AGENTS.md](AGENTS.md) (regles per a agents de codi) · [TASQUES.md](TASQUES.md) (full de ruta) · [disseny/mestres-daixa.md](disseny/mestres-daixa.md) (joc de fusteria).
 
 GRYMBEL neix del joc *Vhal-Morn 3D*, creat per un alumne del centre.
