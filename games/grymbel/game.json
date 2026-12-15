@@ -1,0 +1,34 @@
+{
+  "title": "GRYMBEL",
+  "out": "grymbel",
+  "modules": ["combat"],
+  "template": "engine/template.html",
+  "style": "engine/style.css",
+  "load": [
+    "engine/g01_core.js",
+    "engine/g02_engine.js",
+    "engine/g03_world.js",
+    "engine/g04_places.js",
+    "engine/g05_models.js",
+    "modules/combat/g06_game.js",
+    "engine/g07_story.js",
+    "engine/g08_ui.js",
+    "engine/g09_audio.js",
+    "engine/g10_main.js",
+    "games/grymbel/g11_heroes.js",
+    "games/grymbel/g12_select.js",
+    "games/grymbel/g13_content.js",
+    "engine/g14_perf.js",
+    "engine/g99_boot.js"
+  ],
+  "fonts": [
+    ["Cinzel", "cinzel/files/cinzel-latin-500-normal.woff2", 500],
+    ["Cinzel", "cinzel/files/cinzel-latin-700-normal.woff2", 600],
+    ["Cinzel", "cinzel/files/cinzel-latin-700-normal.woff2", 700],
+    ["Cinzel Decorative", "cinzel-decorative/files/cinzel-decorative-latin-900-normal.woff2", 900],
+    ["EB Garamond", "eb-garamond/files/eb-garamond-latin-400-normal.woff2", 400],
+    ["EB Garamond", "eb-garamond/files/eb-garamond-latin-400-italic.woff2", 400, "italic"],
+    ["EB Garamond", "eb-garamond/files/eb-garamond-latin-600-normal.woff2", 600]
+  ],
+  "fontsNote": "Tipografies Cinzel, Cinzel Decorative i EB Garamond: SIL Open Font License 1.1"
+}

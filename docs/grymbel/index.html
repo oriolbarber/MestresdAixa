@@ -4123,7 +4123,7 @@ void main() {
 		}`};var yl=class extends je{constructor(){super();let t=Tp;this.uniforms=Wn.clone(t.uniforms),this.material=new As({name:t.name,uniforms:this.uniforms,vertexShader:t.vertexShader,fragmentShader:t.fragmentShader}),this.fsQuad=new ui(this.material),this._outputColorSpace=null,this._toneMapping=null}render(t,e,n){this.uniforms.tDiffuse.value=n.texture,this.uniforms.toneMappingExposure.value=t.toneMappingExposure,(this._outputColorSpace!==t.outputColorSpace||this._toneMapping!==t.toneMapping)&&(this._outputColorSpace=t.outputColorSpace,this._toneMapping=t.toneMapping,this.material.defines={},$t.getTransfer(this._outputColorSpace)===ee&&(this.material.defines.SRGB_TRANSFER=""),this._toneMapping===rl?this.material.defines.LINEAR_TONE_MAPPING="":this._toneMapping===al?this.material.defines.REINHARD_TONE_MAPPING="":this._toneMapping===ol?this.material.defines.CINEON_TONE_MAPPING="":this._toneMapping===ll?this.material.defines.ACES_FILMIC_TONE_MAPPING="":this._toneMapping===cl&&(this.material.defines.AGX_TONE_MAPPING=""),this.material.needsUpdate=!0),this.renderToScreen===!0?(t.setRenderTarget(null),this.fsQuad.render(t)):(t.setRenderTarget(e),this.clear&&t.clear(t.autoClearColor,t.autoClearDepth,t.autoClearStencil),this.fsQuad.render(t))}dispose(){this.material.dispose(),this.fsQuad.dispose()}};function wp(r,t=!1){let e=r[0].index!==null,n=new Set(Object.keys(r[0].attributes)),i=new Set(Object.keys(r[0].morphAttributes)),s={},a={},o=r[0].morphTargetsRelative,l=new Ut,c=0;for(let h=0;h<r.length;++h){let u=r[h],f=0;if(e!==(u.index!==null))return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+h+". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."),null;for(let d in u.attributes){if(!n.has(d))return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+h+'. All geometries must have compatible attributes; make sure "'+d+'" attribute exists among all geometries, or in none of them.'),null;s[d]===void 0&&(s[d]=[]),s[d].push(u.attributes[d]),f++}if(f!==n.size)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+h+". Make sure all geometries have the same number of attributes."),null;if(o!==u.morphTargetsRelative)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+h+". .morphTargetsRelative must be consistent throughout all geometries."),null;for(let d in u.morphAttributes){if(!i.has(d))return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+h+".  .morphAttributes must be consistent throughout all geometries."),null;a[d]===void 0&&(a[d]=[]),a[d].push(u.morphAttributes[d])}if(t){let d;if(e)d=u.index.count;else if(u.attributes.position!==void 0)d=u.attributes.position.count;else return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+h+". The geometry must have either an index or a position attribute"),null;l.addGroup(c,d,h),c+=d}}if(e){let h=0,u=[];for(let f=0;f<r.length;++f){let d=r[f].index;for(let m=0;m<d.count;++m)u.push(d.getX(m)+h);h+=r[f].attributes.position.count}l.setIndex(u)}for(let h in s){let u=Ap(s[h]);if(!u)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the "+h+" attribute."),null;l.setAttribute(h,u)}for(let h in a){let u=a[h][0].length;if(u===0)break;l.morphAttributes=l.morphAttributes||{},l.morphAttributes[h]=[];for(let f=0;f<u;++f){let d=[];for(let _=0;_<a[h].length;++_)d.push(a[h][_][f]);let m=Ap(d);if(!m)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the "+h+" morphAttribute."),null;l.morphAttributes[h].push(m)}}return l}function Ap(r){let t,e,n,i=-1,s=0;for(let c=0;c<r.length;++c){let h=r[c];if(h.isInterleavedBufferAttribute)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. InterleavedBufferAttributes are not supported."),null;if(t===void 0&&(t=h.array.constructor),t!==h.array.constructor)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes."),null;if(e===void 0&&(e=h.itemSize),e!==h.itemSize)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes."),null;if(n===void 0&&(n=h.normalized),n!==h.normalized)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes."),null;if(i===-1&&(i=h.gpuType),i!==h.gpuType)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes."),null;s+=h.array.length}let a=new t(s),o=0;for(let c=0;c<r.length;++c)a.set(r[c].array,o),o+=r[c].array.length;let l=new Zt(a,e,n);return i!==void 0&&(l.gpuType=i),l}window.THREE=Mu;window.TX={EffectComposer:xl,RenderPass:vl,UnrealBloomPass:Is,OutputPass:yl,ShaderPass:Ps,mergeGeometries:wp};})();
 </script>
 <script>(()=>{'use strict';
-/* ===== g01_core.js ===== */
+/* ===== engine/g01_core.js ===== */
 /* ==========================================================================
    GRYMBEL · RPG d'acció de fantasia fosca
    Evolució del joc Vhal-Morn 3D, que va començar com a projecte d'un alumne. Tot en un sol fitxer i sense connexió.
@@ -4275,7 +4275,7 @@ const EN = {
 };
 const BOSS_SUB = { alfa: ['Senyor de la Guarida', 'Señor de la Guarida'], aldric: ['Guardià de les Ruïnes', 'Guardián de las Ruinas'], morgana: ['La que mai dorm', 'La que nunca duerme'], rey: ['Senyor de Vhal-Morn', 'Señor de Vhal-Morn'] };
 
-/* ===== g02_engine.js ===== */
+/* ===== engine/g02_engine.js ===== */
 /* ==========================================================================
    g02 · MOTOR: renderitzador, càmera, llums, cel, lluna, postprocessat, materials
    ========================================================================== */
@@ -4492,7 +4492,7 @@ function updParts(dt) {
   partU.uFog.value = sc.fog.density; partU.uScale.value = innerHeight * ren.getPixelRatio() / (2 * Math.tan(cam.fov * Math.PI / 360)) * .5;
 }
 
-/* ===== g03_world.js ===== */
+/* ===== engine/g03_world.js ===== */
 /* ==========================================================================
    g03 · MÓN: terreny amb biomes, camins, aigua, vegetació, herba amb vent i llocs
    ========================================================================== */
@@ -4825,7 +4825,7 @@ function buildMist() {
   for (let i = 0; i < 30; i++) { const s = new THREE.Sprite(mat2), x = rr(-250, 250), z = rr(-250, 250); s.position.set(x, H(x, z) + 2, z); s.scale.set(40, 8, 1); sc.add(s); MIST.push({ s, ph: Math.random() * 9, x, z }); }
 }
 
-/* ===== g04_places.js ===== */
+/* ===== engine/g04_places.js ===== */
 /* ==========================================================================
    g04 · LLOCS: campament, aldea, ruïnes, cau, pantà, llac, cementiri i castell
    ========================================================================== */
@@ -5063,7 +5063,7 @@ function buildCastle() {
   for (let x = -4.4; x <= 4.4; x += 1.4) CASTLE.gateObs.push(obst(x, Sz, 1.4, 'gate'));
 }
 
-/* ===== g05_models.js ===== */
+/* ===== engine/g05_models.js ===== */
 /* ==========================================================================
    g05 · MODELS 3D ARTICULATS (peces fusionades per articulació → poques crides de dibuix)
    Els quatre personatges de l'alumne (follet, bruixa, cavaller ardent i trol violeta) es mantenen i s'amplien.
@@ -5353,7 +5353,7 @@ function mkChestModel(leg) {
 }
 MB.chest = () => mkChestModel(0); MB.chestL = () => mkChestModel(1);
 
-/* ===== g06_game.js ===== */
+/* ===== modules/combat/g06_game.js ===== */
 /* ==========================================================================
    g06 · JOC: jugador, enemics, IA, caps finals, combat, projectils i efectes
    ========================================================================== */
@@ -5870,7 +5870,7 @@ function bossDown(e) {
   autosave();
 }
 
-/* ===== g07_story.js ===== */
+/* ===== engine/g07_story.js ===== */
 /* ==========================================================================
    g07 · HISTÒRIA: diàlegs, personatges no jugadors, missions, cofres, fogueres, desar
    ========================================================================== */
@@ -6102,7 +6102,7 @@ const SAVE_KEY = 'grymbel_save';
 function migrateSave(s) { if (!s || !CL[s.cls]) return null; if (s.v === 2) { s = Object.assign({}, s, { v: 3, lore: [], seen: {}, killsBy: {} }); s.eq = Object.assign({ am: null, an: null }, s.eq); } if (s.v !== 3) return null; s.lore = s.lore || []; s.seen = s.seen || {}; s.killsBy = s.killsBy || {}; return s; }
 const loadSave = () => migrateSave(store.get(SAVE_KEY, null)) || migrateSave(store.get('vm3d_save', null));
 
-/* ===== g08_ui.js ===== */
+/* ===== engine/g08_ui.js ===== */
 /* ==========================================================================
    g08 · INTERFÍCIE: HUD, minimapa, mapa, inventari, botiga, farga, talents, ajustos, tàctil
    ========================================================================== */
@@ -6394,7 +6394,7 @@ function toTitle() {
   unlockMouse(); refreshTexts(); AU.music('title'); AU.duck(0); applyDawn(0); skyU.uCurse.value = 1; CASTLE.orb.visible = CASTLE.orbH.visible = true;
 }
 
-/* ===== g09_audio.js ===== */
+/* ===== engine/g09_audio.js ===== */
 /* ==========================================================================
    g09 · SO: sintetitzador WebAudio (efectes, ambient nocturn i música generativa)
    ========================================================================== */
@@ -6502,7 +6502,7 @@ const AU = {
   }
 };
 
-/* ===== g10_main.js ===== */
+/* ===== engine/g10_main.js ===== */
 /* ==========================================================================
    g10 · BUCLE PRINCIPAL, CONTROLS, CÀMERA I ARRENCADA
    ========================================================================== */
@@ -6724,7 +6724,7 @@ async function init() {
 }
 
 
-/* ===== g11_heroes.js ===== */
+/* ===== games/grymbel/g11_heroes.js ===== */
 /* ==========================================================================
    g11 · HEROIS LLEGENDARIS DE GRYMBEL
    Cinc personatges originals, disponibles des del principi, amb atac bàsic propi,
@@ -6941,7 +6941,7 @@ function updHeroes(dt) {
     if (e.slow > 0) e.slow -= dt; }
 }
 
-/* ===== g12_select.js ===== */
+/* ===== games/grymbel/g12_select.js ===== */
 /* ==========================================================================
    g12 · PANTALLA DE SELECCIÓ DE PERSONATGE (escena 3D pròpia)
    ========================================================================== */
@@ -7052,7 +7052,7 @@ function updSelect(dt) {
   partU.uFog.value = 0; partU.uScale.value = innerHeight * ren.getPixelRatio() / (2 * Math.tan(SELS.cam.fov * PI / 360)) * .5;
 }
 
-/* ===== g13_content.js ===== */
+/* ===== games/grymbel/g13_content.js ===== */
 /* ==========================================================================
    g13 · CONTINGUT NOU DE GRYMBEL
    Zona volcànica (Erm de Cendra), cementiri, enemics amb IA nova, dos caps,
@@ -7438,7 +7438,7 @@ function buildContent() { buildLore(); addSecretChest();
   g.toScene();
 }
 
-/* ===== g14_perf.js ===== */
+/* ===== engine/g14_perf.js ===== */
 /* ==========================================================================
    g14 · RENDIMENT
    Perfils de gràfics, detecció d'ordinadors febles al primer inici i
@@ -7479,7 +7479,7 @@ function perfTick(realDt) {
   say(OPT.lang === 'es' ? `Va lento (${Math.round(fps)} fps): he bajado ${st[2][1]}. Puedes cambiarlo en Ajustes → Gráficos.` : `Va lent (${Math.round(fps)} fps): he baixat ${st[2][0]}. Ho pots canviar a Ajustos → Gràfics.`, 5);
 }
 
-/* ===== g99_boot.js ===== */
+/* ===== engine/g99_boot.js ===== */
 window.VM = { get PRL() { return PR; }, autosave, LOOT: () => LOOT, inst, weapon, MB, poseBi, hemi, moonL, tick, startGame, toTitle, openPanel, closePanel, get P() { return P; }, get E() { return E; }, get mode() { return mode; }, set mode(v) { mode = v; }, SEL, LOC, H, spawnE, cam, sc, ren, OPT, applyOpt, setCam: (x, y, z, lx, ly, lz) => { cam.position.set(x, y, z); cam.lookAt(lx, ly, lz); }, setYaw: v => { cyaw = v; camSnap = 1; }, setPitch: v => cpitch = v, renderFrame, updWorldVis, BONF, NPCS, CH, Q: () => Q, attack, skill, ultimate, dodge, interact, advDlg, DLG, travel, applyDawn, AU, ZONES, killE, hitE, gainXP, give, lightBonfire, openGate, BOSS, TELE, PR, openSelect, SELS, selPick, renderSelect, LORES, readLore, WTH, ASH, CRYPT, get ALLY() { return ALLY; }, get FIELDS() { return FIELDS; }, ECL, EN, IT, CL, use, pause, LAVA, onLava, updWeather, renderCodex, applyPreset, OPT, PERF };
 /* ===== ARRENCADA (sempre l'últim fitxer) ===== */
 init().catch(err => { console.error(err); $('ltx').textContent = 'Error: ' + err.message; });

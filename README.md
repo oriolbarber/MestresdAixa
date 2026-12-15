@@ -13,7 +13,7 @@ Tots els jocs funcionen **en un sol fitxer HTML, sense connexió**.
 ## Per començar
 
 ```bash
-./scripts/setup.sh   # o bé: npm ci && node build.js
+./scripts/setup.sh   # o bé: npm ci && node build.js grymbel
 ```
 
 Documentació: **[PROJECTE.md](PROJECTE.md)** (tècnica) · [AGENTS.md](AGENTS.md) (regles per a agents de codi) · [TASQUES.md](TASQUES.md) (full de ruta) · [disseny/mestres-daixa.md](disseny/mestres-daixa.md) (joc de fusteria).
