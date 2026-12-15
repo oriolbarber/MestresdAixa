@@ -13,13 +13,14 @@ Marca amb `[x]` en acabar.
 
 ## Fase 2 · Separar motor i contingut
 
-### T2 · Inventari del que és «motor» i el que és «GRYMBEL»
+### [x] T2 · Inventari del que és «motor» i el que és «GRYMBEL»
 > Llegeix `PROJECTE.md`. Sense canviar cap codi, fes un document `disseny/fase2-inventari.md` que classifiqui
 > cada funció i taula de `src/` en: **motor** (reutilitzable per qualsevol joc), **combat** (mòdul opcional)
 > o **contingut de GRYMBEL**. Indica les dependències creuades problemàtiques (el motor que crida coses de GRYMBEL).
 > Acaba amb una proposta d'estructura de carpetes. No toquis `src/`.
 
 **Fet quan:** el document existeix i l'Oriol l'ha revisat.
+→ **Fet** (15/12/2026): `disseny/fase2-inventari.md`, revisat per l'Oriol.
 
 ### T3 · Estructura de carpetes i build per joc
 > Segons `disseny/fase2-inventari.md`, reorganitza en `engine/`, `modules/combat/` i `games/grymbel/`
