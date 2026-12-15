@@ -1,10 +1,11 @@
-# Mestres d'Aixa · Document de disseny (esborrany 0.2)
+# Mestres d'Aixa · Document de disseny (esborrany 0.3)
 
 > Estat: **en disseny**. Les dades tècniques de fusteria (fustes, usos, eines, peces) són una primera proposta
 > i **les ha de validar l'Oriol** abans de programar-les. Marcades amb ⚑ les que cal revisar especialment.
 >
 > **Novetat 0.2:** §11 Personatges i §12 Com es juga (detall). Són propostes per discutir; tot el que és nou porta ⚑
-> fins que l'Oriol ho validi. S'han afegit les preguntes 6–12 al §10. Respostes de l'Oriol (2026-12-15) marcades amb ✅.
+> fins que l'Oriol ho validi. S'han afegit les preguntes 6–12 al §10. Respostes de l'Oriol (2026-12-15) marcades amb ✅: totes les del §10 contestades.
+> **0.3:** §13 Idees del gènere «netejar-ho tot» i preguntes 13–18.
 
 ## 1. Idea en una frase
 Ets aprenent en una drassana de la costa: tales arbres, treballes la fusta, aconsegueixes eines i construeixes vaixells
@@ -106,16 +107,16 @@ Només això, i ben fet:
 
 ## 10. Preguntes obertes (per decidir amb l'Oriol)
 1. Personatge en tercera persona (com GRYMBEL) o vista de drassana des de dalt? → ✅ **Tercera persona.**
-2. Hi ha d'haver diners i botiga, o només encàrrecs?
-3. Nivell de detall del muntatge: peça a peça o per fases?
-4. Ubicació: costa del Maresme real (Arenys, el Masnou) o un lloc inventat inspirat en ella?
-5. Es vol avaluar l'alumnat amb el joc (registre de partides) o és només de pràctica?
+2. Hi ha d'haver diners i botiga, o només encàrrecs? → ✅ **Diners i botiga.**
+3. Nivell de detall del muntatge: peça a peça o per fases? → ✅ **Per fases.**
+4. Ubicació: costa del Maresme real (Arenys, el Masnou) o un lloc inventat inspirat en ella? → ✅ **Lloc real, no inventat** (proposta: Arenys de Mar ⚑).
+5. Es vol avaluar l'alumnat amb el joc (registre de partides) o és només de pràctica? → ✅ **No: només pràctica, sense registre.**
 6. Personatge: aprenent amb nom i aspecte triats pel jugador, o un personatge fix amb nom propi? → ✅ **Personalitzable: es tria entre uns pocs models.**
-7. Quins oficis del §11 hi han de ser a l'MVP? (Proposta, §12.6: mestre d'aixa i company aprenent; el ferrer si hi ha temps.)
-8. Els personatges són inventats o inspirats en mestres d'aixa reals de la zona (amb noms canviats)?
+7. Quins oficis del §11 hi han de ser a l'MVP? → ✅ **Només el mestre d'aixa.**
+8. Els personatges són inventats o inspirats en mestres d'aixa reals de la zona (amb noms canviats)? → ✅ **Inventats.** Quatre models de protagonista definits per l'Oriol (§11.1).
 9. Calendari de jornades (matí/tarda/vespre) o temps lliure sense rellotge? → ✅ **Sense rellotge.**
 10. Els minijocs d'eina han de premiar la precisió (com un minijoc d'habilitat) o només triar bé l'eina i la fusta? → ✅ **Sí, la precisió compta.**
-11. Cal que es pugui treballar amb un company (serra de dos) en el mode local de dos jugadors, o només amb un NPC?
+11. Cal que es pugui treballar amb un company (serra de dos) en el mode local de dos jugadors, o només amb un NPC? → ✅ **Un sol jugador.** A l'MVP l'altra punta de la serra la fa el mestre ⚑.
 12. Època: drassana tradicional (principis del s. XX) o actual amb eines elèctriques al final? → ✅ **Tradicional.**
 
 ## 11. Personatges (proposta 0.2 ⚑)
@@ -123,8 +124,15 @@ Regla de disseny: **cada personatge ensenya una part de l'ofici** i obre eines, 
 Cap personatge és un enemic; els conflictes són d'ofici (presses, encàrrecs difícils, fusta escassa).
 
 ### 11.1 Protagonista
-- **L'aprenent/a.** Arriba a la drassana sense saber-ne res. Es juga en **tercera persona**. El jugador tria nom i un model
-  d'entre uns pocs predefinits (proposta: 4, amb variants de color de roba i cabell ⚑); es reaprofita `Rig`.
+- **L'aprenent/a.** Arriba a la drassana sense saber-ne res. Es juga en **tercera persona**. El jugador tria nom i un
+  dels **quatre models** (definits per l'Oriol); es reaprofita `Rig`. Variants de color de roba ⚑.
+
+| Model | Cap | Cara |
+|---|---|---|
+| A | Calb | Ulleres |
+| B | Cabell llarg amb trena (aire viking) | Barba |
+| C | Cabell curt | Sense ulleres, sense barba |
+| D | Cabell a mitja melena, ulleres posades com a diadema | Barba |
 - Té tres **graus d'ofici**, que fan de nivell del joc: **aprenent → oficial → mestre d'aixa**.
   El grau s'aconsegueix acabant vaixells que passen la prova al mar, no matant enemics.
 - No té vida ni combat. Com que no hi ha rellotge, tampoc hi ha energia ni cansament.
@@ -174,7 +182,7 @@ durabilitat; un folre mal calafatat baixa l'estanqueïtat.
 | Eina | Gest | Què es valora |
 |---|---|---|
 | Destral | Clicar quan l'indicador és al punt del tall | Direcció de caiguda de l'arbre |
-| Serra de dos | Alternar dues tecles al ritme (o amb el company) | Ritme: tall recte o tort |
+| Serra de dos | Alternar dues tecles al ritme (el mestre fa l'altra punta) | Ritme: tall recte o tort |
 | Aixa | Seguir una línia corba marcada a la peça | Seguir la veta, no anar a contraveta |
 | Ribot | Passades fins que la superfície és llisa | No passar-se (la post s'aprima) |
 | Calafat | Omplir les juntes una per una | No deixar-ne cap (cada una buida = aigua a la prova) |
@@ -191,6 +199,45 @@ amb el temps; quilla de pi → el vaixell es torça. Cap error és definitiu: la
 | Mestre d'aixa | Llaüt de vela llatina | Veler, fusta importada, millora de la drassana |
 
 ### 12.6 Què entra a l'MVP (amplia el §9)
-Protagonista + mestre d'aixa + company aprenent (+ ferrer si hi ha temps). Grau d'aprenent complet: rai i bot de rems.
-Minijocs només de destral i serra. Sense rellotge. Sense diners si l'Oriol no ho decideix abans de la T6.
+Protagonista (4 models) + **només el mestre d'aixa**. Grau d'aprenent complet: rai i bot de rems, muntats **per fases**.
+Minijocs de destral, serra i ribot (§13). Sense rellotge. **Diners i botiga** (la botiga la porta el mestre a l'MVP ⚑).
 Època tradicional: cap eina elèctrica (la serra de cinta del §5 queda fora o com a millora molt tardana ⚑).
+
+## 13. Idees del gènere «netejar-ho tot» (proposta 0.3 ⚑)
+Referències que ha demanat l'Oriol: jocs on la feina és absurdament gran i es fa a poc a poc, com escombrar la Lluna
+(*Moon Sweepers*), buidar de sorra un desert (*Empty the Desert*, *Desert Cleaner*) o treure les fulles del jardí
+(*Leafscape*, *Leaf Blower Revolution*). **No se'n copia cap**: n'agafem les mecàniques que fan que enganxin.
+
+### 13.1 Què fa que funcionin
+| Mecànica del gènere | Exemple | Com es tradueix a la drassana |
+|---|---|---|
+| **Començar amb una eina ridícula** | Raspall de dents, pinces | Primer vaixell amb la destral i una serra de mà vella; al final, serradora de sínia i equip |
+| **El món canvia a la vista** | El terra brut queda net; les dunes baixen | La fusta bruta queda llisa al ribot; el buc vell queda net en raspar-lo; la pila de troncs es converteix en un vaixell |
+| **Percentatge de progrés** | «Sector 74 % net», mapa de progrés | Cada fase mostra el seu %: «Folre ribotejat 87 %», «Juntes calafatades 31/40» |
+| **Capacitat limitada** | Dipòsit ple → anar a vendre | Braços → carretó → carro amb mula: quants troncs o taulons pots portar d'un viatge |
+| **Vendre i millorar** | Diners → eina més ampla, dipòsit més gran | Vendre taulons, reparar barques de pescadors → millorar eines a la botiga (§10, preg. 2) |
+| **Automatitzar** | Robots aspiradors, cintes | Tradicional: mula que arrossega troncs, aprenents contractats, serradora moguda per aigua ⚑ |
+| **Troballes amagades** | Objectes sota la sorra | Al bosc i a la platja: eines velles, una plantilla de quaderna, una fotografia antiga → entrades del Còdex |
+| **Sense pressa ni fracàs** | Cap enemic ni comptador | Sense rellotge (ja decidit); els errors només es veuen a la prova al mar |
+
+### 13.2 Proposta: el «gest net» com a nucli del joc
+El gènere funciona perquè **un gest simple i repetit deixa una marca visible**. A la drassana això ja passa en feines reals:
+- **Ribotejar** una post: la superfície passa de rugosa a llisa a cada passada (textura que canvia + encenalls que salten).
+- **Raspar i netejar un buc vell** (reparacions per guanyar diners al principi): treure pintura vella i algues.
+- **Calafatar** juntes una per una, amb el comptador de juntes que falten.
+- **Escombrar encenalls i serradures** de la drassana (petit, opcional, per a qui li agradi).
+
+Cada gest té **precisió** (preg. 10): passar el ribot a favor de la veta deixa la superfície millor que a contraveta.
+
+### 13.3 El que convé evitar (crítiques que fan a aquests jocs)
+- Millores que queden **obsoletes** de seguida: cada eina ha de servir per a alguna cosa fins al final.
+- Feina **massa gran** que desanima: posar fites curtes (una fase del vaixell) i no tota la costa de cop.
+- Construir sobre **terreny irregular**: la grada i els bancs tenen llocs fixos.
+
+### 13.4 Preguntes noves (per a l'Oriol)
+13. El gest repetit i satisfactori (ribotejar, raspar, calafatar) ha de ser el **nucli** del joc, o un complement de la tala i el muntatge?
+14. **Reparar barques velles** dels pescadors (raspar, canviar posts, calafatar) per guanyar els primers diners: sí o no?
+15. **Automatitzar** amb mula, aprenents contractats i serradora d'aigua: hi ha de ser, o el jugador ho fa tot a mà?
+16. El **bosc s'esgota** i s'ha de replantar (el bosc es veu buidar com les dunes), o és infinit?
+17. **Troballes amagades** (eines velles, plantilles, fotografies) que omplen el Còdex: sí o no?
+18. Mida de la feina: el gènere juga amb tasques enormes (milers de fulles). Ho volem **exagerat** (talar mig bosc per a un llaüt) o **realista**?
