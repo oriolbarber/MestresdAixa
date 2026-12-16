@@ -119,6 +119,5 @@ function showEnd() {
 
 /* ----- Objectius i guia ----- */
 const FRAG_AT = [{ x: LOC.ruins.x, z: LOC.ruins.z, n: ['Ruïnes d\'Ithar', 'Ruinas de Ithar'] }, { x: LOC.den.x, z: LOC.den.z, n: ['Cau d\'Ullal Gris', 'Guarida de Colmillo Gris'] }, { x: -134, z: 136, n: ['Pantà de Morgana', 'Pantano de Morgana'] }];
-const SAVE_KEY = 'grymbel_save';
 // Compatibilitat: les partides de Vhal-Morn (v2) es converteixen a GRYMBEL (v3) sense perdre res
 function migrateSave(s) { if (!s || !CL[s.cls]) return null; if (s.v === 2) { s = Object.assign({}, s, { v: 3, lore: [], seen: {}, killsBy: {} }); s.eq = Object.assign({ am: null, an: null }, s.eq); } if (s.v !== 3) return null; s.lore = s.lore || []; s.seen = s.seen || {}; s.killsBy = s.killsBy || {}; return s; }

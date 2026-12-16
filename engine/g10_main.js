@@ -1,6 +1,6 @@
 /* ==========================================================================
    g10 · BUCLE PRINCIPAL, CONTROLS, CÀMERA I ARRENCADA
-   (fixar objectiu: modules/combat/g10_lock.js; tutorial, títol i començar partida: games/grymbel/g10_main.js)
+   (fixar objectiu: modules/combat/g10_lock.js; tutorial, títol i començar partida: games/<joc>/g10_main.js)
    ========================================================================== */
 let camSnap = 1, tut = 99, tutY = 0, zoneCur = null, zoneT = 0, saveT = 0, expT = 0, mmT = 0, spT = 0;
 const walkable = (x, z) => !(H(x, z) < WL - .7 && inWater(x, z)) || onPier(x, z);

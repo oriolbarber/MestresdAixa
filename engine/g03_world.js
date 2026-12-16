@@ -1,6 +1,6 @@
 /* ==========================================================================
    g03 · MÓN: terreny amb biomes, aigua, obstacles, vegetació, herba amb vent i boira baixa
-   (llocs, zones, camins, forma del mapa i colors de GRYMBEL: games/grymbel/g03_world.js)
+   (llocs, zones, camins, forma del mapa i colors: games/<joc>/g03_world.js i games/<joc>/data/zones.js)
    ========================================================================== */
 const W = 320, CELL = 2.5, GN = 256, GV = GN + 1, WL = -1.0;
 function pathDist(x, z) { let b = 1e9; for (const s of SEGS) { const dx = s[2] - s[0], dz = s[3] - s[1], l = dx * dx + dz * dz, t = clamp(((x - s[0]) * dx + (z - s[1]) * dz) / l, 0, 1), d = hyp(x - s[0] - dx * t, z - s[1] - dz * t); if (d < b) b = d; } return b; }

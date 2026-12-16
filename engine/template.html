@@ -2,8 +2,8 @@
 <html lang="ca"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#050507">
-<title>GRYMBEL · RPG d'acció de fantasia fosca</title>
-<meta name="claude:search" content="GRYMBEL és un joc de rol i acció en 3D de fantasia fosca, en català i castellà, que funciona sense connexió. Tries entre onze herois i classes, explores de nit un regne amb aldea, ruïnes, pantà, llac, erm volcànic, cementiri i castell, i lluites amb criatures i caps finals amb diverses fases. Estil low-poly amb llum de lluna, fogueres, tempestes i màgia; semblant a un RPG d'acció tipus Souls o Zelda.">
+<title>{{htmlTitle}}</title>
+<meta name="claude:search" content="{{description}}">
 <style>/*CSS*/</style></head><body>
 <!-- ===== Símbols reutilitzables (segell i runes) ===== -->
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -19,12 +19,12 @@
 </defs></svg>
 <div id="fade"></div>
 <!-- ===== CÀRREGA ===== -->
-<div id="load" class="ov"><div class="logoBox"><svg class="sigil" viewBox="0 0 120 120"><use href="#sigil"/></svg><h1 class="logo">GRYMBEL</h1><svg class="runes" viewBox="0 0 520 18"><use href="#runes"/></svg></div>
+<div id="load" class="ov"><div class="logoBox"><svg class="sigil" viewBox="0 0 120 120"><use href="#sigil"/></svg><h1 class="logo">{{title}}</h1><svg class="runes" viewBox="0 0 520 18"><use href="#runes"/></svg></div>
  <div class="lbar"><i id="lb"></i></div><div id="ltx" class="sub">…</div><div id="ltip" class="tip"></div></div>
 <!-- ===== MENÚ PRINCIPAL ===== -->
 <div id="title" class="ov" hidden>
  <div class="tnav">
-  <div class="logoBox"><svg class="sigil" viewBox="0 0 120 120"><use href="#sigil"/></svg><h1 class="logo">GRYMBEL</h1><svg class="runes" viewBox="0 0 520 18" style="width:100%"><use href="#runes"/></svg><p class="tag" id="tTag"></p></div>
+  <div class="logoBox"><svg class="sigil" viewBox="0 0 120 120"><use href="#sigil"/></svg><h1 class="logo">{{title}}</h1><svg class="runes" viewBox="0 0 520 18" style="width:100%"><use href="#runes"/></svg><p class="tag" id="tTag"></p></div>
   <nav class="mnav" id="tNav"></nav>
   <div class="tfoot" id="tCred"></div>
  </div>
@@ -75,7 +75,7 @@
  <div id="ttop"><button data-t="eat" class="tm">1</button><button data-t="torch" class="tm">T</button><button data-t="inv" class="tm">I</button><button data-t="map" class="tm">M</button><button data-t="pause" class="tm">☰</button></div>
 </div>
 <!-- ===== MENÚS ===== -->
-<div id="pause" class="ov" hidden><div class="tnav"><div class="logoBox small"><h1 class="logo">GRYMBEL</h1><svg class="runes" viewBox="0 0 520 18"><use href="#runes"/></svg></div><h2 id="psT"></h2><nav class="mnav" id="psB"></nav></div><div class="pinfo" id="psInfo"></div></div>
+<div id="pause" class="ov" hidden><div class="tnav"><div class="logoBox small"><h1 class="logo">{{title}}</h1><svg class="runes" viewBox="0 0 520 18"><use href="#runes"/></svg></div><h2 id="psT"></h2><nav class="mnav" id="psB"></nav></div><div class="pinfo" id="psInfo"></div></div>
 <div id="dead" class="ov" hidden><h1 id="deadT"></h1><p class="sub" id="deadS"></p><div id="deadSt"></div><div class="row"><button id="bRe" class="pri"></button><button id="bDM"></button></div></div>
 <div id="pnl" class="ov dim" hidden><div class="pbox"><div class="ptop"><button class="back" id="pBack">←</button><div id="pTitle"></div><span class="psp"></span></div><div id="pBody"></div></div></div>
 <div id="end" class="ov" hidden><div id="endIn"></div></div>
