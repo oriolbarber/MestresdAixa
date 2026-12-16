@@ -251,8 +251,8 @@ Idea de l'Oriol: **el vaixell és la clau per passar d'illa**. Cada illa és un 
 | 1 · **Sant Biel** (illa d'inici) | Bosc petit (pi i roure), eines manuals bàsiques, el mestre d'aixa, barques per reparar | Rai | Aprenent |
 | 2 · **Santa Emi** | Fusta: **alzina i om** (decidit), botiga més gran, primeres electroportàtils ⚑ | Bot de rems | Oficial |
 | 3 · **Xifre** | Calafat i ferrer, fusta per a quadernes corbes, més electroportàtils ⚑ | Llagut a rems | Mestre d'aixa |
-| 4 | Veler, fusta importada, primeres màquines estacionàries ⚑ | Llaüt de vela llatina | — |
-| Final · **Arenys de Mar** (la més llunyana) | Terreny per muntar el taller propi, **Els Tres Turons**; vaixells propis | — | **Gran mestre d'aixa** (final) |
+| 4 · **Xevilandia** | Veler, fusta importada, primeres màquines estacionàries ⚑ | Llaüt de vela llatina | — |
+| 5 · **Arenys de Mar** (la més llunyana) | Terreny per muntar el taller propi, **Els Tres Turons**; vaixells propis | — | **Gran mestre d'aixa** (final) |
 
 Regles:
 - El **bosc de cada illa s'esgota** (realista): es pot replantar, que tarda, o anar a buscar fusta a una altra illa amb el vaixell que ja tens.
@@ -263,7 +263,7 @@ Regles:
 
 ### 14.1 Coses que xoquen amb decisions anteriors (cal que l'Oriol triï)
 - ✅ **Època** (preg. 21): illa 1 sense electricitat (només manuals), illes del mig amb electroportàtils, i al final estacionàries.
-- ~~Lloc real (preg. 4)~~ ✅ resolt a la preg. 19: illes inventades; noms decidits per l'Oriol: 1 Sant Biel, 2 Santa Emi, 3 Xifre; la 4 i la final, pendents (vegeu sota) ⚑.
+- ~~Lloc real (preg. 4)~~ ✅ resolt a la preg. 19: illes inventades; noms decidits per l'Oriol: 1 Sant Biel, 2 Santa Emi, 3 Xifre, 4 Xevilandia, 5 Arenys de Mar.
 - **D'on surt l'electricitat** a partir de la illa 2 (generador, poble amb corrent…) ⚑ — es pot decidir més endavant.
 - ✅ **MVP** (preg. 23): dues illes (§9).
 
