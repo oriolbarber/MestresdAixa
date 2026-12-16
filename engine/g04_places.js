@@ -1,6 +1,6 @@
 /* ==========================================================================
    g04 · PECES: col·locador, foc, cases, fanals, bótes, caixes, tendes i columnes
-   (els llocs de GRYMBEL, fogueres i castell: games/grymbel/g04_places.js)
+   (els llocs del joc: games/<joc>/g04_places.js)
    ========================================================================== */
 const _up = new THREE.Vector3(0, 1, 0), _dv = new THREE.Vector3(), _qq = new THREE.Quaternion(), _ee = new THREE.Euler();
 // cilindre entre dos punts → {L, mid, r}

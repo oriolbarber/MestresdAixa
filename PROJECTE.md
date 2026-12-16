@@ -33,10 +33,16 @@ node build.js grymbel   # munta dist/grymbel.html i docs/grymbel/index.html (sen
   `(() => { 'use strict'; … })()`. Tots comparteixen el mateix àmbit: una constant de `g03` es veu des de `g13`.
 - Per afegir un fitxer nou: crea'l a la carpeta que toqui i afegeix-lo a `load` del `game.json`.
   `build.js` s'atura si un `.js` del motor, d'un mòdul carregat o del joc no surt a `load`.
-- **Atenció:** a la T3b s'han mogut blocs sencers, sense reescriure res. A `engine/` encara queden coses de GRYMBEL
-  i de combat dins de funcions mixtes (`newPlayer`, `hud`, `updPlayer`, `tick`, `init`, `interact`…), les taules de `g01`
-  (`IT`, `CL`, `EN`, `S`), la lluna i l'alba de `g02` i l'ambient de `g09`. Això és feina de la T4 i dels ganxos del
-  §2 de `disseny/fase2-inventari.md`.
+- **Dades del joc (T4):** les taules de contingut són a `games/<joc>/data/` i es carreguen **abans** del motor
+  (`game.json`, al principi de `load`): `joc.js` (claus de desat i d'opcions: `SAVE_KEY`, `SAVE_OLD`, `OPT_KEY`, `OPT_OLD`,
+  `EXPORT_FILE`), `objectes.js` (`IT`, `BOSS_LOOT`, `NEWIT`…), `classes.js` (`CL`), `enemics.js` (`EN`, `BOSS_SUB`),
+  `zones.js` (`LOC`, `ZONES`, `ASH`, `CRYPT`…), `talents.js` (`TAL`, `BRANCH`), `codex.js` (`BEST`, `LORE`) i `missions.js`
+  (`npcMark`, `objLines`, `target`). L'única excepció és `textos.js`, que va just després d'`engine/g01_core.js` i afegeix a `S`
+  els textos propis del joc. Els noms globals són els mateixos d'abans. Al motor ja no hi ha cap nom propi de GRYMBEL;
+  el títol i la descripció de l'HTML surten de `game.json` (`{{title}}`, `{{htmlTitle}}`, `{{description}}` a la plantilla).
+- **Atenció:** a `engine/` encara queden lògica de GRYMBEL i de combat dins de funcions mixtes (`newPlayer`, `hud`,
+  `updPlayer`, `tick`, `init`, `interact`, la recollida dels fragments de lluna…), la lluna i l'alba de `g02` i l'ambient de `g09`.
+  Això són els ganxos del §2 de `disseny/fase2-inventari.md` (pendent; caldrà per a la T5).
 - `engine/template.html` té l'HTML (menús, HUD, panells). `engine/style.css` té tot l'estil. `/*FONTS*/` s'hi substitueix per les tipografies que diu `game.json`.
 - La primera compilació genera `dist/vendor.min.js` (Three.js r160 + postprocessat) amb esbuild.
 
@@ -68,7 +74,7 @@ On és cada fitxer (T3b): la taula descriu cada `gNN` sencer, però està repart
 
 | Fitxer | Línies | Què hi ha |
 |---|---|---|
-| `g01_core.js` | 150 | Utilitats (`rr`, `hyp`, `lerp`, `clamp`, `smooth`), `OPT` (opcions), textos `T`, taules d'**objectes `IT`**, **classes `CL`**, **enemics `EN`**, raresa `RAR`, botí `roll()` |
+| `g01_core.js` | 80 | Utilitats (`rr`, `hyp`, `lerp`, `clamp`, `smooth`), `OPT` (opcions), textos `S`, raresa `RAR`, botí `roll()`. Les taules `IT`, `CL`, `EN` són a `games/grymbel/data/` (T4) |
 | `g02_engine.js` | 215 | Renderitzador, escena, càmera, llums, boira (`setFog`), materials compartits `MAT`, cel, aigua, partícules, postprocessat (bloom + gradació), `setView()` |
 | `g03_world.js` | 331 | **Terreny** (`rawH`, `genHeight`, `H(x,z)`), biomes `BIO`, aigua (`wet`, `GY`), obstacles (`obst`, `push`, `blocked`), vegetació instanciada, herba |
 | `g04_places.js` | 236 | Llocs construïts: campament, poble, ruïnes, castell, cementiri, ponts, fogueres. `LOC` (coordenades), `ZONES` |
@@ -104,17 +110,17 @@ Ja existeixen i és **la manera recomanada d'afegir contingut**:
 
 ## 3. Receptes ràpides
 
-**Objecte nou** (`IT`): `{ n: ['Nom', 'Nombre'], t: 'w'|'a'|'am'|'an'|'f'|'l'|'m', q: 0-5, … }`
+**Objecte nou** (`IT`, a `games/grymbel/data/objectes.js`): `{ n: ['Nom', 'Nombre'], t: 'w'|'a'|'am'|'an'|'f'|'l'|'m', q: 0-5, … }`
 - arma `w`: `d` dany, `s` velocitat, `r` abast, `k` model (`sword`, `axe`, `hammer`, `spear`, `staff`, `bow`, `tome`…), `rg: 1` si és a distància
 - armadura `a`: `df`, `sp`; joia `am`/`an`: `hp`, `mp`, `dm`, `df`, `cr`, `ls`, `cd` (en tant per u)
 - material `m`: només s'acumula (s'usa a la farga)
 - Si s'ha de poder trobar en cofres i botí, afegeix-lo a `POOL` (es reconstrueix a `g13`).
 
-**Enemic nou** (`EN`): `{ n, hp, v, dm, xp, r, ai, cd, mk, g: [or mín, màx], guard?, mat?, matP? }` + model `MB[mk]` + descripció a `BEST` (bestiari) + punt d'aparició a `genSpawns()` amb `add(x, z, 'tipus', quantitat, nivell)`.
+**Enemic nou** (`EN`, a `games/grymbel/data/enemics.js`): `{ n, hp, v, dm, xp, r, ai, cd, mk, g: [or mín, màx], guard?, mat?, matP? }` + model `MB[mk]` + descripció a `BEST` (bestiari) + punt d'aparició a `genSpawns()` amb `add(x, z, 'tipus', quantitat, nivell)`.
 
-**Zona nova:** forma del terreny a `rawH()` (`g03`), bioma a `genHeight()`, colors a `BCOL/GDENS/GTINT`, entrada a `ZONES`, decorat a `buildContent()`.
+**Zona nova:** forma del terreny a `rawH()` (`g03`), bioma a `genHeight()`, colors a `BCOL/GDENS/GTINT`, entrada a `ZONES` (`games/grymbel/data/zones.js`), decorat a `buildContent()`.
 
-**Text llegible al món** (`LORE`): `{ id, k: 'stele'|'book'|'letter', x, z, cat: 'his'|'leg'|'loc', t: [títol], x2: [text] }`.
+**Text llegible al món** (`LORE`, a `games/grymbel/data/codex.js`): `{ id, k: 'stele'|'book'|'letter', x, z, cat: 'his'|'leg'|'loc', t: [títol], x2: [text] }`.
 
 ---
 
@@ -154,8 +160,8 @@ Comprovació mínima abans de lliurar:
 
 ### Fase 2 · Separar motor i contingut
 Objectiu: que el mateix motor serveixi per a altres jocs.
-- [ ] `engine/` (render, terreny, models, entrada, UI base, desar, ajustos, àudio) vs `games/grymbel/` (dades, zones, història) · *carpetes fetes (T3) i fitxers mixtos partits per blocs (T3b); falten les funcions mixtes i les taules (T4)*
-- [ ] Les taules `IT`, `CL`, `EN`, `ZONES`, `LORE`, missions → fitxers de dades per joc
+- [ ] `engine/` (render, terreny, models, entrada, UI base, desar, ajustos, àudio) vs `games/grymbel/` (dades, zones, història) · *carpetes fetes (T3) i fitxers mixtos partits per blocs (T3b); taules a `data/` (T4); falten les funcions mixtes (ganxos)*
+- [x] Les taules `IT`, `CL`, `EN`, `ZONES`, `LORE`, missions → fitxers de dades per joc (T4)
 - [x] `build.js` rep el joc com a paràmetre: `node build.js grymbel` (T3)
 - [ ] El combat passa a ser un mòdul opcional
 

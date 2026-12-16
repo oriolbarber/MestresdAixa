@@ -1,6 +1,6 @@
 /* ==========================================================================
    g08 · INTERFÍCIE: HUD, minimapa, mapa, panells, inventari, diari, ajustos, pausa i menú
-   (farga, talents i barra d'habilitats: modules/combat/g08_ui.js; parts de GRYMBEL: games/grymbel/g08_ui.js)
+   (farga, talents i barra d'habilitats: modules/combat/g08_ui.js; parts del joc: games/<joc>/g08_ui.js)
    ========================================================================== */
 const _pv = new THREE.Vector3();
 function proj(x, y, z) { _pv.set(x, y, z).project(cam); return _pv.z < 1 && Math.abs(_pv.x) < 1.15 && Math.abs(_pv.y) < 1.15 ? [(_pv.x * .5 + .5) * innerWidth, (-_pv.y * .5 + .5) * innerHeight] : null; }
@@ -185,14 +185,14 @@ function renderSet(B) {
     if (k === 'lang') v = v ? 'es' : 'ca'; else if (def && def[4] && def[2] === 's') v = def[4][v];
     if (k === 'mute') { AU.mute = v; AU.vol(); return; } const relang = k === 'lang' && OPT.lang !== v; OPT[k] = v; if (k === 'czoom') czoom = v; applyOpt(); if (relang) { renderPanel(); refreshTexts(); } };
   if ($('bExp')) $('bExp').onclick = async () => {
-    const s = (P && mode !== 'title' ? autosave() : null) || loadSave(); if (!s) return; const txt = JSON.stringify(s), fn = 'grymbel-partida.json';
+    const s = (P && mode !== 'title' ? autosave() : null) || loadSave(); if (!s) return; const txt = JSON.stringify(s), fn = EXPORT_FILE;
     try { navigator.clipboard.writeText(txt).catch(() => {}); } catch (e) {}
     let dl = null; try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (e) {}
     if (dl) { try { await dl.save({ filename: fn, data: txt }); say(_('expOk'), 2.5); } catch (e) { say(_('copied'), 3); } return; }
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = fn; a.click(); } catch (e) {} say(_('copied'), 3);
   };
   if ($('bImp')) { $('bImp').onclick = () => $('fImp').click(); $('fImp').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const s = migrateSave(JSON.parse(t)); if (!s) throw 0; store.set(SAVE_KEY, s); say(_('importOk'), 2); refreshTexts(); renderSet(B); } catch (x) { say(_('importBad'), 2); } }); }; }
-  if ($('slDel')) slider($('slDel'), _('delSave'), () => { store.del(SAVE_KEY); store.del('vm3d_save'); say(_('delDone'), 2); toTitle(); });
+  if ($('slDel')) slider($('slDel'), _('delSave'), () => { store.del(SAVE_KEY); store.del(SAVE_OLD); say(_('delDone'), 2); toTitle(); });
 }
 // captura de tecla per remapejar
 addEventListener('keydown', e => { if (!rebind) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code !== 'Escape') { for (const d in OPT.keys) if (OPT.keys[d] === e.code) delete OPT.keys[d]; if (e.code === rebind) delete OPT.keys[rebind]; else OPT.keys[rebind] = e.code; saveOpt(); } rebind = null; if (PNL && PNL.k === 'set') renderPanel(); }, true);

@@ -4,37 +4,15 @@
    joies i materials, branca de talents de Mestria, inscripcions i còdex,
    clima dinàmic (pluja i tempestes) i atmosfera per zona.
    ========================================================================== */
-const ASH = { x: -200, z: 32 }, CRYPT = { x: -28, z: -170 };
 
-/* ----- Zones noves ----- */
-ZONES.push({ k: 'ash', r: 52, x: ASH.x, z: ASH.z, n: ['Erm de Cendra', 'Yermo de Ceniza'], s: ['La terra encara crema', 'La tierra aún arde'] },
-  { k: 'crypt', r: 24, x: CRYPT.x, z: CRYPT.z, n: ['Cementiri dels Reis Oblidats', 'Cementerio de los Reyes Olvidados'], s: ['Aquí els morts no descansen', 'Aquí los muertos no descansan'] });
+/* ----- Zones noves (les zones són a games/grymbel/data/zones.js) ----- */
 BCOL.push([0x2b2522, 0x372c27, 0x1c1817]); GDENS.push(.03); GTINT.push(0x4a4436);
 
-/* ----- Rareses, materials, joies i armes noves ----- */
+/* ----- Rareses, materials, joies i armes noves (NEWIT, MYTH_BOSS i HERO_W: games/grymbel/data/objectes.js) ----- */
 RAR.push([['Mític', 'Mítico'], '#ff3a4a', 6]); RAR_CB.push('#ffffff'); POOL.push([]);
 Object.assign(ICON, { tome: '📖', am: '❖', an: '◎', m: '⬢' });
-const NEWIT = {
-  ferro: { n: ['Lingot de ferro estel·lar', 'Lingote de hierro estelar'], t: 'm', q: 1, v: 30, x: ['Material per millorar equip a partir de +2', 'Material para mejorar equipo a partir de +2'] },
-  essencia: { n: ['Essència d\'ombra', 'Esencia de sombra'], t: 'm', q: 3, v: 120, x: ['Material per a la millora final (+5)', 'Material para la mejora final (+5)'] },
-  guadana: { n: ['Dalla del sepulturer', 'Guadaña del sepulturero'], t: 'w', q: 3, d: 20, s: 1.15, r: 4.2, k: 'spear', c: 0x9aa8b8, x: ['Gran abast', 'Gran alcance'] },
-  espasa_obsidiana: { n: ['Espasa d\'obsidiana', 'Espada de obsidiana'], t: 'w', q: 4, d: 26, s: .95, r: 3.3, k: 'sword', c: 0xff5020, fire: 1, x: ['Crema els enemics', 'Quema a los enemigos'] },
-  martell_ignarok: { n: ['Martell d\'Ignàrok', 'Martillo de Ignarok'], t: 'w', q: 5, d: 46, s: 1.5, r: 3.6, k: 'hammer', c: 0xff6a1a, fire: 1, v: 1500, x: ['Mític · ona de xoc de magma', 'Mítico · onda de choque de magma'] },
-  basto_vesper: { n: ['Bàcul de Vèsper', 'Báculo de Vésper'], t: 'w', q: 5, d: 30, s: .8, r: 34, rg: 1, k: 'staff', c: 0xb07aff, ls: .05, v: 1500, x: ['Mític · roba vida', 'Mítico · roba vida'] },
-  armadura_obsidiana: { n: ['Armadura d\'obsidiana', 'Armadura de obsidiana'], t: 'a', q: 4, df: 12, sp: .94, c: 0x2a2026 },
-  tunica_ombra: { n: ['Túnica d\'ombra', 'Túnica de sombra'], t: 'a', q: 3, df: 5, sp: 1.1, c: 0x22202a },
-  amulet_llop: { n: ['Amulet d\'ullal', 'Amuleto de colmillo'], t: 'am', q: 1, hp: .08 },
-  amulet_saviesa: { n: ['Amulet del savi', 'Amuleto del sabio'], t: 'am', q: 2, mp: .15, cd: .05 },
-  amulet_brasa: { n: ['Amulet de brasa', 'Amuleto de brasa'], t: 'am', q: 3, dm: .1, hp: .05 },
-  cor_ignarok: { n: ['Cor d\'Ignàrok', 'Corazón de Ignarok'], t: 'am', q: 5, dm: .15, hp: .15, df: 3, v: 1500 },
-  anell_coure: { n: ['Anell de coure', 'Anillo de cobre'], t: 'an', q: 0, df: 1 },
-  anell_precisio: { n: ['Anell de precisió', 'Anillo de precisión'], t: 'an', q: 2, cr: .06 },
-  anell_sang: { n: ['Anell de sang', 'Anillo de sangre'], t: 'an', q: 3, ls: .03, dm: .05 },
-  anell_vesper: { n: ['Anell de Vèsper', 'Anillo de Vésper'], t: 'an', q: 5, cd: .2, mp: .25, cr: .05, v: 1500 },
-};
 Object.assign(IT, NEWIT);
 for (const k in NEWIT) { const i = IT[k]; i.id = k; if (!i.v) i.v = [12, 35, 90, 240, 600, 1500][i.q] | 0; }
-const MYTH_BOSS = ['cor_ignarok', 'anell_vesper', 'martell_ignarok', 'basto_vesper'], HERO_W = ['cetro_arcont', 'martell_cabdill', 'basto_refugi', 'grimori', 'fulla_eclipsi'];
 BOSS_LOOT.push(...MYTH_BOSS);
 POOL.forEach(p => p.length = 0); for (const k in IT) if (!BOSS_LOOT.includes(k) && !HERO_W.includes(k) && IT[k].t !== 'm') POOL[IT[k].q].push(k);
 // bonificacions de joies (amulet + anell)
@@ -43,48 +21,11 @@ const accTxt = i => [i.hp && `+${Math.round(i.hp * 100)}% ${OPT.lang === 'es' ? 
   i.df && `+${i.df} ${OPT.lang === 'es' ? 'defensa' : 'defensa'}`, i.cr && `+${Math.round(i.cr * 100)}% ${OPT.lang === 'es' ? 'crítico' : 'crític'}`, i.ls && `${Math.round(i.ls * 100)}% ${OPT.lang === 'es' ? 'robo de vida' : 'robatori de vida'}`,
   i.cd && `-${Math.round(i.cd * 100)}% ${OPT.lang === 'es' ? 'recarga' : 'recàrrega'}`].filter(Boolean).join(' · ');
 
-/* ----- Branca de talents nova: Mestria ----- */
-BRANCH.push({ n: ['Mestria', 'Maestría'], c: '#ffc14a' });
-TAL.push({ k: 'mestria', b: 3, n: ['Mestria d\'armes', 'Maestría de armas'], d: ['+5% de dany dels atacs bàsics', '+5% de daño de los ataques básicos'], max: 3 },
-  { k: 'ultim', b: 3, n: ['Voluntat suprema', 'Voluntad suprema'], d: ['-15% de recàrrega de la suprema', '-15% de recarga de la suprema'], max: 2 },
-  { k: 'sort', b: 3, n: ['Bona estrella', 'Buena estrella'], d: ['Més botí i més qualitat', 'Más botín y más calidad'], max: 2 },
-  { k: 'segona', b: 3, n: ['Segona oportunitat', 'Segunda oportunidad'], d: ['En caure, tornes amb un 35% de vida (cada 3 min)', 'Al caer, vuelves con un 35% de vida (cada 3 min)'], max: 1 });
+/* La branca de talents de Mestria és a games/grymbel/data/talents.js */
 
-/* ----- Enemics i caps nous ----- */
-Object.assign(EN, {
-  golem: { n: ['Gòlem de pedra', 'Gólem de piedra'], hp: 230, v: 3.4, dm: 24, xp: 85, r: 1.3, ai: 'golem', cd: 2.6, mk: 'golemE', sc: 1.25, lb: 40, g: [15, 30], guard: .3, mat: 'ferro', matP: .35 },
-  murcielago: { n: ['Ratpenat demoníac', 'Murciélago demoníaco'], hp: 30, v: 8, dm: 8, xp: 18, r: .6, ai: 'flyer', cd: 2.2, mk: 'batE', g: [2, 6] },
-  asesino: { n: ['Assassí d\'ombra', 'Asesino de sombra'], hp: 72, v: 7.2, dm: 14, xp: 46, r: .6, ai: 'assassin', cd: 2.3, mk: 'assassinE', lb: 20, g: [8, 20], mat: 'essencia', matP: .08 },
-  nigromante: { n: ['Nigromant', 'Nigromante'], hp: 88, v: 4.2, dm: 12, xp: 56, r: .7, ai: 'summoner', cd: 2.8, mk: 'necroE', lb: 25, g: [10, 24], mat: 'essencia', matP: .15 },
-  esqueleto_escudo: { n: ['Esquelet escuder', 'Esqueleto escudero'], hp: 62, v: 4.4, dm: 11, xp: 28, r: .7, ai: 'shield', cd: 2.2, mk: 'skelShield', g: [3, 9], guard: .2, mat: 'ferro', matP: .12 },
-  ignarok: { n: ['Ignàrok, el Cor de Magma', 'Ignarok, el Corazón de Magma'], hp: 1500, v: 4.2, dm: 28, xp: 700, r: 2.2, ai: 'boss', cd: 1.8, mk: 'ignarok', lb: 70, g: [250, 350], boss: 1, loot: 'cor_ignarok', loot2: 'martell_ignarok' },
-  vesper: { n: ['Vèsper, el Liche Etern', 'Vésper, el Liche Eterno'], hp: 1150, v: 4.6, dm: 22, xp: 560, r: 1.3, ai: 'boss', cd: 1.7, mk: 'vesper', lb: 70, g: [200, 300], boss: 1, loot: 'anell_vesper', loot2: 'basto_vesper' },
-});
-Object.assign(BOSS_SUB, { ignarok: ['El volcà que camina', 'El volcán que camina'], vesper: ['Senyor del Cementiri', 'Señor del Cementerio'] });
+/* ----- Enemics i caps nous (fitxes a games/grymbel/data/enemics.js) ----- */
 const SCALE_X = { golemE: 1, batE: 1, ignarok: 2.4, vesper: 1.6, assassinE: 1, necroE: 1.05, skelShield: 1 };
-// descripcions per al bestiari
-const BEST = {
-  lobo: ['Caça en grup. Si n\'esquives un, en ve un altre pel costat.', 'Caza en grupo. Si esquivas a uno, viene otro por el lado.'],
-  duende: ['Ràpid i covard: ataca i s\'aparta. Molt pesat en grup.', 'Rápido y cobarde: ataca y se aparta. Muy pesado en grupo.'],
-  arana: ['Salta de lluny i llança teranyines que alenteixen.', 'Salta de lejos y lanza telarañas que ralentizan.'],
-  esqueleto: ['Arquer que manté la distància. Apropa-t\'hi.', 'Arquero que mantiene la distancia. Acércate.'],
-  orco: ['Molt fort i lent. Marca els cops a terra: aparta\'t.', 'Muy fuerte y lento. Marca los golpes en el suelo: apártate.'],
-  bruja: ['Llança encanteris triples i es teletransporta si t\'hi acostes.', 'Lanza hechizos triples y se teletransporta si te acercas.'],
-  espectro: ['Travessa els altres enemics i es cura quan et fereix.', 'Atraviesa a otros enemigos y se cura cuando te hiere.'],
-  caballero_ardiente: ['Combos de dos cops amb foc. Para el segon.', 'Combos de dos golpes con fuego. Para el segundo.'],
-  troll: ['El seu cop no es pot bloquejar. Esquiva.', 'Su golpe no se puede bloquear. Esquiva.'],
-  golem: ['Guarda una zona i s\'hi torna si te\'n vas. Bloca pel davant: trenca-li la guàrdia amb un cop fort o ataca\'l mentre es recupera.', 'Guarda una zona y vuelve a ella si te vas. Bloquea por delante: rómpele la guardia con un golpe fuerte o atácalo mientras se recupera.'],
-  murcielago: ['Vola en cercles i es llança en picat. Els atacs a distància hi van molt bé.', 'Vuela en círculos y se lanza en picado. Los ataques a distancia van muy bien.'],
-  asesino: ['Esquiva els teus cops, apareix a la teva esquena i fuig quan està ferit.', 'Esquiva tus golpes, aparece a tu espalda y huye cuando está herido.'],
-  nigromante: ['Invoca esquelets i llança ombres que alenteixen. Si cau, els esquelets s\'esfondren.', 'Invoca esqueletos y lanza sombras que ralentizan. Si cae, los esqueletos se derrumban.'],
-  esqueleto_escudo: ['Bloca pel davant i avisa els companys. Envolta\'l o fes un cop fort.', 'Bloquea por delante y avisa a sus compañeros. Rodéalo o da un golpe fuerte.'],
-  alfa: ['El llop més gran del bosc. Udola per cridar la manada.', 'El lobo más grande del bosque. Aúlla para llamar a la manada.'],
-  aldric: ['Antic cavaller del rei. Envestides i anells de foc.', 'Antiguo caballero del rey. Embestidas y anillos de fuego.'],
-  morgana: ['Bruixa reina del pantà. Pluja de verí i invocacions.', 'Bruja reina del pantano. Lluvia de veneno e invocaciones.'],
-  rey: ['El Rei de Cendra. Tres maneres de cremar-te.', 'El Rey de Ceniza. Tres maneras de quemarte.'],
-  ignarok: ['Gòlem de magma. Té tres fases: a la segona crida gòlems, a la tercera el terra es converteix en lava.', 'Gólem de magma. Tiene tres fases: en la segunda llama gólems, en la tercera el suelo se convierte en lava.'],
-  vesper: ['Liche del cementiri. Es fa immune mentre els seus servents viuen i et xucla la vida si et quedes a prop.', 'Liche del cementerio. Se hace inmune mientras sus siervos viven y te chupa la vida si te quedas cerca.'],
-};
+// descripcions per al bestiari (BEST) i inscripcions (LORE): games/grymbel/data/codex.js
 
 /* ----- Models nous ----- */
 function golemBody(r, o) {
@@ -261,20 +202,6 @@ const segD = (x, z, s) => { const dx = s[2] - s[0], dz = s[3] - s[1], l = dx * d
 function onLava(x, z) { if (hyp(x - ASH.x, z - ASH.z) > 60) return LAVA.pools.some(p => hyp(x - p.x, z - p.z) < p.r); for (const s of LAVA.segs) if (segD(x, z, s) < s[4]) return true; return LAVA.pools.some(p => hyp(x - p.x, z - p.z) < p.r); }
 
 /* ----- Inscripcions, llibres i cartes (lore) ----- */
-const LORE = [
-  { id: 'fundacio', k: 'stele', x: 14, z: -16, cat: 'his', t: ['La fundació de Grymbel', 'La fundación de Grymbel'], x2: ['Set famílies van creuar les Muntanyes Grises fugint de l\'hivern etern. On van encendre el primer foc hi van posar una pedra. Aquesta pedra.', 'Siete familias cruzaron las Montañas Grises huyendo del invierno eterno. Donde encendieron el primer fuego pusieron una piedra. Esta piedra.'] },
-  { id: 'corona', k: 'book', x: 104, z: 52, cat: 'his', t: ['Crònica de la corona', 'Crónica de la corona'], x2: ['El rei Aldaran va forjar la corona amb un fragment de lluna caiguda. Va brillar tant que la nit es va fer més fosca al seu voltant.', 'El rey Aldaran forjó la corona con un fragmento de luna caída. Brilló tanto que la noche se hizo más oscura a su alrededor.'] },
-  { id: 'ithar', k: 'stele', x: -98, z: -48, cat: 'loc', t: ['El temple d\'Ithar', 'El templo de Ithar'], x2: ['Aquí es pregava a la Dama de la Lluna. Quan la corona es va enfosquir, els sacerdots van segellar les portes des de dins.', 'Aquí se rezaba a la Dama de la Luna. Cuando la corona se oscureció, los sacerdotes sellaron las puertas desde dentro.'] },
-  { id: 'aldric', k: 'letter', x: -128, z: -72, cat: 'leg', t: ['Carta de Sir Aldric', 'Carta de Sir Aldric'], x2: ['«Si llegiu això, no em mireu als ulls quan torni. El foc ja no és meu: és seu.» — A.', '«Si leéis esto, no me miréis a los ojos cuando vuelva. El fuego ya no es mío: es suyo.» — A.'] },
-  { id: 'ullal', k: 'stele', x: 98, z: -112, cat: 'leg', t: ['Marques d\'urpes', 'Marcas de garras'], x2: ['Algú ha gravat a la pedra: «L\'Alfa no és un llop. És el que queda del guardabosc que va voler domar la manada.»', 'Alguien ha grabado en la piedra: «El Alfa no es un lobo. Es lo que queda del guardabosques que quiso domar a la manada.»'] },
-  { id: 'morgana', k: 'book', x: -100, z: 108, cat: 'leg', t: ['Diari de Morgana', 'Diario de Morgana'], x2: ['«El pantà em parla. Diu que, si li dono la meva veu, mai no tindré fred. Avui li he donat la veu.»', '«El pantano me habla. Dice que, si le doy mi voz, nunca tendré frío. Hoy le he dado la voz.»'] },
-  { id: 'lluna', k: 'stele', x: 82, z: 128, cat: 'loc', t: ['El Llac de la Lluna', 'El Lago de la Luna'], x2: ['Diuen que la lluna hi baixa a beure cada nit. Per això l\'aigua no es glaça mai, encara que el món s\'hi glaci al voltant.', 'Dicen que la luna baja a beber cada noche. Por eso el agua nunca se hiela, aunque el mundo se hiele alrededor.'] },
-  { id: 'cendra', k: 'stele', x: -178, z: 52, cat: 'loc', t: ['L\'Erm de Cendra', 'El Yermo de Ceniza'], x2: ['Aquí hi havia la farga reial. Ignàrok va néixer del metall fos que el rei va llençar quan va voler una corona més gran.', 'Aquí estaba la forja real. Ignarok nació del metal fundido que el rey tiró cuando quiso una corona más grande.'] },
-  { id: 'desertor', k: 'letter', x: -170, z: 8, cat: 'leg', secret: 1, t: ['Carta d\'un desertor', 'Carta de un desertor'], x2: ['«He amagat el que vaig robar de la farga a l\'est del pont trencat, sota l\'arbre mort que sembla una mà. Que ho trobi algú que ho mereixi.»', '«He escondido lo que robé de la forja al este del puente roto, bajo el árbol muerto que parece una mano. Que lo encuentre alguien que lo merezca.»'] },
-  { id: 'vesper', k: 'book', x: -14, z: -180, cat: 'leg', t: ['Llibre de difunts', 'Libro de difuntos'], x2: ['L\'última pàgina és en blanc excepte un nom escrit mil vegades: Vèsper. El conseller que va prometre al rei que mai no moriria.', 'La última página está en blanco salvo un nombre escrito mil veces: Vésper. El consejero que prometió al rey que nunca moriría.'] },
-  { id: 'elyra', k: 'letter', x: 18, z: -205, cat: 'his', t: ['Nota de l\'Elyra', 'Nota de Elyra'], x2: ['«Pare, la corona no et protegeix. Et menja. Si algú troba aquesta nota: no tingueu por de la foscor, tingueu por de la llum que no escalfa.»', '«Padre, la corona no te protege. Te devora. Si alguien encuentra esta nota: no temáis a la oscuridad, temed a la luz que no calienta.»'] },
-  { id: 'herois', k: 'stele', x: -16, z: 28, cat: 'his', t: ['La pedra dels herois', 'La piedra de los héroes'], x2: ['Cinc noms gravats i ratllats: un arcont, un cabdill, una guardiana, una bruixa i un emperador. Algú hi ha afegit a sota: «Tornaran».', 'Cinco nombres grabados y tachados: un arconte, un caudillo, una guardiana, una bruja y un emperador. Alguien ha añadido debajo: «Volverán».'] },
-];
 const SECRET = { x: -150, z: -10 };
 let LORES = [];
 function findDry(x, z) { for (let r = 0; r < 30; r += 1.5) for (let a = 0; a < 6.28; a += .7) { const X = x + Math.cos(a) * r, Z = z + Math.sin(a) * r; if (!wet(X, Z) && !blocked(X, Z, 1.2) && edgeE(X, Z) < 250) return [X, Z]; } return [x, z]; }

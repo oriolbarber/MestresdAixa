@@ -51,7 +51,7 @@ const AU = {
       case 'roar': T(80, 'sawtooth', .05, 1.2, .3, { f2: 50, lp: 700, rv: 1 }); N(1.2, .3, 'bandpass', 300, { f2: 120, rv: 1 }); break;
       case 'death': T(196, 'sawtooth', .1, 2.5, .18, { f2: 49, lp: 800, rv: 1 }); T(233, 'sine', .1, 2.5, .15, { f2: 58, rv: 1 }); break;
       case 'anvil': T(1400, 'square', .001, .25, .1, { rv: 1 }); T(2100, 'sine', .001, .4, .08, { rv: 1 }); N(.05, .3, 'highpass', 5000); break;
-      /* interfície GRYMBEL */
+      /* interfície */
       case 'hover': T(1800, 'sine', .001, .05, .025, { f2: 2200 }); break;
       case 'select': N(.5, .18, 'bandpass', 400, { f2: 2400, a: .02, rv: 1 }); T(196, 'sine', .01, 1.2, .16, { rv: 1 }); T(294, 'triangle', .01, 1.2, .08, { rv: 1, at: .05 }); break;
       case 'charged': T(880, 'sine', .005, .3, .12, { f2: 1760, rv: 1 }); T(1320, 'triangle', .005, .25, .06, { at: .05 }); break;

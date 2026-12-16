@@ -42,12 +42,16 @@ a `dist/grymbel.js` només canvien l'ordre dels blocs i les capçaleres, no el c
 que abans llevat de les capçaleres; cada tros de joc o de combat es carrega just després del seu tros de motor. Queden per a la T4
 les funcions mixtes i les taules de `g01`, `g02` i `g09` (vegeu `PROJECTE.md` §1).
 
-### T4 · Treure dades del codi
+### [x] T4 · Treure dades del codi
 > Mou les taules de contingut de GRYMBEL (`IT`, `CL`, `EN`, `ZONES`, `LORE`, `BEST`, `TAL`, missions) a fitxers
 > de dades dins `games/grymbel/data/`. El motor les rep, no les defineix. Mantén els noms de variable globals
 > perquè la resta del codi no canviï.
 
 **Fet quan:** al motor no queda cap nom propi de GRYMBEL (cerca «Aldric», «Morgana», «Ignàrok»… a `engine/`).
+→ **Fet** (16/12/2026): 9 fitxers a `games/grymbel/data/` (`joc`, `objectes`, `classes`, `enemics`, `zones`, `talents`,
+`codex`, `missions`, `textos`), carregats abans del motor (`textos.js`, just després de `g01`). Els afegits de la 1.0 (`g13`)
+s'han fusionat a cada taula en el mateix ordre. Les taules resultants són idèntiques a les d'abans (comprovat al navegador).
+Títol i descripció de l'HTML a `game.json`. Queden al motor les funcions mixtes (ganxos del §2 de l'inventari), necessàries per a la T5.
 
 ### T5 · Joc buit de prova
 > Crea `games/buit/` amb el mínim per arrencar el motor: un terreny pla, el jugador que camina, menú, ajustos

@@ -1,19 +1,9 @@
 /* ==========================================================================
    g03 · GRYMBEL: llocs, zones, camins, forma del mapa, colors dels biomes i cuques de llum
    (parts de GRYMBEL d'engine/g03_world.js; es carrega just després)
+   LOC i ZONES són a games/grymbel/data/zones.js.
    ========================================================================== */
-const LOC = { camp: { x: 0, z: 0 }, village: { x: 95, z: 45 }, ruins: { x: -115, z: -60 }, den: { x: 122, z: -128 }, swamp: { x: -128, z: 128 }, lake: { x: 138, z: 138 }, castle: { x: 0, z: -245 } };
-const ZONES = [
-  { k: 'camp', r: 30, n: ['El Campament', 'El Campamento'], s: ['On crema l\'última foguera', 'Donde arde la última hoguera'] },
-  { k: 'village', r: 48, n: ['Aldea de Bromavall', 'Aldea de Brumaval'], s: ['Gent humil que resisteix la nit', 'Gente humilde que resiste la noche'] },
-  { k: 'ruins', r: 36, n: ['Ruïnes d\'Ithar', 'Ruinas de Ithar'], s: ['Un temple oblidat', 'Un templo olvidado'] },
-  { k: 'den', r: 46, n: ['Cau d\'Ullal Gris', 'Guarida de Colmillo Gris'], s: ['Aquí no hi entra ningú', 'Aquí no entra nadie'] },
-  { k: 'swamp', r: 92, n: ['Pantà de Morgana', 'Pantano de Morgana'], s: ['L\'aigua xiuxiueja', 'El agua susurra'] },
-  { k: 'lake', r: 66, n: ['Llac de la Lluna', 'Lago de la Luna'], s: ['La lluna s\'hi mira cada nit', 'La luna se mira en él cada noche'] },
-  { k: 'castle', r: 70, n: ['Castell de Vhal-Morn', 'Castillo de Vhal-Morn'], s: ['La corona brilla massa', 'La corona brilla demasiado'] },
-];
 ZONES.forEach(z => Object.assign(z, LOC[z.k]));
-const ZONE_FOREST = { k: 'forest', n: ['Bosc Fosc', 'Bosque Oscuro'], s: ['Els llops t\'oloren', 'Los lobos te huelen'] }, ZONE_MOUNT = { k: 'mount', n: ['Muntanyes Grises', 'Montañas Grises'], s: ['El límit del regne', 'El límite del reino'] };
 const PATHS = [
   [[0, 4], [22, 13], [52, 26], [88, 44]],
   [[0, -4], [6, -50], [-8, -100], [6, -150], [0, -190], [0, -214]],
