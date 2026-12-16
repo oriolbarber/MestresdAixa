@@ -56,6 +56,7 @@ h2:first-child{margin-top:.2rem}
 .mo{width:42px;height:42px;border-radius:50%;border:2px solid var(--vo);cursor:pointer;display:grid;place-items:center;font-weight:900;font-size:1.05em;padding:0}
 .mo[aria-pressed=true]{outline:3px solid var(--ac);outline-offset:2px}
 .mo input{opacity:0;position:absolute;width:1px;height:1px}
+.mo.sense{background:repeating-linear-gradient(45deg,var(--bg) 0 5px,var(--vo) 5px 7px);color:var(--tx2)}
 .mo.lliure{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative}
 input[type=range]{flex:1;min-height:44px;accent-color:var(--ac)}
 .val{width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--tx2)}
@@ -99,8 +100,10 @@ input[type=range]{flex:1;min-height:44px;accent-color:var(--ac)}
       <div class="seg" id="postura"></div>
       <h2>Vista</h2>
       <div class="seg" id="vistaSel"></div>
-      <h2>Colors del model <span id="nomSel"></span></h2>
+      <h2>Aspecte i roba del model <span id="nomSel"></span></h2>
       <div id="colors"></div>
+      <h2>Barret</h2>
+      <div class="seg" id="barret"></div>
       <h2>Cos</h2>
       <div class="fila"><label for="rAlc">Alçada</label><input type="range" id="rAlc" min="0.9" max="1.1" step="0.01"><span class="val" id="vAlc"></span></div>
       <div class="fila"><label for="rCos">Corpulència</label><input type="range" id="rCos" min="0.9" max="1.2" step="0.01"><span class="val" id="vCos"></span></div>
@@ -130,7 +133,7 @@ input[type=range]{flex:1;min-height:44px;accent-color:var(--ac)}
     <li><b>Tots 4:</b> mostra els quatre models junts; toca'n un per triar-lo.</li>
     <li><b>Colors:</b> toca una mostra o el cercle de colors per triar-ne un de lliure. La marca ✓ indica el triat.</li>
     <li>Tot es desa sol. <b>Restablir</b> torna el model triat als valors inicials.</li>
-    <li>La roba és la del paquet de Quaternius (pagès). Canviar-ne els colors per peces es pot fer més endavant.</li>
+    <li>La roba parteix de la de pagès de Quaternius: la camisa, les ratlles, els pantalons i el cuir es tenyeixen; la faixa, l'armilla i els barrets els hem fet nosaltres. ∅ vol dir «sense».</li>
     <li>És un prototip de disseny: el que triïs aquí servirà de base per als models del joc (T6).</li>
   </ul></div></section>
 <section class="pag" id="pCre"><div class="barra"><button class="ico" data-tanca>←</button><b>Crèdits i llicència</b><span></span></div>
