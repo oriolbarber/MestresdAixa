@@ -45,29 +45,56 @@ els escenaris de `test/escenaris/` funcionen.
 
 ---
 
-## Fase 3 · Mestres d'Aixa (MVP)
-Llegeix abans `disseny/mestres-daixa.md`. Les preguntes del §10 ja tenen resposta (esborrany 0.4).
-**Atenció:** el disseny 0.4 converteix el joc en un arc d'illes (§14) i l'MVP en **dues illes** (§9): la «costa» de la T6 és la illa 1,
-la T10 és el viatge d'una illa a la següent, i cal afegir la illa 2 (bot de rems). Revisar T6–T10 abans de començar-les.
+## Fase 3 · Mestres d'Aixa (MVP: dues illes)
+Llegeix abans `disseny/mestres-daixa.md` (esborrany 0.4: §9 MVP, §11 personatges, §12 com es juga, §14 arc d'illes).
+L'MVP són **dues illes**: de la illa 1 se surt amb el **rai** i de la illa 2 amb el **bot de rems**. Tot sense combat i sense rellotge.
+Les dades de fusteria noves (receptes, valors de les fustes) les ha de validar l'Oriol abans de la PR.
 
-### T6 · Món: bosc, platja i drassana
-> A partir de `games/buit/`, crea `games/mestres-daixa/`: un tros de costa amb bosc, platja i una drassana
+### T6 · Illa 1: món i personatges
+> A partir de `games/buit/`, crea `games/mestres-daixa/` amb la **illa 1**: bosc, platja i una drassana sense electricitat
 > (cobert, grada d'avarar, banc de treball). Arbres de 3 espècies (pi, roure, om) que es distingeixen a simple vista.
+> Protagonista en tercera persona amb nom i **4 models** a triar (§11.1). El **mestre d'aixa** és a la drassana i parla.
 
-### T7 · Tala i troncs
-> Interacció amb els arbres amb la destral: l'arbre cau, queda un tronc de l'espècie corresponent que es pot recollir.
-> Inventari de fustes (espècie, quantitat, estat: verda/seca).
+**Fet quan:** `node build.js mestres-daixa` genera un HTML que s'obre sense errors; es tria model, es camina per la illa
+i es parla amb el mestre.
 
-### T8 · Serrar i fer peces
-> Al banc de serrar: tronc → taulons o peces. Receptes com a dades. Còdex amb fitxa de cada fusta i eina.
+### T7 · Tala, troncs i replantar
+> Talar amb la destral (minijoc d'un gest, la precisió compta, §12.3): l'arbre cau i queda un tronc de la seva espècie
+> que es porta a la drassana. Inventari de fustes (espècie, quantitat, verda/seca). El **bosc s'esgota**: es pot plantar
+> un plançó, que creix mentre es fan altres tasques (sense rellotge).
 
-### T9 · Muntatge del rai i del bot
-> A la grada, muntatge per passos en l'ordre real (quilla → roda i codast → quadernes → folre). Cada peça es veu
-> col·locada al model 3D. La fusta triada afecta les estadístiques del vaixell.
+**Fet quan:** es pot talar, recollir i replantar; la illa 1 dona prou fusta per al rai; la partida desa i carrega l'inventari.
 
-### T10 · Prova al mar
-> Avarar el vaixell i fer una prova curta: flota, va recte, fa aigua o no, segons les estadístiques.
+### T8 · Serrar, peces i Còdex
+> Al banc: tronc → taulons o peces, amb la serra de dos (el mestre fa l'altra punta) i eines manuals (§5).
+> Receptes com a dades. La fusta verda s'asseca mentre es fan altres tasques. Còdex amb fitxa de cada fusta i eina.
+
+**Fet quan:** es poden fer les peces del rai i del bot; el Còdex mostra 3 fustes i les eines manuals de la illa 1.
+
+### T9 · Tasques del mestre, diners i botiga
+> El mestre dona la feina següent i revisa la peça (✔ / ~ / ✘ amb explicació, §12.1). Reparar barques de pescadors
+> (raspar, canviar una post, calafatar) dona diners; les barques no són del jugador. Botiga amb eines manuals i materials.
+
+**Fet quan:** es pot fer una reparació, cobrar-la i comprar una eina; el mestre explica per què una peça està malament.
+
+### T10 · El rai i el viatge a la illa 2
+> A la grada, muntar el **rai per fases** (§10, preg. 3). La fusta i la feina fan les estadístiques. Avarar-lo i fer el
+> viatge a la illa 2: és la prova al mar. Si fa aigua o no va recte, es torna a la platja sense perdre res.
 > (Es pot reaprofitar la física del simulador de patí de vela.)
+
+**Fet quan:** un rai ben fet arriba a la illa 2; un de mal fet torna a la platja i el mestre diu què ha fallat.
+
+### T11 · Illa 2: món nou i primeres electroportàtils
+> Segona illa amb fusta nova (proposta: alzina i freixe ⚑), electricitat i primeres eines **electroportàtils** (§5, §14).
+> Amb el rai es pot tornar a la illa 1. Cada illa, collint i replantant, dona tota la fusta del seu vaixell.
+
+**Fet quan:** s'arriba a la illa 2, s'hi pot treballar amb una electroportàtil i es pot tornar a la illa 1 i venir.
+
+### T12 · El bot de rems i el final de l'MVP
+> Muntar el **bot de rems per fases** en l'ordre real (quilla → roda i codast → quadernes → folre). Cada fase es veu al
+> model 3D. Viatge de sortida de la illa 2 (prova al mar) i pantalla de final de l'MVP («continuarà…»).
+
+**Fet quan:** es pot jugar d'inici a final de l'MVP (illa 1 → rai → illa 2 → bot) sense errors, i `python3 test/load.py` passa.
 
 ---
 
