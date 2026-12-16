@@ -1,8 +1,8 @@
 /* ==========================================================================
    g10 · BUCLE PRINCIPAL, CONTROLS, CÀMERA I ARRENCADA
+   (fixar objectiu: modules/combat/g10_lock.js; tutorial, títol i començar partida: games/grymbel/g10_main.js)
    ========================================================================== */
 let camSnap = 1, tut = 99, tutY = 0, zoneCur = null, zoneT = 0, saveT = 0, expT = 0, mmT = 0, spT = 0;
-const onPier = (x, z) => { const L0 = LOC.lake, dx = x - L0.x, dz = z - L0.z, a = Math.atan2(100 - L0.z, 100 - L0.x), ux = Math.cos(a), uz = Math.sin(a), t = dx * ux + dz * uz, s = Math.abs(-dx * uz + dz * ux); return t > 44 && t < 62 && s < 1.4; };
 const walkable = (x, z) => !(H(x, z) < WL - .7 && inWater(x, z)) || onPier(x, z);
 
 /* ===== JUGADOR ===== */
@@ -49,10 +49,6 @@ function updPlayer(dt) {
   torchL.position.set(P.x + Math.cos(P.a) * .8, P.y + 3.3, P.z + Math.sin(P.a) * .8); torchL.distance = P.eq.t ? IT[P.eq.t].L : 10; torchL.intensity = (P.eq.t ? 30 + Math.sin(time * 13) * 3 + Math.sin(time * 29) * 2 : 2.5) * (1 - DAWN.v * .6);
   if (lockT && (lockT.dying || lockT.gone || hyp(lockT.x - P.x, lockT.z - P.z) > 32)) lockT = null;
 }
-function toggleLock() {
-  const cand = E.filter(e => !e.dying && e.I.root.visible && hyp(e.x - P.x, e.z - P.z) < 26).sort((a, b) => Math.abs(angd(Math.atan2(a.z - P.z, a.x - P.x), cyaw)) + hyp(a.x - P.x, a.z - P.z) * .03 - Math.abs(angd(Math.atan2(b.z - P.z, b.x - P.x), cyaw)) - hyp(b.x - P.x, b.z - P.z) * .03);
-  if (!cand.length) { lockT = null; return; } if (!lockT) lockT = cand[0]; else { const i = cand.indexOf(lockT); lockT = i < 0 || i === cand.length - 1 ? (i < 0 ? cand[0] : null) : cand[i + 1]; } AU.p('ui');
-}
 
 /* ===== CÀMERA ===== */
 const _ct = new THREE.Vector3(); let camD = 8;
@@ -87,16 +83,6 @@ function updWorldVis(dt) {
   if (SWAMP_CAUL.x !== undefined && Math.random() < dt * 6) spark(SWAMP_CAUL.x + rr(-.5, .5), SWAMP_CAUL.y, SWAMP_CAUL.z + rr(-.5, .5), 0, rr(.5, 1.5), 0, 0x55ff55, .3, .8, -.2);
   updLights(lx, lz, time); updParts(dt); updFireflies(lx, lz, time); updGrass(lx, lz); WIND.uPl.value.set(lx, ly, lz);
 }
-
-/* ===== BUCLE ===== */
-const TUT = { ca: ['Mou-te amb <b>W A S D</b>', 'Gira la càmera amb el <b>ratolí</b> (clic per capturar-lo)', 'Ataca amb <b>clic esquerre</b>: tres cops seguits fan un combo', 'Esquiva amb la tecla <b>ESPAI</b>', 'Obre l\'inventari amb <b>I</b> i tanca\'l', 'Parla amb la <b>Marta</b>: apropa-t\'hi i prem <b>E</b>'],
-  es: ['Muévete con <b>W A S D</b>', 'Gira la cámara con el <b>ratón</b> (clic para capturarlo)', 'Ataca con <b>clic izquierdo</b>: tres golpes seguidos hacen un combo', 'Esquiva con la tecla <b>ESPACIO</b>', 'Abre el inventario con <b>I</b> y ciérralo', 'Habla con <b>Marta</b>: acércate y pulsa <b>E</b>'],
-  tca: ['Mou-te amb el <b>joystick</b>', 'Arrossega a la dreta per girar la <b>càmera</b>', 'Ataca amb el botó <b>⚔</b>', 'Esquiva amb <b>↷</b>', 'Obre l\'inventari amb <b>I</b> i tanca\'l', 'Parla amb la <b>Marta</b> amb el botó <b>E</b>'],
-  tes: ['Muévete con el <b>joystick</b>', 'Arrastra a la derecha para girar la <b>cámara</b>', 'Ataca con el botón <b>⚔</b>', 'Esquiva con <b>↷</b>', 'Abre el inventario con <b>I</b> y ciérralo', 'Habla con <b>Marta</b> con el botón <b>E</b>'] };
-function updTut() {
-  if (Q.m >= 1) tut = 99; else if (tut === 0 && hyp(P.x, P.z - 10) > 4) { tut = 1; tutY = cyaw; } else if (tut === 1 && Math.abs(cyaw - tutY) > .9) tut = 2; else if (tut === 2 && P.atkN) tut = 3; else if (tut === 3 && P.dodN) tut = 4; else if (tut === 4 && P.invOpen) tut = 5;
-  const arr = TUT[(OPT.touch ? 't' : '') + OPT.lang] || TUT.ca, on = OPT.guide && tut < arr.length && !DLG.on; $('tut').hidden = !on; if (on) { const h = (OPT.lang === 'es' ? 'GUÍA ' : 'GUIA ') + (tut + 1) + '/' + arr.length + ' · ' + arr[tut]; if ($('tut')._h !== h) { $('tut')._h = h; $('tut').innerHTML = h; } }
-}
 let last = 0, fpsEl = null, fpsN = 0, fpsT = 0;
 function frame(t) { requestAnimationFrame(frame); const rdt = (t - last) / 1000 || 0, dt = Math.min(.05, rdt); last = t; tick(dt); perfTick(rdt); if (OPT.fps) { fpsN++; fpsT += dt; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:fixed;left:50%;top:2px;z-index:50;font:12px monospace;color:#8f8;transform:translateX(-50%)'; document.body.appendChild(fpsEl); } fpsEl.textContent = Math.round(fpsN / fpsT) + ' fps'; fpsN = fpsT = 0; } } else if (fpsEl) { fpsEl.remove(); fpsEl = null; } }
 function tick(dt) {
@@ -126,14 +112,6 @@ function tick(dt) {
   updWorldVis(dt); renderFrame();
 }
 let hint = 0;
-// Càmera cinemàtica del menú principal: plans lents per llocs del món
-const SHOTS = [[[-6, 9, 22], [0, 2, 3], [6, 7, 20]], [[96, 6, 70], [138, 0, 138], [112, 5, 66]], [[-14, 22, -168], [0, 30, -250], [14, 24, -172]], [[70, 14, 72], [95, 3, 45], [80, 10, 82]], [[-96, 8, -30], [-115, 3, -60], [-90, 7, -40]]];
-let shotI = 0, shotT = 0;
-function titleCam(dt) {
-  shotT += dt; const D = 13; if (shotT > D) { shotT = 0; shotI = (shotI + 1) % SHOTS.length; const f = $('fade'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 500); }
-  const [a, l, b] = SHOTS[shotI], k = shotT / D, x = lerp(a[0], b[0], k), z = lerp(a[2], b[2], k), y = Math.max(lerp(a[1], b[1], k), GY(x, z) + 3);
-  cam.position.set(x, y + Math.sin(time * .3) * .3, z); cam.lookAt(l[0], l[1], l[2]);
-}
 function updNPCsTitle(dt) { for (const n of NPCS) { if (n.hidden) continue; n.I.root.position.set(n.x, n.y, n.z); n.I.root.rotation.y = -n.a + PI / 2; pose(n.I, { t: time + n.x, mv: 0, ph: 0, hunch: getModel(n.I.key).userData.hunch || 0 }); } }
 
 /* ===== CONTROLS ===== */
@@ -189,25 +167,6 @@ function resetWorld() {
   const el = npc('elyra'); el.hidden = true; DAWN.v = 0; DAWN.t = 0; applyDawn(0); skyU.uCurse.value = 1; BOSS.e = null; lockT = null; $('boss').hidden = true;
   if (SHOW) { SHOW.forEach(m => sc.remove(m.root)); SHOW = null; } DLG.on = 0; $('dlg').hidden = true; slowMo = hitStop = 0;
 }
-function startGame(sv) {
-  setView(sc, cam); $('sel').hidden = true; resetWorld(); const fresh = !sv;
-  P = rt(newPlayer(sv ? sv.cls : SEL.cls)); if (sv) Object.assign(P, JSON.parse(JSON.stringify(sv))); else P.skin = SEL.skin;
-  delete P.Q; delete P.exp; P.a = -PI / 2; P.atk = 0;
-  Q = sv && sv.Q ? JSON.parse(JSON.stringify(sv.Q)) : { m: 0, k: 0, s: {}, gob: 0, troll: 0 }; Q.s = Q.s || {};
-  EXP.fill(0); if (sv && sv.exp) for (let i = 0; i < EXP.length; i++) EXP[i] = sv.exp.charCodeAt(i) === 49 ? 1 : 0;
-  for (const id of P.bonf) lightBonfire(id, 1); contentStart(); P.chests.forEach(i => CH[i] && openChest(CH[i], 1)); if (P.gate) openGate(1);
-  if (P.bossDead.rey) { CASTLE.orb.visible = CASTLE.orbH.visible = false; CASTLE.orbE.on = 0; skyU.uCurse.value = 0; } const el = npc('elyra'); el.hidden = !P.bossDead.rey; el.x = 0; el.z = -247.5;
-  if (P.dawn) { DAWN.t = 99; applyDawn(1); }
-  P.hp = sv ? clamp(sv.hp || 1, 1, mx('hp')) : mx('hp'); P.mp = mx('mp'); P.sp = mx('sp'); if (!sv) { P.x = 0; P.z = 10; }
-  buildPlayerModel(); buildActionBar();
-  const rn = mulberry(5150); for (let i = 0; i < 80; i++) { const a = rn() * 6.283, r = 10 + rn() * 240, x = Math.cos(a) * r, z = Math.sin(a) * r; if (wet(x, z) || blocked(x, z, .6) || edgeE(x, z) > 262) continue; drop(x, z, roll(r / 12, ['f', 'l', 'f', 'l', 'a', 'w'])); }
-  for (let i = 0; i < 26 && MUSH.length; i++) { const m = MUSH[(rn() * MUSH.length) | 0]; drop(m.x + .5, m.z + .5, 'hongo'); }
-  mode = 'play'; $('title').hidden = true; ['hud', 'mmw', 'obj', 'act'].forEach(i => $(i).hidden = false); $('hint').hidden = !!OPT.touch; hint = 25; $('touch').hidden = !OPT.touch;
-  cyaw = -PI / 2; cpitch = .32; camSnap = 1; zoneCur = zoneAt(P.x, P.z); combatT = 0; saveT = 25; GRASS.keys.fill(null);
-  tut = fresh ? 0 : 99; AU.music('calm'); lockMouse(); applyOpt(); refreshTexts();
-  if (fresh) startDlg(STORY.intro, ['Narrador', 'Narrador'], () => banner(tr(ZONES[0].n).toUpperCase(), tr(ZONES[0].s), 3));
-  else banner(tr(zoneCur.n).toUpperCase(), tr(zoneCur.s), 3);
-}
 
 /* ===== ARRENCADA ===== */
 async function init() {
@@ -217,4 +176,3 @@ async function init() {
   $('lb').style.width = '100%'; await sleep(60); $('load').hidden = true;
   if (!TEST) requestAnimationFrame(frame);
 }
-
