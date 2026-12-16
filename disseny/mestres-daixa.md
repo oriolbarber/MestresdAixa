@@ -98,7 +98,7 @@ Estadístiques del vaixell: **velocitat**, **estabilitat**, **estanqueïtat**, *
 
 ## 9. Abast del primer prototip (MVP) · decidit 0.4
 **Dues illes**, i ben fetes (la resta d'illes, en versions posteriors):
-- **Illa 1** (sense electricitat, eines manuals): bosc amb **3 espècies** (pi, roure, om), talar → serrar → taulons i peces,
+- **Illa 1** (sense electricitat, eines manuals): bosc amb **pi i roure**, talar → serrar → taulons i peces,
   reparar alguna barca per guanyar diners, construir el **rai** per fases i arribar-hi a la illa 2.
 - **Illa 2** (primeres eines electroportàtils ⚑): fusta nova, construir el **bot de rems** per fases i sortir-ne
   (el viatge és la prova al mar: flota / fa aigua / va recte).
@@ -248,7 +248,7 @@ Idea de l'Oriol: **el vaixell és la clau per passar d'illa**. Cada illa és un 
 
 | Illa | Què hi trobes | Vaixell per marxar | Grau en arribar a la següent |
 |---|---|---|---|
-| 1 · Illa d'inici | Bosc petit (pi, roure, om), eines manuals bàsiques, el mestre d'aixa, barques per reparar | Rai | Aprenent |
+| 1 · Illa d'inici | Bosc petit (pi i roure), eines manuals bàsiques, el mestre d'aixa, barques per reparar | Rai | Aprenent |
 | 2 | Fusta: **alzina i om** (decidit), botiga més gran, primeres electroportàtils ⚑ | Bot de rems | Oficial |
 | 3 | Calafat i ferrer, fusta per a quadernes corbes, més electroportàtils ⚑ | Llagut a rems | Mestre d'aixa |
 | 4 | Veler, fusta importada, primeres màquines estacionàries ⚑ | Llaüt de vela llatina | — |

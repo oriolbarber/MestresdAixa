@@ -52,7 +52,7 @@ Les dades de fusteria noves (receptes, valors de les fustes) les ha de validar l
 
 ### T6 · Illa 1: món i personatges
 > A partir de `games/buit/`, crea `games/mestres-daixa/` amb la **illa 1**: bosc, platja i una drassana sense electricitat
-> (cobert, grada d'avarar, banc de treball). Arbres de 3 espècies (pi, roure, om) que es distingeixen a simple vista.
+> (cobert, grada d'avarar, banc de treball). Arbres de 2 espècies (pi i roure) que es distingeixen a simple vista.
 > Protagonista en tercera persona amb nom i **4 models** a triar (§11.1). El **mestre d'aixa** és a la drassana i parla.
 
 **Fet quan:** `node build.js mestres-daixa` genera un HTML que s'obre sense errors; es tria model, es camina per la illa
@@ -69,7 +69,7 @@ i es parla amb el mestre.
 > Al banc: tronc → taulons o peces, amb la serra de dos (el mestre fa l'altra punta) i eines manuals (§5).
 > Receptes com a dades. La fusta verda s'asseca mentre es fan altres tasques. Còdex amb fitxa de cada fusta i eina.
 
-**Fet quan:** es poden fer les peces del rai i del bot; el Còdex mostra 3 fustes i les eines manuals de la illa 1.
+**Fet quan:** es poden fer les peces del rai; el Còdex mostra el pi, el roure i les eines manuals de la illa 1.
 
 ### T9 · Tasques del mestre, diners i botiga
 > El mestre dona la feina següent i revisa la peça (✔ / ~ / ✘ amb explicació, §12.1). Reparar barques de pescadors
