@@ -111,7 +111,7 @@ Només això, i ben fet:
 1. Personatge en tercera persona (com GRYMBEL) o vista de drassana des de dalt? → ✅ **Tercera persona.**
 2. Hi ha d'haver diners i botiga, o només encàrrecs? → ✅ **Diners i botiga.**
 3. Nivell de detall del muntatge: peça a peça o per fases? → ✅ **Per fases.**
-4. Ubicació: costa del Maresme real (Arenys, el Masnou) o un lloc inventat inspirat en ella? → ✅ **Lloc real, no inventat** (proposta: Arenys de Mar ⚑).
+4. Ubicació: costa del Maresme real (Arenys, el Masnou) o un lloc inventat inspirat en ella? → ✅ ~~Lloc real~~ → canviat a la preg. 19: **illes inventades**; la final es diu Arenys de Mar.
 5. Es vol avaluar l'alumnat amb el joc (registre de partides) o és només de pràctica? → ✅ **No: només pràctica, sense registre.**
 6. Personatge: aprenent amb nom i aspecte triats pel jugador, o un personatge fix amb nom propi? → ✅ **Personalitzable: es tria entre uns pocs models.**
 7. Quins oficis del §11 hi han de ser a l'MVP? → ✅ **Només el mestre d'aixa.**
@@ -250,7 +250,7 @@ Idea de l'Oriol: **el vaixell és la clau per passar d'illa**. Cada illa és un 
 | 2 | Més espècies (alzina, freixe), botiga més gran, primeres electroportàtils ⚑ | Bot de rems | Oficial |
 | 3 | Calafat i ferrer, fusta per a quadernes corbes, més electroportàtils ⚑ | Llagut a rems | Mestre d'aixa |
 | 4 | Veler, fusta importada, primeres màquines estacionàries ⚑ | Llaüt de vela llatina | — |
-| Final · Illa més llunyana | Terreny per muntar el **taller propi**; vaixells propis | — | **Gran mestre d'aixa** (final) |
+| Final · **Arenys de Mar** (la més llunyana) | Terreny per muntar el taller propi, **Els Tres Turons**; vaixells propis | — | **Gran mestre d'aixa** (final) |
 
 Regles:
 - El **bosc de cada illa s'esgota** (realista): es pot replantar, que tarda, o anar a buscar fusta a una altra illa amb el vaixell que ja tens.
@@ -262,12 +262,12 @@ Regles:
 ### 14.1 Coses que xoquen amb decisions anteriors (cal que l'Oriol triï)
 - **Època (preg. 12, «tradicional»)**: amb ingletadora i polidores, el joc comença tradicional i acaba amb taller modern.
   Proposta: es manté així, i les illes del final són «més modernes» ⚑.
-- **Lloc real (preg. 4)**: el Maresme no té illes. Opcions: illes inventades d'aire mediterrani, o illes reals (Balears, Medes…) ⚑.
+- ~~Lloc real (preg. 4)~~ ✅ resolt a la preg. 19: illes inventades; noms de les illes 1–4 per decidir ⚑.
 - **D'on surt l'electricitat** a les illes (generador, poble amb corrent…) ⚑.
 - **MVP (§9 i §12.6)**: proposta, només la **illa 1** completa: talar, reparar una barca, fer el rai i arribar a la illa 2.
 
 ### 14.2 Preguntes noves (per a l'Oriol)
-19. Illes **inventades** d'aire mediterrani o **reals**? (Xoca amb la resposta 4.)
+19. Illes **inventades** d'aire mediterrani o **reals**? (Xoca amb la resposta 4.) → ✅ **Inventades.** Picada d'ullet: la illa final es diu **Arenys de Mar** i el taller final, **Els Tres Turons** (l'institut).
 20. **Quantes illes**: 5 com a la taula (una per vaixell) o més? → ✅ **5**: rai, bot, llagut a rems, llaüt amb vela llatina i taller final.
 21. Època: d'acord que **comenci tradicional i acabi amb màquines** modernes?
 22. Amb un vaixell ja fet, es pot **tornar a illes anteriors** (per exemple, a buscar fusta)?
