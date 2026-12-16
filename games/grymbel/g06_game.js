@@ -28,5 +28,17 @@ function dropFrag(x, z, i) {
   const g = new THREE.Group(); g.add(new THREE.Mesh(G.tor(.5, .13, 6, 18, PI * 1.25), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.8, 4) })));
   const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(.5, .7, 1.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); h.scale.setScalar(3.5); g.add(h);
   const b = new THREE.Mesh(G.cyl(.15, .3, 30, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .7, 1.5), transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false })); b.position.y = 15; g.add(b);
-  const y = H(x, z) + 1.5; g.position.set(x, y, z); sc.add(g); LOOT.push({ m: g, frag: i + 1, x, z, y, oy: y - 1.5, t: 0, vy: 0, vx: 0, vz: 0 });
+  const y = H(x, z) + 1.5; g.position.set(x, y, z); sc.add(g); LOOT.push({ m: g, frag: i + 1, x, z, y, oy: y - 1.5, t: 0, vy: 0, vx: 0, vz: 0, vis: 400, hy: 0, pr: 2, pick: pickFrag });
 }
+function pickFrag(L) { P.frag[L.frag - 1] = 1; banner(_('fragGot'), (OPT.lang === 'es' ? 'Fragmentos: ' : 'Fragments: ') + P.frag.filter(Boolean).length + '/3', 4); AU.p('frag'); flashScreen(.4); beamFX(L.x, L.z, 0x9fd0ff, 30, 2); if (P.frag.every(Boolean) && Q.m < 5) { Q.m = 5; setTimeout(() => banner(_('questNew'), OPT.lang === 'es' ? 'Lleva los fragmentos a la puerta del castillo' : 'Porta els fragments a la porta del castell', 4), 4200); } autosave(); }
+
+/* ===== Jugador de GRYMBEL (ganxos de engine/g06_actor.js): camps propis, estadístiques, mida del model i torxa ===== */
+hook('newPlayer', p => Object.assign(p, { skin: SEL.skin, gold: 25, tp: 0, inv: { pan: 2, manzana: 2, antorcha: 2 }, upg: {}, frag: [0, 0, 0], bonf: ['camp'], last: 'camp', bossDead: {}, gate: 0, dawn: 0, kills: 0, lore: [], seen: {}, killsBy: {} }));
+hook('mx', k => { const C = CLS(), l = P.lvl - 1; return k === 'hp' ? Math.round((C.hp + 14 * l) * (1 + .12 * tl('vigor') + ACC('hp'))) : k === 'mp' ? Math.round((C.mp + 6 * l) * (1 + .15 * tl('mente') + ACC('mp'))) : Math.round((C.sp + 4 * l) * (1 + .15 * tl('aguante'))); });
+hook('playerScale', k => k === 'troll' ? .85 : k === 'duende' ? 1.15 : null);
+hook('gear', PM => {
+  const w = IT[P.eq.w], bow = w && (w.k === 'bow' || w.k === 'tome');
+  PM.torch = PM.torch || (() => { const g = new THREE.Group(); const b = new GB(); b.add('m', G.cyl(.04, .05, .7, 5), 0x5a3a1a, [0, .1, 0]); b.toScene(g, false); const f = flame(0, .45, 0, .28, g); g.position.set(0, 0, .05); return g; })();
+  (bow ? PM.pv.hR : PM.pv.hL).add(PM.torch); PM.torch.visible = !!P.eq.t && !(PM.pv.shield && PM.pv.shield.visible && !bow);
+  if (PM.torch.visible && PM.pv.shield && PM.pv.shield.visible) PM.torch.visible = false;
+});

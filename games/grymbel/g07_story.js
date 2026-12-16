@@ -42,12 +42,12 @@ const STORY = {
 };
 function buildNPCs() {
   mkNPC('marta', 'marta', 4.5, 6.5, ['Marta', 'Marta'], talkMarta, { a: Math.atan2(-6.5, -4.5) });
-  mkNPC('pip', 'pip', -6, 4, ['Pip el follet', 'Pip el duende'], talkPip, { s: 1 });
+  mkNPC('pip', 'pip', -6, 4, ['Pip el follet', 'Pip el duende'], talkPip, { s: 1, wave: 1, mk: 2.4, nh: 1.9 });
   const [rx, rz] = VILLAGE.mayor || [LOC.village.x, LOC.village.z - 14]; mkNPC('runa', 'runa', rx, rz, ['Alcaldessa Runa', 'Alcaldesa Runa'], talkRuna);
   const [bx, bz] = VILLAGE.smith || [LOC.village.x + 16, LOC.village.z]; mkNPC('bruno', 'bruno', bx, bz, ['Bruno el ferrer', 'Bruno el herrero'], talkBruno, { s: 1 });
   const [lx, lz] = VILLAGE.shop || [LOC.village.x - 8, LOC.village.z + 8]; mkNPC('lia', 'lia', lx, lz, ['Lia la marxant', 'Lía la mercader'], talkLia);
-  mkNPC('v1', 'vil1', LOC.village.x + 5, LOC.village.z + 6, ['Pagès', 'Campesino'], () => startDlg([pick([['La nit és llarga, però el pa és calent.', 'La noche es larga, pero el pan está caliente.'], ['Diuen que al llac la lluna parla.', 'Dicen que en el lago la luna habla.'], ['Compte amb els follets! Roben de tot.', '¡Cuidado con los duendes! Roban de todo.']])], ['Pagès', 'Campesino']), { wander: 1 });
-  mkNPC('v2', 'vil2', LOC.village.x - 6, LOC.village.z - 5, ['Teixidora', 'Tejedora'], () => startDlg([pick([['El meu avi va veure el sol una vegada. Deia que escalfava.', 'Mi abuelo vio el sol una vez. Decía que calentaba.'], ['La Lia té pocions bones, però cares.', 'Lía tiene pociones buenas, pero caras.'], ['Sir Aldric era el nostre protector... abans de cremar.', 'Sir Aldric era nuestro protector... antes de arder.']])], ['Teixidora', 'Tejedora']), { wander: 1 });
+  mkNPC('v1', 'vil1', LOC.village.x + 5, LOC.village.z + 6, ['Pagès', 'Campesino'], () => startDlg([pick([['La nit és llarga, però el pa és calent.', 'La noche es larga, pero el pan está caliente.'], ['Diuen que al llac la lluna parla.', 'Dicen que en el lago la luna habla.'], ['Compte amb els follets! Roben de tot.', '¡Cuidado con los duendes! Roban de todo.']])], ['Pagès', 'Campesino']), { wander: LOC.village });
+  mkNPC('v2', 'vil2', LOC.village.x - 6, LOC.village.z - 5, ['Teixidora', 'Tejedora'], () => startDlg([pick([['El meu avi va veure el sol una vegada. Deia que escalfava.', 'Mi abuelo vio el sol una vez. Decía que calentaba.'], ['La Lia té pocions bones, però cares.', 'Lía tiene pociones buenas, pero caras.'], ['Sir Aldric era el nostre protector... abans de cremar.', 'Sir Aldric era nuestro protector... antes de arder.']])], ['Teixidora', 'Tejedora']), { wander: LOC.village });
   mkNPC('elyra', 'elyra', 0, -247.5, ['Princesa Elyra', 'Princesa Elyra'], talkElyra, { hidden: 1, a: PI / 2 });
 }
 function talkMarta() {
@@ -81,6 +81,13 @@ function genChests() {
 }
 
 /* ----- Fogueres ----- */
+/* ----- Interacció pròpia (ganxo 'near' de engine/g07_story.js): fogueres, inscripcions i porta del castell ----- */
+hook('near', () => {
+  for (const b of BONF) if (hyp(b.x - P.x, b.z - P.z) < 3.2) return { k: b.lit ? 'rest' : 'light', o: b, l: b.lit ? _('rest') : _('light'), fn: () => { if (b.lit) rest(b); else { lightBonfire(b.id); P.last = b.id; autosave(); } } };
+  for (const o of LORES) if (hyp(o.x - P.x, o.z - P.z) < 2.6) return { k: 'lore', o, l: _('read') + ' · ' + tr(o.L.t), fn: () => readLore(o) };
+  if (!P.gate && hyp(P.x - LOC.castle.x, P.z - (LOC.castle.z + 31)) < 7) return { k: 'gate', l: _('gate'), fn: () => { if (P.frag.every(Boolean)) openGate(); else { say(_('gateClosed'), 3.5); AU.p('deny'); } } };
+  return null;
+});
 function lightBonfire(id, quiet) {
   const b = BONF.find(x => x.id === id); if (!b) return; b.lit = true; b.fl.visible = true; b.fl.userData.on = true; b.em.on = 1; if (!P.bonf.includes(id)) P.bonf.push(id);
   if (!quiet) { banner(_('bonfireLit'), tr(b.n), 3); AU.p('fireup'); burst(b.x, b.y + 1, b.z, 0xff9a40, 50, 6, .5, 1, -1); ringFX(b.x, b.z, 5, 0xff9a40); }

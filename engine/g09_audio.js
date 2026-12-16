@@ -80,14 +80,13 @@ const AU = {
   duck(on) { if (!this.c) return; const t = this.c.currentTime; this.mus.gain.cancelScheduledValues(t); this.mus.gain.setTargetAtTime(this.mute ? 0 : OPT.mus * .55 * (on ? .3 : 1), t, .15); },
   tick() {
     if (!this.c || this.c.state !== 'running') return; const c = this.c, now = c.currentTime;
-    // ambient: grills, òliba, cruixit del foc
+    // ambient: grills i òliba (el joc hi afegeix els seus amb el ganxo 'ambient')
     if (!this.mute && P && mode === 'play') {
       if (!DAWN.v && Math.random() < .06) { const f = 4200 + Math.random() * 600; for (let i = 0; i < 3; i++) this.tone(f, 'sine', now + i * .06, .005, .03, .012); }
       if (!DAWN.v && Math.random() < .004) { this.tone(390, 'sine', now, .05, .35, .05, { rv: 1, f2: 360 }); this.tone(330, 'sine', now + .5, .05, .5, .05, { rv: 1, f2: 310 }); }
       if (DAWN.v && Math.random() < .05) this.tone(2400 + Math.random() * 1200, 'sine', now, .01, .08, .03, { f2: 3000 + Math.random() * 800 });
-      let bd = 99; for (const b of BONF) if (b.lit) bd = Math.min(bd, hyp(b.x - P.x, b.z - P.z)); if (bd < 14 && Math.random() < .5) this.noise(now + Math.random() * .08, .02, .12 * (1 - bd / 14), 'highpass', 2500);
-      this.wind.gain.value = .04 + (P.y > 15 ? .05 : 0) + (typeof WTH !== 'undefined' ? WTH.r * .07 : 0);
-      if (typeof WTH !== 'undefined' && WTH.r > .05) for (let i = 0; i < 3; i++) this.noise(now + Math.random() * .09, .03, .05 * WTH.r, 'highpass', 3500 + Math.random() * 3000);
+      this.wind.gain.value = .04 + (P.y > 15 ? .05 : 0);
+      runHook('ambient', this, now); // sons d'ambient del joc (foc, pluja…)
     }
     // música generativa
     const m = this.mood, boss = m === 'boss', dawn = m === 'dawn', ash = m === 'ash', crypt = m === 'crypt', sel = m === 'select', bt = boss ? .21 : ash ? .42 : crypt ? .6 : sel ? .55 : .5;

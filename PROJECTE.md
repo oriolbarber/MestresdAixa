@@ -40,9 +40,10 @@ node build.js grymbel   # munta dist/grymbel.html i docs/grymbel/index.html (sen
   (`npcMark`, `objLines`, `target`). L'única excepció és `textos.js`, que va just després d'`engine/g01_core.js` i afegeix a `S`
   els textos propis del joc. Els noms globals són els mateixos d'abans. Al motor ja no hi ha cap nom propi de GRYMBEL;
   el títol i la descripció de l'HTML surten de `game.json` (`{{title}}`, `{{htmlTitle}}`, `{{description}}` a la plantilla).
-- **Atenció:** a `engine/` encara queden lògica de GRYMBEL i de combat dins de funcions mixtes (`newPlayer`, `hud`,
-  `updPlayer`, `tick`, `init`, `interact`, la recollida dels fragments de lluna…), la lluna i l'alba de `g02` i l'ambient de `g09`.
-  Això són els ganxos del §2 de `disseny/fase2-inventari.md` (pendent; caldrà per a la T5).
+- **El motor no depèn de cap joc (T5):** `engine/` no crida cap funció de GRYMBEL ni del combat. On abans ho feia, ara
+  crida **ganxos** (vegeu més avall) i el joc i el mòdul de combat s'hi enganxen. Ho prova `games/buit/` (`node build.js buit`):
+  un joc sense combat, sense contingut i sense cap fitxer de `modules/`, on es camina, es desa i es tornen a carregar les partides.
+  Encara són del motor la nit amb lluna i l'alba de `g02` (aspecte per defecte) i les estadístiques de personatge (`hp`, `mp`, `sp`, `lvl`).
 - `engine/template.html` té l'HTML (menús, HUD, panells). `engine/style.css` té tot l'estil. `/*FONTS*/` s'hi substitueix per les tipografies que diu `game.json`.
 - La primera compilació genera `dist/vendor.min.js` (Three.js r160 + postprocessat) amb esbuild.
 
@@ -90,7 +91,36 @@ On és cada fitxer (T3b): la taula descriu cada `gNN` sencer, però està repart
 | `g14_perf.js` | 39 | Perfils de gràfics (Institut / Equilibrat / Màxim), detecció d'ordinadors febles, ajust automàtic segons FPS |
 | `g99_boot.js` | 3 | Arrencada (`init()`) i ganxos de prova `window.VM` |
 
-### Ganxos d'extensió (afegir sense tocar el nucli)
+### Contracte del joc: què ha de donar `games/<joc>/` al motor (T5)
+El joc buit (`games/buit/`, 4 fitxers) és l'exemple mínim. Tot es pot deixar buit (`[]`, `{}`) si el joc no ho fa servir.
+- **Dades** (abans de `g01`): `SAVE_KEY`, `SAVE_OLD`, `OPT_KEY`, `OPT_OLD`, `EXPORT_FILE`; objectes `IT`, `BOSS_LOOT`, `LEG_LOOT`, `SHOP`;
+  classes `CL` (`n`, `hp`, `mp`, `sp`, `v` velocitat, `w`/`a` equip inicial); zones `ZONES`, `ZONE_FOREST`, `ZONE_MOUNT`; camins `PATHS`, `SEGS`;
+  aigües `WATERS` (`{x, z, r, c, op, dy, map}`); clarianes `CLEAR`; colors i herba per bioma `BCOL`, `GDENS`, `GTINT`;
+  textos `S.tag`, `S.credit`, `S.newGameS`, `S.aboutS`.
+- **Funcions:** `rawH(x, z)` alçada, `rawB(x, z, h)` bioma, `npcMark(n)`, `objLines()`, `target()` (o `null`), `migrateSave(s)`,
+  `startGame(sv)`, `openSelect()`, `titleCam(dt)`, `helpHTML()` i un model `MB[clau de classe]` per al jugador.
+
+### Ganxos del motor: `hook(nom, fn)` (T5)
+El joc i els mòduls hi registren funcions; el motor les crida en ordre de càrrega (`runHook`), en pren la primera resposta
+(`askHook`), les multiplica (`mulHook`) o en concatena el text (`txtHook`). També hi ha registres que s'omplen directament:
+`PANELS` (panells i el seu lloc al menú de pausa), `KEYACT` (tecles remapejables), `setOpt()` (ajustos), `MODES` (pantalles pròpies),
+`NEAR` (coses amb què interactuar), `MIST` (boira) i `POSEX`.
+
+| Ganxo | On el crida el motor | Qui l'usa ara |
+|---|---|---|
+| `build` | `init`: passos de càrrega del món | GRYMBEL (llocs, vegetació, NPC, cofres, contingut, enemics), buit (arbres) |
+| `player` (dt) → cert | `updPlayer`: substitueix el control bàsic de caminar | GRYMBEL (combat, torxa, embarcador) |
+| `newPlayer` (p, C), `mx` (k), `speed`, `playerScale` (k), `gear` (PM) | jugador nou, màxims, velocitat, model, equip visible | GRYMBEL, combat |
+| `play`, `playLate`, `slow` (.5 s), `noSave`, `camZoom` | `tick` i `updCamera` | combat (enemics, ferides), GRYMBEL (clima, alba, guia) |
+| `titleTick`, `worldVis`, `ambient` | títol, decorat animat, sons d'ambient | GRYMBEL (clima, castell, cuques de llum, foc, pluja) |
+| `floor` (x, z) → alçada | `walkable` i alçada del jugador | GRYMBEL (embarcador) |
+| `near` → `{k, o, l, fn}` | `nearInteract` / `interact` | GRYMBEL (fogueres, inscripcions, porta) |
+| `key` (codi), `touch` (botó) | teclat i botons tàctils | combat (Q, R, esquivar, fixar), GRYMBEL (menjar, torxa) |
+| `hud`, `overlays`, `mapImage`, `mapIcons`, `mapClick` | HUD, rètols, minimapa i mapa | combat, GRYMBEL |
+| `itemInfo`, `charInfo`, `journal`, `journalStats`, `pauseStats`, `menu`, `hint`, `texts` | inventari, diari, pausa, menú, textos | combat, GRYMBEL |
+| `reset`, `title`, `opt`, `vm` | `resetWorld`, `toTitle`, `applyOpt`, `window.VM` de prova | combat, GRYMBEL |
+
+### Ganxos del combat (afegir contingut sense tocar el nucli)
 Ja existeixen i és **la manera recomanada d'afegir contingut**:
 
 | Ganxo | On s'usa | Per a què |
@@ -160,10 +190,10 @@ Comprovació mínima abans de lliurar:
 
 ### Fase 2 · Separar motor i contingut
 Objectiu: que el mateix motor serveixi per a altres jocs.
-- [ ] `engine/` (render, terreny, models, entrada, UI base, desar, ajustos, àudio) vs `games/grymbel/` (dades, zones, història) · *carpetes fetes (T3) i fitxers mixtos partits per blocs (T3b); taules a `data/` (T4); falten les funcions mixtes (ganxos)*
+- [x] `engine/` (render, terreny, models, entrada, UI base, desar, ajustos, àudio) vs `games/grymbel/` (dades, zones, història) · *carpetes (T3), fitxers mixtos partits (T3b), taules a `data/` (T4), funcions mixtes convertides en ganxos (T5)*
 - [x] Les taules `IT`, `CL`, `EN`, `ZONES`, `LORE`, missions → fitxers de dades per joc (T4)
 - [x] `build.js` rep el joc com a paràmetre: `node build.js grymbel` (T3)
-- [ ] El combat passa a ser un mòdul opcional
+- [x] El combat passa a ser un mòdul opcional (T5: `games/buit/` no el carrega)
 
 ### Fase 3 · Joc de fusteria de ribera (nom provisional: *Drassana*)
 Joc **sense combat**: recol·lectar, transformar, construir i navegar. Vinculat a l'MP07.

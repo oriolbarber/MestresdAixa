@@ -4188,6 +4188,8 @@ const NEWIT = {
   anell_vesper: { n: ['Anell de Vèsper', 'Anillo de Vésper'], t: 'an', q: 5, cd: .2, mp: .25, cr: .05, v: 1500 },
 };
 const MYTH_BOSS = ['cor_ignarok', 'anell_vesper', 'martell_ignarok', 'basto_vesper'], HERO_W = ['cetro_arcont', 'martell_cabdill', 'basto_refugi', 'grimori', 'fulla_eclipsi'];
+const LEG_LOOT = ['hoja_lunar', 'arco_espectral', 'armadura_lunar', 'llama_eterna']; // botí dels cofres llegendaris
+const SHOP = ['pan', 'carne', 'queso', 'estofado', 'hidromiel', 'pocion_vida', 'pocion_mana', 'antorcha', 'antorcha_larga', 'farol', 'cota', 'espada', 'arco', 'lanza']; // el que es ven a la botiga
 
 /* ===== games/grymbel/data/classes.js ===== */
 /* ==========================================================================
@@ -4377,6 +4379,14 @@ const hyp = Math.hypot;
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const R = mulberry(1977);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* ===== GANXOS: el joc i els mòduls hi registren funcions; el motor les crida sense saber de qui són =====
+   hook(k, fn) afegeix; runHook les crida totes; askHook torna la primera resposta no nul·la; mulHook multiplica; txtHook concatena */
+const HOOK = {};
+const hook = (k, f) => { (HOOK[k] = HOOK[k] || []).push(f); };
+const runHook = (k, ...a) => { const l = HOOK[k]; if (l) for (const f of l) f(...a); };
+const askHook = (k, ...a) => { const l = HOOK[k]; if (l) for (const f of l) { const r = f(...a); if (r != null && r !== false) return r; } return null; };
+const mulHook = (k, ...a) => { let m = 1; const l = HOOK[k]; if (l) for (const f of l) m *= f(...a); return m; };
+const txtHook = (k, ...a) => { let t = ''; const l = HOOK[k]; if (l) for (const f of l) t += f(...a) || ''; return t; };
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 
 /* ===== OPCIONS (es guarden) ===== */
@@ -4448,6 +4458,7 @@ const icon = i => i.t === 'w' ? ICON[i.k] : ICON[i.t];
 Object.assign(S, {
   tag: ['El regne de Grymbel viu sota una nit que no s\'acaba. Algú t\'espera vora l\'última foguera.', 'El reino de Grymbel vive bajo una noche que no termina. Alguien te espera junto a la última hoguera.'],
   credit: ['GRYMBEL · basat en Vhal-Morn, idea original i personatges de qui va crear el joc · Tipografies Cinzel i EB Garamond (OFL)', 'GRYMBEL · basado en Vhal-Morn, idea original y personajes de quien creó el juego · Tipografías Cinzel y EB Garamond (OFL)'],
+  newGameS: ['Tria el teu heroi', 'Elige a tu héroe'], aboutS: ['Controls, història i crèdits', 'Controles, historia y créditos'],
   shop: ['Botiga de la Lia', 'Tienda de Lía'],
   smith: ['Farga del Bruno', 'Fragua de Bruno'],
   gateClosed: ['La porta està segellada. Necessites els tres fragments de lluna.', 'La puerta está sellada. Necesitas los tres fragmentos de luna.'],
@@ -4708,7 +4719,9 @@ function H(x, z) {
   const h00 = HG[o], h10 = HG[o + 1], h01 = HG[o + GV], h11 = HG[o + GV + 1];
   return fx + fz <= 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fz : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fz);
 }
-const inWater = (x, z) => hyp(x - LOC.lake.x, z - LOC.lake.z) < 70 || hyp(x - LOC.swamp.x, z - LOC.swamp.z) < 100;
+// aigües del joc (WATERS: [{ x, z, r, c, op, dy, map }]): cercles on el terreny per sota de WL és aigua
+const waterAt = (x, z) => { for (const w of WATERS) if (hyp(x - w.x, z - w.z) < w.r) return w; return null; };
+const inWater = (x, z) => !!waterAt(x, z);
 const GY = (x, z) => { const h = H(x, z); return h < WL && inWater(x, z) ? WL : h; }, wet = (x, z) => H(x, z) < WL + .1 && inWater(x, z);
 const bioAt = (x, z) => BIO[clamp(Math.round((z + W) / CELL), 0, GN) * GV + clamp(Math.round((x + W) / CELL), 0, GN)];
 function zoneAt(x, z) { for (const Z of ZONES) if (hyp(x - Z.x, z - Z.z) < Z.r) return Z; return edgeE(x, z) > 240 ? ZONE_MOUNT : ZONE_FOREST; }
@@ -4727,13 +4740,7 @@ const blocked = (x, z, r) => { const cx = Math.floor(x / 16), cz = Math.floor(z 
 function genHeight() {
   for (let j = 0; j < GV; j++) for (let i = 0; i < GV; i++) {
     const x = -W + i * CELL, z = -W + j * CELL, h = rawH(x, z), o = j * GV + i; HG[o] = h;
-    const pd = pathDist(x, z), dc = hyp(x - LOC.castle.x, z - LOC.castle.z), dl = hyp(x - LOC.lake.x, z - LOC.lake.z), ds = hyp(x - LOC.swamp.x, z - LOC.swamp.z);
-    let b = 0;
-    if (h > 33) b = 6; else if (edgeE(x, z) > 262) b = 5;
-    else if (dc < 46) b = 7; else if (dl < 66 && h < WL - .6) b = 10; else if (dl < 66 && h < WL + 1.2) b = 4;
-    else if (hyp(x - ASH.x, z - ASH.z) < 56) b = 11; else if (ds < 80) b = 3; else if (pd < 3.2) b = 2; else if (hyp(x - LOC.ruins.x, z - LOC.ruins.z) < 24) b = 8; else if (hyp(x - LOC.den.x, z - LOC.den.z) < 44) b = 9;
-    else if (hyp(x, z) < 34 || hyp(x - LOC.village.x, z - LOC.village.z) < 52) b = 1;
-    BIO[o] = b;
+    BIO[o] = rawB(x, z, h);
   }
 }
 const VISCH = []; // objectes que s'amaguen per distància {o, x, z, r}
@@ -4795,8 +4802,7 @@ void main(){
   WATER.push(m); return m;
 }
 function buildWater() {
-  const lake = new THREE.Mesh(new THREE.CircleGeometry(70, 64), waterMat(0x081830, 0)); lake.rotation.x = -Math.PI / 2; lake.position.set(LOC.lake.x, WL, LOC.lake.z); sc.add(lake);
-  const sw = new THREE.Mesh(new THREE.CircleGeometry(100, 64), waterMat(0x14281a, .5)); sw.rotation.x = -Math.PI / 2; sw.position.set(LOC.swamp.x, WL + .05, LOC.swamp.z); sc.add(sw);
+  for (const w of WATERS) { const m = new THREE.Mesh(new THREE.CircleGeometry(w.r, 64), waterMat(w.c, w.op)); m.rotation.x = -Math.PI / 2; m.position.set(w.x, WL + (w.dy || 0), w.z); sc.add(m); }
 }
 
 /* ----- Materials amb vent (arbres i herba) ----- */
@@ -4874,6 +4880,104 @@ function instChunks(geo, mat, list, shadow, recv = true) {
   return meshes;
 }
 const isClear = (x, z) => !CLEAR.some(c => hyp(x - c[0], z - c[1]) < c[2]);
+
+/* ----- Herba que segueix el jugador (rajoles de 12 m), amb vent i trepitjada ----- */
+const GRASS = { T: 12, R: 4, per: 230, mesh: null, keys: [] };
+function buildGrass() {
+  const g = new THREE.BufferGeometry(), w = .065;
+  g.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, 0, w, 0, 0, -w * .6, .5, 0, w * .6, .5, 0, 0, 1, 0], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute([.45, .45, .45, .45, .45, .45, .85, .85, .85, .85, .85, .85, 1.3, 1.3, 1.3], 3));
+  g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 0, 2, 1, 1, 2, 3, 2, 4, 3]);
+  const N = (2 * GRASS.R + 1) ** 2; GRASS.mesh = new THREE.InstancedMesh(g, grassMat, N * GRASS.per); GRASS.mesh.frustumCulled = false; GRASS.mesh.receiveShadow = true;
+  GRASS.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * GRASS.per * 3), 3);
+  GRASS.keys = new Array(N).fill(null); sc.add(GRASS.mesh);
+}
+function updGrass(px, pz) {
+  if (!GRASS.mesh) return; const T = GRASS.T, Rr = GRASS.R, N = 2 * Rr + 1, tx = Math.floor(px / T), tz = Math.floor(pz / T), d = new THREE.Object3D(), c = new THREE.Color(); let ch = false;
+  const per = OPT.q === 2 ? GRASS.per : OPT.q === 1 ? GRASS.per * .6 | 0 : 0;
+  GRASS.mesh.visible = per > 0;
+  for (let dz = -Rr; dz <= Rr; dz++) for (let dx = -Rr; dx <= Rr; dx++) {
+    const ix = tx + dx, iz = tz + dz, slot = ((ix % N) + N) % N + (((iz % N) + N) % N) * N, key = ix + ',' + iz + ',' + per;
+    if (GRASS.keys[slot] === key) continue; GRASS.keys[slot] = key; ch = true;
+    const rn = mulberry((ix * 73856093) ^ (iz * 19349663));
+    for (let i = 0; i < GRASS.per; i++) {
+      const x = ix * T + rn() * T, z = iz * T + rn() * T, b = bioAt(x, z), y = H(x, z), r = rn(), o = slot * GRASS.per + i;
+      let dens = GDENS[b] * (.55 + fbm(x * .05, z * .05, 2) * .9); if (wet(x, z) || pathDist(x, z) < 2.2) dens = 0;
+      if (i >= per || r > dens) { d.scale.setScalar(0); d.position.set(x, -50, z); }
+      else { d.position.set(x, y - .03, z); d.rotation.set(0, rn() * 6.3, 0); const h = (.22 + rn() * .36) * (b === 1 ? 1.15 : 1); d.scale.set(1 + rn(), h, 1); c.set(GTINT[b]).multiplyScalar(1.3 + rn() * .5); GRASS.mesh.setColorAt(o, c); }
+      d.updateMatrix(); GRASS.mesh.setMatrixAt(o, d.matrix);
+    }
+  }
+  if (ch) { GRASS.mesh.instanceMatrix.needsUpdate = true; GRASS.mesh.instanceColor.needsUpdate = true; }
+}
+const MIST = []; // boira baixa: sprites {s, ph, x, z} que el joc hi posa i que es mouen sols (updWorldVis)
+
+/* ===== games/grymbel/g03_world.js ===== */
+/* ==========================================================================
+   g03 · GRYMBEL: llocs, zones, camins, forma del mapa, colors dels biomes i cuques de llum
+   (parts de GRYMBEL d'engine/g03_world.js; es carrega just després)
+   LOC i ZONES són a games/grymbel/data/zones.js.
+   ========================================================================== */
+ZONES.forEach(z => Object.assign(z, LOC[z.k]));
+const PATHS = [
+  [[0, 4], [22, 13], [52, 26], [88, 44]],
+  [[0, -4], [6, -50], [-8, -100], [6, -150], [0, -190], [0, -214]],
+  [[-4, -2], [-45, -20], [-85, -45], [-106, -56]],
+  [[-3, 4], [-35, 45], [-78, 88], [-100, 104], [-118, 120], [-130, 132]],
+  [[100, 52], [108, 70], [112, 84]],
+  [[104, 36], [126, -20], [128, -75], [122, -108]],
+];
+const SEGS = []; for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) SEGS.push([p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]]);
+const VH = baseH(LOC.village.x, LOC.village.z) * .4 + .5, RH = baseH(LOC.ruins.x, LOC.ruins.z) * .5 + 1;
+function rawH(x, z) {
+  const pd = pathDist(x, z), pf = smooth(8, 2.5, pd);
+  let h = baseH(x, z) + fbm(x * .022 + 31, z * .022 - 17, 3) * 3.2 * (1 - pf * .85);
+  let d = hyp(x - LOC.camp.x, z - LOC.camp.z); h = lerp(h, h * .15 + .3, smooth(32, 12, d));
+  d = hyp(x - LOC.village.x, z - LOC.village.z); h = lerp(h, VH + fbm(x * .05, z * .05, 2) * .3, smooth(54, 36, d));
+  d = hyp(x - LOC.ruins.x, z - LOC.ruins.z); h = lerp(h, RH, smooth(34, 18, d));
+  d = hyp(x - LOC.swamp.x, z - LOC.swamp.z); h = lerp(h, -1.25 + fbm(x * .06, z * .06, 3) * 1.7, smooth(98, 62, d)); if (d < 98) h = Math.max(h, lerp(h, -.45, pf)); h = lerp(h, -.5, smooth(18, 10, hyp(x + 134, z - 136)));
+  d = hyp(x - LOC.lake.x, z - LOC.lake.z); h = lerp(h, -7, smooth(64, 26, d));
+  d = hyp(x - LOC.den.x, z - LOC.den.z); h += smooth(60, 24, d) * (5 + fbm(x * .04, z * .04, 3) * 7); h = lerp(h, baseH(LOC.den.x, LOC.den.z) + 5, smooth(20, 12, d));
+  h += smooth(238, 305, edgeE(x, z)) * (42 + fbm(x * .013, z * .013, 4) * 34);
+  d = hyp(x - ASH.x, z - ASH.z); h = lerp(h, 2 + fbm(x * .05, z * .05, 3) * 2.5, smooth(64, 38, d));
+  d = hyp(x - LOC.castle.x, z - LOC.castle.z); h = lerp(h, 16, smooth(92, 46, d));
+  return h;
+}
+// Bioma de cada punt (el motor el crida a genHeight): 0 bosc · 1 prat · 2 camí · 3 pantà · 4 sorra · 5 roca · 6 neu · 7 castell · 8 ruïnes · 9 cau · 10 fons del llac · 11 cendra
+function rawB(x, z, h) {
+  const pd = pathDist(x, z), dc = hyp(x - LOC.castle.x, z - LOC.castle.z), dl = hyp(x - LOC.lake.x, z - LOC.lake.z), ds = hyp(x - LOC.swamp.x, z - LOC.swamp.z);
+  let b = 0;
+  if (h > 33) b = 6; else if (edgeE(x, z) > 262) b = 5;
+  else if (dc < 46) b = 7; else if (dl < 66 && h < WL - .6) b = 10; else if (dl < 66 && h < WL + 1.2) b = 4;
+  else if (hyp(x - ASH.x, z - ASH.z) < 56) b = 11; else if (ds < 80) b = 3; else if (pd < 3.2) b = 2; else if (hyp(x - LOC.ruins.x, z - LOC.ruins.z) < 24) b = 8; else if (hyp(x - LOC.den.x, z - LOC.den.z) < 44) b = 9;
+  else if (hyp(x, z) < 34 || hyp(x - LOC.village.x, z - LOC.village.z) < 52) b = 1;
+  return b;
+}
+// aigües (r: radi; c: color; op: opacitat de les algues; dy: alçada sobre WL; map: color al mapa)
+const WATERS = [{ x: LOC.lake.x, z: LOC.lake.z, r: 70, c: 0x081830, op: 0, dy: 0, map: 0x2a4a78 }, { x: LOC.swamp.x, z: LOC.swamp.z, r: 100, c: 0x14281a, op: .5, dy: .05, map: 0x2f4a3a }];
+const BCOL = [[0x2a3d24, 0x33472a, 0x3b3424], [0x3a5530, 0x46643a, 0x40552f], [0x5a4834, 0x6a563c, 0x4f3f2d], [0x26301f, 0x323e26, 0x2b2a1e], [0x6b6248, 0x7a7052, 0x5d5640], [0x4b4c55, 0x575962, 0x41424a], [0xc9d2e2, 0xdde4f0, 0xb7c1d4], [0x4a4a50, 0x55555c, 0x3e3e44], [0x48523e, 0x5a5a52, 0x3d4a36], [0x4a4236, 0x564b3c, 0x3e372c], [0x1f2a2c, 0x263234, 0x1a2224]];
+const CLEAR = [[0, 0, 24], [LOC.village.x, LOC.village.z, 44], [LOC.ruins.x, LOC.ruins.z, 26], [LOC.castle.x, LOC.castle.z, 50], [LOC.den.x, LOC.den.z, 26], [-140, 140, 9], [LOC.lake.x, LOC.lake.z, 64]];
+let MUSH = [];
+const GDENS = [.75, 1, 0, .35, 0, .08, 0, .05, .55, .25, 0], GTINT = [0x5d7a3e, 0x6f8f45, 0, 0x6a7240, 0, 0x5d6e48, 0, 0x55603e, 0x6a7a48, 0x6a6a40, 0];
+
+/* ----- Cuques de llum i boira del pantà ----- */
+const FF_N = 140, ffPos = new Float32Array(FF_N * 3), ffCol = new Float32Array(FF_N * 3), ffSz = new Float32Array(FF_N), ffA = new Float32Array(FF_N), ffPh = [];
+const ffG = new THREE.BufferGeometry(); ffG.setAttribute('position', new THREE.BufferAttribute(ffPos, 3)); ffG.setAttribute('pcol', new THREE.BufferAttribute(ffCol, 3)); ffG.setAttribute('psize', new THREE.BufferAttribute(ffSz, 1)); ffG.setAttribute('palpha', new THREE.BufferAttribute(ffA, 1));
+for (let i = 0; i < FF_N; i++) { ffPh.push(Math.random() * 99); ffPos[i * 3 + 1] = -99; }
+const ffP = new THREE.Points(ffG, partM); ffP.frustumCulled = false; sc.add(ffP);
+function updFireflies(px, pz, t) {
+  for (let i = 0; i < FF_N; i++) {
+    let x = ffPos[i * 3], z = ffPos[i * 3 + 2];
+    if (Math.abs(x - px) > 45 || Math.abs(z - pz) > 45 || ffPos[i * 3 + 1] < -50) { x = px + rr(-44, 44); z = pz + rr(-44, 44); const b = bioAt(x, z); const sw = b === 3; _c.set(sw ? 0x9dff6a : i % 5 ? 0xd8ff70 : 0x8fd8ff); ffCol[i * 3] = _c.r * 2.4; ffCol[i * 3 + 1] = _c.g * 2.4; ffCol[i * 3 + 2] = _c.b * 2.4; ffSz[i] = .16 + Math.random() * .12; }
+    const ph = ffPh[i]; x += Math.sin(t * .6 + ph) * .02; z += Math.cos(t * .5 + ph) * .02;
+    ffPos[i * 3] = x; ffPos[i * 3 + 2] = z; ffPos[i * 3 + 1] = GY(x, z) + 1 + Math.sin(t * .9 + ph) * .7 + (ph % 3);
+    ffA[i] = (.5 + .5 * Math.sin(t * 2.3 + ph * 3)) * (1 - DAWN.v);
+  }
+  ffG.attributes.position.needsUpdate = ffG.attributes.palpha.needsUpdate = ffG.attributes.pcol.needsUpdate = ffG.attributes.psize.needsUpdate = true;
+}
+
+/* ----- Vegetació de GRYMBEL (espècies per bioma, roques del cau, bolets) i boira baixa (de engine/g03_world.js) ----- */
 let TREE_N = 0;
 function buildVegetation() {
   const rnd = mulberry(99), L = { pine: [], oak: [], dead: [], willow: [], rock: [], bush: [], fern: [], reed: [], stem: [], cap: [], lily: [] }, col = (h, s, l) => new THREE.Color().setHSL(h, s, l);
@@ -4912,95 +5016,11 @@ function buildVegetation() {
   instChunks(vegGeo('stem', rnd), MAT.L, L.stem, false); instChunks(vegGeo('cap', rnd), new THREE.MeshBasicMaterial({ vertexColors: true }), L.cap, false, false);
   MUSH = L.cap;
 }
-
-/* ----- Herba que segueix el jugador (rajoles de 12 m), amb vent i trepitjada ----- */
-const GRASS = { T: 12, R: 4, per: 230, mesh: null, keys: [] };
-function buildGrass() {
-  const g = new THREE.BufferGeometry(), w = .065;
-  g.setAttribute('position', new THREE.Float32BufferAttribute([-w, 0, 0, w, 0, 0, -w * .6, .5, 0, w * .6, .5, 0, 0, 1, 0], 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute([.45, .45, .45, .45, .45, .45, .85, .85, .85, .85, .85, .85, 1.3, 1.3, 1.3], 3));
-  g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 0, 2, 1, 1, 2, 3, 2, 4, 3]);
-  const N = (2 * GRASS.R + 1) ** 2; GRASS.mesh = new THREE.InstancedMesh(g, grassMat, N * GRASS.per); GRASS.mesh.frustumCulled = false; GRASS.mesh.receiveShadow = true;
-  GRASS.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * GRASS.per * 3), 3);
-  GRASS.keys = new Array(N).fill(null); sc.add(GRASS.mesh);
-}
-function updGrass(px, pz) {
-  if (!GRASS.mesh) return; const T = GRASS.T, Rr = GRASS.R, N = 2 * Rr + 1, tx = Math.floor(px / T), tz = Math.floor(pz / T), d = new THREE.Object3D(), c = new THREE.Color(); let ch = false;
-  const per = OPT.q === 2 ? GRASS.per : OPT.q === 1 ? GRASS.per * .6 | 0 : 0;
-  GRASS.mesh.visible = per > 0;
-  for (let dz = -Rr; dz <= Rr; dz++) for (let dx = -Rr; dx <= Rr; dx++) {
-    const ix = tx + dx, iz = tz + dz, slot = ((ix % N) + N) % N + (((iz % N) + N) % N) * N, key = ix + ',' + iz + ',' + per;
-    if (GRASS.keys[slot] === key) continue; GRASS.keys[slot] = key; ch = true;
-    const rn = mulberry((ix * 73856093) ^ (iz * 19349663));
-    for (let i = 0; i < GRASS.per; i++) {
-      const x = ix * T + rn() * T, z = iz * T + rn() * T, b = bioAt(x, z), y = H(x, z), r = rn(), o = slot * GRASS.per + i;
-      let dens = GDENS[b] * (.55 + fbm(x * .05, z * .05, 2) * .9); if (wet(x, z) || pathDist(x, z) < 2.2) dens = 0;
-      if (i >= per || r > dens) { d.scale.setScalar(0); d.position.set(x, -50, z); }
-      else { d.position.set(x, y - .03, z); d.rotation.set(0, rn() * 6.3, 0); const h = (.22 + rn() * .36) * (b === 1 ? 1.15 : 1); d.scale.set(1 + rn(), h, 1); c.set(GTINT[b]).multiplyScalar(1.3 + rn() * .5); GRASS.mesh.setColorAt(o, c); }
-      d.updateMatrix(); GRASS.mesh.setMatrixAt(o, d.matrix);
-    }
-  }
-  if (ch) { GRASS.mesh.instanceMatrix.needsUpdate = true; GRASS.mesh.instanceColor.needsUpdate = true; }
-}
-const MIST = [];
 function buildMist() {
   const mat = new THREE.SpriteMaterial({ map: GLOW, color: 0x6f8a6a, transparent: true, opacity: .1, depthWrite: false, fog: true });
   for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(mat), a = Math.random() * 6.28, r = Math.random() * 80; s.position.set(LOC.swamp.x + Math.cos(a) * r, WL + 1.5 + Math.random() * 2, LOC.swamp.z + Math.sin(a) * r); s.scale.set(26, 9, 1); sc.add(s); MIST.push({ s, ph: Math.random() * 9, x: s.position.x, z: s.position.z }); }
   const mat2 = new THREE.SpriteMaterial({ map: GLOW, color: 0x4a5878, transparent: true, opacity: .07, depthWrite: false, fog: true });
   for (let i = 0; i < 30; i++) { const s = new THREE.Sprite(mat2), x = rr(-250, 250), z = rr(-250, 250); s.position.set(x, H(x, z) + 2, z); s.scale.set(40, 8, 1); sc.add(s); MIST.push({ s, ph: Math.random() * 9, x, z }); }
-}
-
-/* ===== games/grymbel/g03_world.js ===== */
-/* ==========================================================================
-   g03 · GRYMBEL: llocs, zones, camins, forma del mapa, colors dels biomes i cuques de llum
-   (parts de GRYMBEL d'engine/g03_world.js; es carrega just després)
-   LOC i ZONES són a games/grymbel/data/zones.js.
-   ========================================================================== */
-ZONES.forEach(z => Object.assign(z, LOC[z.k]));
-const PATHS = [
-  [[0, 4], [22, 13], [52, 26], [88, 44]],
-  [[0, -4], [6, -50], [-8, -100], [6, -150], [0, -190], [0, -214]],
-  [[-4, -2], [-45, -20], [-85, -45], [-106, -56]],
-  [[-3, 4], [-35, 45], [-78, 88], [-100, 104], [-118, 120], [-130, 132]],
-  [[100, 52], [108, 70], [112, 84]],
-  [[104, 36], [126, -20], [128, -75], [122, -108]],
-];
-const SEGS = []; for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) SEGS.push([p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]]);
-const VH = baseH(LOC.village.x, LOC.village.z) * .4 + .5, RH = baseH(LOC.ruins.x, LOC.ruins.z) * .5 + 1;
-function rawH(x, z) {
-  const pd = pathDist(x, z), pf = smooth(8, 2.5, pd);
-  let h = baseH(x, z) + fbm(x * .022 + 31, z * .022 - 17, 3) * 3.2 * (1 - pf * .85);
-  let d = hyp(x - LOC.camp.x, z - LOC.camp.z); h = lerp(h, h * .15 + .3, smooth(32, 12, d));
-  d = hyp(x - LOC.village.x, z - LOC.village.z); h = lerp(h, VH + fbm(x * .05, z * .05, 2) * .3, smooth(54, 36, d));
-  d = hyp(x - LOC.ruins.x, z - LOC.ruins.z); h = lerp(h, RH, smooth(34, 18, d));
-  d = hyp(x - LOC.swamp.x, z - LOC.swamp.z); h = lerp(h, -1.25 + fbm(x * .06, z * .06, 3) * 1.7, smooth(98, 62, d)); if (d < 98) h = Math.max(h, lerp(h, -.45, pf)); h = lerp(h, -.5, smooth(18, 10, hyp(x + 134, z - 136)));
-  d = hyp(x - LOC.lake.x, z - LOC.lake.z); h = lerp(h, -7, smooth(64, 26, d));
-  d = hyp(x - LOC.den.x, z - LOC.den.z); h += smooth(60, 24, d) * (5 + fbm(x * .04, z * .04, 3) * 7); h = lerp(h, baseH(LOC.den.x, LOC.den.z) + 5, smooth(20, 12, d));
-  h += smooth(238, 305, edgeE(x, z)) * (42 + fbm(x * .013, z * .013, 4) * 34);
-  d = hyp(x - ASH.x, z - ASH.z); h = lerp(h, 2 + fbm(x * .05, z * .05, 3) * 2.5, smooth(64, 38, d));
-  d = hyp(x - LOC.castle.x, z - LOC.castle.z); h = lerp(h, 16, smooth(92, 46, d));
-  return h;
-}
-const BCOL = [[0x2a3d24, 0x33472a, 0x3b3424], [0x3a5530, 0x46643a, 0x40552f], [0x5a4834, 0x6a563c, 0x4f3f2d], [0x26301f, 0x323e26, 0x2b2a1e], [0x6b6248, 0x7a7052, 0x5d5640], [0x4b4c55, 0x575962, 0x41424a], [0xc9d2e2, 0xdde4f0, 0xb7c1d4], [0x4a4a50, 0x55555c, 0x3e3e44], [0x48523e, 0x5a5a52, 0x3d4a36], [0x4a4236, 0x564b3c, 0x3e372c], [0x1f2a2c, 0x263234, 0x1a2224]];
-const CLEAR = [[0, 0, 24], [LOC.village.x, LOC.village.z, 44], [LOC.ruins.x, LOC.ruins.z, 26], [LOC.castle.x, LOC.castle.z, 50], [LOC.den.x, LOC.den.z, 26], [-140, 140, 9], [LOC.lake.x, LOC.lake.z, 64]];
-let MUSH = [];
-const GDENS = [.75, 1, 0, .35, 0, .08, 0, .05, .55, .25, 0], GTINT = [0x5d7a3e, 0x6f8f45, 0, 0x6a7240, 0, 0x5d6e48, 0, 0x55603e, 0x6a7a48, 0x6a6a40, 0];
-
-/* ----- Cuques de llum i boira del pantà ----- */
-const FF_N = 140, ffPos = new Float32Array(FF_N * 3), ffCol = new Float32Array(FF_N * 3), ffSz = new Float32Array(FF_N), ffA = new Float32Array(FF_N), ffPh = [];
-const ffG = new THREE.BufferGeometry(); ffG.setAttribute('position', new THREE.BufferAttribute(ffPos, 3)); ffG.setAttribute('pcol', new THREE.BufferAttribute(ffCol, 3)); ffG.setAttribute('psize', new THREE.BufferAttribute(ffSz, 1)); ffG.setAttribute('palpha', new THREE.BufferAttribute(ffA, 1));
-for (let i = 0; i < FF_N; i++) { ffPh.push(Math.random() * 99); ffPos[i * 3 + 1] = -99; }
-const ffP = new THREE.Points(ffG, partM); ffP.frustumCulled = false; sc.add(ffP);
-function updFireflies(px, pz, t) {
-  for (let i = 0; i < FF_N; i++) {
-    let x = ffPos[i * 3], z = ffPos[i * 3 + 2];
-    if (Math.abs(x - px) > 45 || Math.abs(z - pz) > 45 || ffPos[i * 3 + 1] < -50) { x = px + rr(-44, 44); z = pz + rr(-44, 44); const b = bioAt(x, z); const sw = b === 3; _c.set(sw ? 0x9dff6a : i % 5 ? 0xd8ff70 : 0x8fd8ff); ffCol[i * 3] = _c.r * 2.4; ffCol[i * 3 + 1] = _c.g * 2.4; ffCol[i * 3 + 2] = _c.b * 2.4; ffSz[i] = .16 + Math.random() * .12; }
-    const ph = ffPh[i]; x += Math.sin(t * .6 + ph) * .02; z += Math.cos(t * .5 + ph) * .02;
-    ffPos[i * 3] = x; ffPos[i * 3 + 2] = z; ffPos[i * 3 + 1] = GY(x, z) + 1 + Math.sin(t * .9 + ph) * .7 + (ph % 3);
-    ffA[i] = (.5 + .5 * Math.sin(t * 2.3 + ph * 3)) * (1 - DAWN.v);
-  }
-  ffG.attributes.position.needsUpdate = ffG.attributes.palpha.needsUpdate = ffG.attributes.pcol.needsUpdate = ffG.attributes.psize.needsUpdate = true;
 }
 
 /* ===== engine/g04_places.js ===== */
@@ -5583,33 +5603,25 @@ function updFX(dt) {
 }
 /* ===== JUGADOR ===== */
 const tl = k => P.tal[k] || 0, CLS = () => CL[P.cls];
-function mx(k) { const C = CLS(), l = P.lvl - 1; return k === 'hp' ? Math.round((C.hp + 14 * l) * (1 + .12 * tl('vigor') + ACC('hp'))) : k === 'mp' ? Math.round((C.mp + 6 * l) * (1 + .15 * tl('mente') + ACC('mp'))) : Math.round((C.sp + 4 * l) * (1 + .15 * tl('aguante'))); }
+// màxim de vida (hp), manà (mp) i energia (sp): el joc el pot calcular amb el ganxo 'mx' (talents, joies…)
+function mx(k) { const r = askHook('mx', k); if (r != null) return r; const C = CLS(), l = P.lvl - 1; return Math.round(k === 'hp' ? C.hp + 14 * l : k === 'mp' ? C.mp + 6 * l : C.sp + 4 * l); }
 const need = l => Math.round(40 * Math.pow(l, 1.55));
-const speed = () => CLS().v * (P.eq.a ? IT[P.eq.a].sp : 1) * (P.blk ? .5 : 1) * (P.fury > 0 ? 1.25 : 1);
+const speed = () => CLS().v * (P.eq.a ? IT[P.eq.a].sp : 1) * mulHook('speed'); // ganxo 'speed': multiplicadors (bloquejar, fúria…)
 
+// Jugador nou. Tots els camps es desen (autosave); el joc n'hi afegeix de propis amb el ganxo 'newPlayer' (p, C)
 function newPlayer(cls) {
-  const C = CL[cls]; const p = { cls, skin: SEL.skin, x: 0, z: 10, lvl: 1, xp: 0, gold: 25, tp: 0, tal: {}, inv: { pan: 2, manzana: 2, antorcha: 2 }, eq: { w: C.w, a: C.a || null, t: null, am: null, an: null }, fuel: 0, upg: {}, frag: [0, 0, 0], bonf: ['camp'], last: 'camp', bossDead: {}, gate: 0, dawn: 0, kills: 0, playT: 0, chests: [], lore: [], seen: {}, killsBy: {} };
-  p.inv[C.w] = 1; if (C.a) p.inv[C.a] = 1; return p;
+  const C = CL[cls]; const p = { cls, skin: 'clase', x: 0, z: 10, lvl: 1, xp: 0, gold: 0, tal: {}, inv: {}, eq: { w: C.w || null, a: C.a || null, t: null, am: null, an: null }, fuel: 0, playT: 0, chests: [] };
+  runHook('newPlayer', p, C); if (C.w) p.inv[C.w] = 1; if (C.a) p.inv[C.a] = 1; return p;
 }
 function rt(p) { Object.assign(p, { a: -PI / 2, y: 0, atk: 0, atkDur: 0, atkK: '', combo: 0, queue: 0, hitDone: 1, comboT: 0, dodge: 0, dx: 0, dz: 0, iv: 0, skcd: 0, ulcd: 0, blk: 0, blkT: 0, spR: 0, mv: 0, ph: 0, hurtT: 0, fury: 0, aegis: 0, shadow: null, cast: 0, hp: 1, mp: 0, sp: 0 }); return p; }
 
 function buildPlayerModel() {
   if (PM) sc.remove(PM.root);
-  const k = P.skin && P.skin !== 'clase' && MB[P.skin] ? P.skin : P.cls; PM = inst(k); sc.add(PM.root); PM.root.scale.setScalar(k === 'troll' ? .85 : k === 'duende' ? 1.15 : .9);
+  const k = P.skin && P.skin !== 'clase' && MB[P.skin] ? P.skin : P.cls; PM = inst(k); sc.add(PM.root); PM.root.scale.setScalar(askHook('playerScale', k) || .9);
   setGear();
 }
-function setGear() {
-  if (!PM) return; const w = IT[P.eq.w], bow = w && (w.k === 'bow' || w.k === 'tome');
-  for (const h of ['hR', 'hL']) { const pv = PM.pv[h]; if (!pv) continue; for (const c of [...pv.children]) if (c.userData.weap) pv.remove(c); }
-  if (w) { const g = weapon(P.eq.w); (bow ? PM.pv.hL : PM.pv.hR).add(g); g.position.set(0, 0, 0); }
-  if (PM.pv.shield) PM.pv.shield.visible = !bow && !(w && (w.k === 'great' || w.k === 'hammer' || w.k === 'staff' || w.k === 'spear'));
-  if (PM.pv.off) PM.pv.off.visible = !bow && w && w.k === 'dagger';
-  if (PM.armor) PM.armor.parent.remove(PM.armor); PM.armor = null;
-  if (P.eq.a && PM.pv.torso && PM.kind === 'bi' && !['troll', 'duende', 'bruja', 'caballero_ardiente'].includes(PM.key)) { PM.armor = armorPiece(P.eq.a); if (PM.armor) PM.pv.torso.add(PM.armor); }
-  PM.torch = PM.torch || (() => { const g = new THREE.Group(); const b = new GB(); b.add('m', G.cyl(.04, .05, .7, 5), 0x5a3a1a, [0, .1, 0]); b.toScene(g, false); const f = flame(0, .45, 0, .28, g); g.position.set(0, 0, .05); return g; })();
-  (bow ? PM.pv.hR : PM.pv.hL).add(PM.torch); PM.torch.visible = !!P.eq.t && !(PM.pv.shield && PM.pv.shield.visible && !bow);
-  if (PM.torch.visible && PM.pv.shield && PM.pv.shield.visible) PM.torch.visible = false;
-}
+// Equipament visible (armes, armadura, llum): el posen els ganxos 'gear' del joc i dels mòduls
+function setGear() { if (PM) runHook('gear', PM); }
 
 /* ===== ANIMACIÓ PROCEDURAL ===== */
 const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
@@ -5661,14 +5673,10 @@ function poseSpider(I, s) {
   pv.body.position.y = pv.body.userData.y0 + Math.sin(t * 2) * .03 - (s.crouch || 0) + (s.jump || 0);
   if (s.atk) { pv.l0L.rotation.z = .9; pv.l0R.rotation.z = -.9; pv.body.rotation.x = -.25; } else pv.body.rotation.x = 0;
 }
+const POSEX = {}; // animacions d'esquelets propis del joc: POSEX[kind](I, s)
 function pose(I, s) { (POSEX[I.kind] || (I.kind === 'quad' ? poseQuad : I.kind === 'spider' ? poseSpider : I.kind === 'chest' ? () => {} : poseBi))(I, s); }
 
-/* ===== XP, OR I BOTÍ ===== */
-function gainXP(n) {
-  P.xp += n; ft(P.x, P.y + 3.2, P.z, '+' + n + ' XP', '#e6c86a');
-  while (P.xp >= need(P.lvl)) { P.xp -= need(P.lvl); P.lvl++; P.tp++; P.hp = mx('hp'); P.mp = mx('mp'); P.sp = mx('sp');
-    banner(_('lvlUp') + ' ' + P.lvl, P.lvl === 5 ? tr(CLS().ul.n) + ' · R' : _('newTal'), 3); ringFX(P.x, P.z, 6, 0xffe27a, .8); burst(P.x, P.y + 1, P.z, 0xffe27a, 60, 6, .5, 1.2, -1); beamFX(P.x, P.z, 0xffe27a, 18, 1.4); AU.p('lvl'); }
-}
+/* ===== OR I OBJECTES A TERRA (l'experiència, gainXP, és del combat) ===== */
 const COIN_G = new THREE.CylinderGeometry(.13, .13, .04, 8), COIN_M = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.9, .4) }); COIN_M.shared = true;
 function dropGold(x, z, n) {
   if (n <= 0) return; const k = Math.min(8, 2 + n / 6 | 0);
@@ -5683,14 +5691,13 @@ function drop(x, z, id, o = {}) {
 function give(id, n = 1, quiet) { P.inv[id] = (P.inv[id] || 0) + n; const i = IT[id]; if (!quiet) { say('+ ' + tr(i.n) + (n > 1 ? ' ×' + n : '') + '  (' + tr(RAR[i.q][0]) + ')', 2.5); AU.p(i.q >= 3 ? 'epic' : 'pick'); } }
 function updLoot(dt) {
   for (let i = LOOT.length - 1; i >= 0; i--) {
-    const L = LOOT[i]; L.t += dt; const d = hyp(L.x - P.x, L.z - P.z); L.m.visible = d < (L.frag ? 400 : 70);
+    const L = LOOT[i]; L.t += dt; const d = hyp(L.x - P.x, L.z - P.z); L.m.visible = d < (L.vis || 70);
     if (L.gold) { if (L.t < 1.2) { L.vy -= 18 * dt; L.x += L.vx * dt; L.z += L.vz * dt; L.y += L.vy * dt; const gy = H(L.x, L.z) + .1; if (L.y < gy) { L.y = gy; L.vy *= -.4; L.vx *= .6; L.vz *= .6; } } else if (d < 7) { const k = Math.min(1, dt * 9); L.x += (P.x - L.x) * k; L.z += (P.z - L.z) * k; L.y += (P.y + 1 - L.y) * k; }
       L.m.position.set(L.x, L.y, L.z); L.m.rotation.set(time * 3, time * 5, 0); if (d < .9 && L.t > .5) { P.gold += L.gold; AU.p('coin'); sc.remove(L.m); LOOT.splice(i, 1); } continue; }
     if (L.vy || L.vx) { L.vy -= 18 * dt; L.x += L.vx * dt; L.z += L.vz * dt; L.y += L.vy * dt; const gy = GY(L.x, L.z); if (L.y < gy) { L.y = gy; L.vy = 0; L.vx = L.vz = 0; } L.m.position.set(L.x, L.y, L.z); }
-    if (L.m.children[0]) { L.m.children[0].rotation.y += dt * 2; L.m.children[0].position.y = (L.frag ? 0 : .9) + Math.sin(time * 3 + L.x) * .15; }
-    if (d < (L.frag ? 2 : 1.7) && L.t > .4) {
-      if (L.frag) { P.frag[L.frag - 1] = 1; banner(_('fragGot'), (OPT.lang === 'es' ? 'Fragmentos: ' : 'Fragments: ') + P.frag.filter(Boolean).length + '/3', 4); AU.p('frag'); flashScreen(.4); beamFX(L.x, L.z, 0x9fd0ff, 30, 2); if (P.frag.every(Boolean) && Q.m < 5) { Q.m = 5; setTimeout(() => banner(_('questNew'), OPT.lang === 'es' ? 'Lleva los fragmentos a la puerta del castillo' : 'Porta els fragments a la porta del castell', 4), 4200); } autosave(); }
-      else give(L.id);
+    if (L.m.children[0]) { L.m.children[0].rotation.y += dt * 2; L.m.children[0].position.y = (L.hy ?? .9) + Math.sin(time * 3 + L.x) * .15; }
+    if (d < (L.pr || 1.7) && L.t > .4) {
+      if (L.pick) L.pick(L); else give(L.id); // L.pick: objecte especial del joc (vis: distància de visió, hy: alçada, pr: radi per agafar-lo)
       sc.remove(L.m); LOOT.splice(i, 1);
     }
   }
@@ -6037,6 +6044,23 @@ function bossDown(e) {
   autosave();
 }
 
+/* ===== Equipament (ganxo 'gear' de engine/g06_actor.js), velocitat i experiència ===== */
+hook('gear', PM => {
+  const w = IT[P.eq.w], bow = w && (w.k === 'bow' || w.k === 'tome');
+  for (const h of ['hR', 'hL']) { const pv = PM.pv[h]; if (!pv) continue; for (const c of [...pv.children]) if (c.userData.weap) pv.remove(c); }
+  if (w) { const g = weapon(P.eq.w); (bow ? PM.pv.hL : PM.pv.hR).add(g); g.position.set(0, 0, 0); }
+  if (PM.pv.shield) PM.pv.shield.visible = !bow && !(w && (w.k === 'great' || w.k === 'hammer' || w.k === 'staff' || w.k === 'spear'));
+  if (PM.pv.off) PM.pv.off.visible = !bow && w && w.k === 'dagger';
+  if (PM.armor) PM.armor.parent.remove(PM.armor); PM.armor = null;
+  if (P.eq.a && PM.pv.torso && PM.kind === 'bi' && !['troll', 'duende', 'bruja', 'caballero_ardiente'].includes(PM.key)) { PM.armor = armorPiece(P.eq.a); if (PM.armor) PM.pv.torso.add(PM.armor); }
+});
+hook('speed', () => (P.blk ? .5 : 1) * (P.fury > 0 ? 1.25 : 1));
+function gainXP(n) {
+  P.xp += n; ft(P.x, P.y + 3.2, P.z, '+' + n + ' XP', '#e6c86a');
+  while (P.xp >= need(P.lvl)) { P.xp -= need(P.lvl); P.lvl++; P.tp++; P.hp = mx('hp'); P.mp = mx('mp'); P.sp = mx('sp');
+    banner(_('lvlUp') + ' ' + P.lvl, P.lvl === 5 ? tr(CLS().ul.n) + ' · R' : _('newTal'), 3); ringFX(P.x, P.z, 6, 0xffe27a, .8); burst(P.x, P.y + 1, P.z, 0xffe27a, 60, 6, .5, 1.2, -1); beamFX(P.x, P.z, 0xffe27a, 18, 1.4); AU.p('lvl'); }
+}
+
 /* ===== games/grymbel/g06_game.js ===== */
 /* ==========================================================================
    g06 · GRYMBEL: punts d'aparició d'enemics i fragments del segell
@@ -6068,14 +6092,26 @@ function dropFrag(x, z, i) {
   const g = new THREE.Group(); g.add(new THREE.Mesh(G.tor(.5, .13, 6, 18, PI * 1.25), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.8, 4) })));
   const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: new THREE.Color(.5, .7, 1.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })); h.scale.setScalar(3.5); g.add(h);
   const b = new THREE.Mesh(G.cyl(.15, .3, 30, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .7, 1.5), transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false })); b.position.y = 15; g.add(b);
-  const y = H(x, z) + 1.5; g.position.set(x, y, z); sc.add(g); LOOT.push({ m: g, frag: i + 1, x, z, y, oy: y - 1.5, t: 0, vy: 0, vx: 0, vz: 0 });
+  const y = H(x, z) + 1.5; g.position.set(x, y, z); sc.add(g); LOOT.push({ m: g, frag: i + 1, x, z, y, oy: y - 1.5, t: 0, vy: 0, vx: 0, vz: 0, vis: 400, hy: 0, pr: 2, pick: pickFrag });
 }
+function pickFrag(L) { P.frag[L.frag - 1] = 1; banner(_('fragGot'), (OPT.lang === 'es' ? 'Fragmentos: ' : 'Fragments: ') + P.frag.filter(Boolean).length + '/3', 4); AU.p('frag'); flashScreen(.4); beamFX(L.x, L.z, 0x9fd0ff, 30, 2); if (P.frag.every(Boolean) && Q.m < 5) { Q.m = 5; setTimeout(() => banner(_('questNew'), OPT.lang === 'es' ? 'Lleva los fragmentos a la puerta del castillo' : 'Porta els fragments a la porta del castell', 4), 4200); } autosave(); }
+
+/* ===== Jugador de GRYMBEL (ganxos de engine/g06_actor.js): camps propis, estadístiques, mida del model i torxa ===== */
+hook('newPlayer', p => Object.assign(p, { skin: SEL.skin, gold: 25, tp: 0, inv: { pan: 2, manzana: 2, antorcha: 2 }, upg: {}, frag: [0, 0, 0], bonf: ['camp'], last: 'camp', bossDead: {}, gate: 0, dawn: 0, kills: 0, lore: [], seen: {}, killsBy: {} }));
+hook('mx', k => { const C = CLS(), l = P.lvl - 1; return k === 'hp' ? Math.round((C.hp + 14 * l) * (1 + .12 * tl('vigor') + ACC('hp'))) : k === 'mp' ? Math.round((C.mp + 6 * l) * (1 + .15 * tl('mente') + ACC('mp'))) : Math.round((C.sp + 4 * l) * (1 + .15 * tl('aguante'))); });
+hook('playerScale', k => k === 'troll' ? .85 : k === 'duende' ? 1.15 : null);
+hook('gear', PM => {
+  const w = IT[P.eq.w], bow = w && (w.k === 'bow' || w.k === 'tome');
+  PM.torch = PM.torch || (() => { const g = new THREE.Group(); const b = new GB(); b.add('m', G.cyl(.04, .05, .7, 5), 0x5a3a1a, [0, .1, 0]); b.toScene(g, false); const f = flame(0, .45, 0, .28, g); g.position.set(0, 0, .05); return g; })();
+  (bow ? PM.pv.hR : PM.pv.hL).add(PM.torch); PM.torch.visible = !!P.eq.t && !(PM.pv.shield && PM.pv.shield.visible && !bow);
+  if (PM.torch.visible && PM.pv.shield && PM.pv.shield.visible) PM.torch.visible = false;
+});
 
 /* ===== engine/g07_story.js ===== */
 /* ==========================================================================
    g07 · MÓN JUGABLE: diàlegs, personatges no jugadors, cofres, interacció, objectius, exploració, desar
    (la història i les missions són del joc: games/<joc>/; mort: modules/combat/g07_death.js)
-   El joc ha de definir npcMark(n), objLines() i target() (missions) i SAVE_KEY / SAVE_OLD (claus de desat).
+   El joc ha de definir npcMark(n), objLines() i target() (missions), migrateSave(s), SAVE_KEY / SAVE_OLD (claus de desat) i LEG_LOOT (botí dels cofres llegendaris).
    ========================================================================== */
 /* ----- Diàleg amb efecte de màquina d'escriure ----- */
 const DLG = { on: 0, lines: [], i: 0, name: '', fn: null, ch: 0 };
@@ -6089,6 +6125,7 @@ const MARK_G = (() => { const b = new GB(); b.add('g', G.box(.14, .5, .14), 0xff
 function mkNPC(id, m, x, z, name, talk, o = {}) {
   const I = inst(m); I.root.scale.setScalar(o.s || .9); sc.add(I.root); const y = H(x, z); I.root.position.set(x, y, z); I.root.rotation.y = -(o.a ?? PI / 2) + PI / 2;
   const mk = new THREE.Mesh(MARK_G, MAT.g); mk.visible = false; sc.add(mk);
+  // o: s mida, a angle, hidden, wander (passeja; {x, z} = centre), wave (saluda), mk (alçada de la marca), nh (alçada del nom)
   const n = { id, I, x, z, y, a: o.a ?? PI / 2, name, talk, o, home: { x, z }, tx: x, tz: z, ph: 0, mv: 0, T: 0, mk, hidden: !!o.hidden };
   if (!o.wander && !o.hidden) obst(x, z, .55); I.root.visible = !n.hidden; NPCS.push(n); return n;
 }
@@ -6100,12 +6137,12 @@ function updNPCs(dt) {
     if (n.hidden) { n.I.root.visible = false; n.mk.visible = false; continue; }
     const d = hyp(P.x - n.x, P.z - n.z); n.I.root.visible = d < Math.min(FAR_VIS, 100); if (d > 90) { n.mk.visible = false; continue; }
     let mv = 0;
-    if (n.o.wander && d > 4) { n.T -= dt; if (n.T <= 0) { n.T = rr(3, 7); const a = rr(0, 6.28), r = rr(0, 12); n.tx = LOC.village.x + Math.cos(a) * r; n.tz = LOC.village.z + Math.sin(a) * r; } const tx = n.tx - n.x, tz = n.tz - n.z, td = hyp(tx, tz); if (td > .6) { n.x += tx / td * 1.4 * dt; n.z += tz / td * 1.4 * dt; n.a = Math.atan2(tz, tx); mv = .35; push(n, .5); } n.y = H(n.x, n.z); }
+    if (n.o.wander && d > 4) { n.T -= dt; if (n.T <= 0) { n.T = rr(3, 7); const a = rr(0, 6.28), r = rr(0, 12); const c = n.o.wander.x != null ? n.o.wander : n.home; n.tx = c.x + Math.cos(a) * r; n.tz = c.z + Math.sin(a) * r; } const tx = n.tx - n.x, tz = n.tz - n.z, td = hyp(tx, tz); if (td > .6) { n.x += tx / td * 1.4 * dt; n.z += tz / td * 1.4 * dt; n.a = Math.atan2(tz, tx); mv = .35; push(n, .5); } n.y = H(n.x, n.z); }
     if (d < 6) n.a += clamp(angd(Math.atan2(P.z - n.z, P.x - n.x), n.a), -dt * 4, dt * 4);
     n.ph += dt * 5 * mv; n.I.root.position.set(n.x, n.y, n.z); n.I.root.rotation.y = -n.a + PI / 2;
-    pose(n.I, { t: time + n.x, mv, ph: n.ph, hunch: getModel(n.I.key).userData.hunch || 0, atk: n.id === 'pip' && d < 6 ? { k: 'wave', p: 0 } : null });
-    if (n.id === 'pip' && d < 7 && n.I.pv.armR) n.I.pv.armR.rotation.z = -2.6 - Math.sin(time * 6) * .3;
-    const mk = npcMark(n); n.mk.visible = mk; if (mk) { n.mk.position.set(n.x, n.y + (n.id === 'pip' ? 2.4 : 2.9), n.z); n.mk.rotation.y = time * 2; n.mk.position.y += Math.sin(time * 3) * .12; }
+    pose(n.I, { t: time + n.x, mv, ph: n.ph, hunch: getModel(n.I.key).userData.hunch || 0, atk: n.o.wave && d < 6 ? { k: 'wave', p: 0 } : null });
+    if (n.o.wave && d < 7 && n.I.pv.armR) n.I.pv.armR.rotation.z = -2.6 - Math.sin(time * 6) * .3;
+    const mk = npcMark(n); n.mk.visible = mk; if (mk) { n.mk.position.set(n.x, n.y + (n.o.mk || 2.9), n.z); n.mk.rotation.y = time * 2; n.mk.position.y += Math.sin(time * 3) * .12; }
   }
 }
 
@@ -6114,25 +6151,24 @@ function mkChest(x, z, b, leg, y) { const I = inst(leg ? 'chestL' : 'chest'); co
 function openChest(c, quiet) {
   c.open = 1; const i = CH.indexOf(c); if (!P.chests.includes(i)) P.chests.push(i); if (quiet) { c.anim = 1; c.I.pv.lid.rotation.x = -1.9; return; }
   c.anim = .001; AU.p('chest'); const n = 2 + (c.b > 40 ? 2 : c.b > 15 ? 1 : 0);
-  for (let k = 0; k < n; k++) setTimeout(() => drop(c.x + rr(-.6, .6), c.z + rr(-.6, .6), c.leg && k === 0 ? pick(['hoja_lunar', 'arco_espectral', 'armadura_lunar', 'llama_eterna']) : roll(c.b), { pop: 1 }), 250 + k * 140);
+  for (let k = 0; k < n; k++) setTimeout(() => drop(c.x + rr(-.6, .6), c.z + rr(-.6, .6), c.leg && k === 0 ? pick(LEG_LOOT) : roll(c.b), { pop: 1 }), 250 + k * 140);
   dropGold(c.x, c.z, Math.round(12 + c.b * 2.2)); burst(c.x, c.y + 1, c.z, c.leg ? 0x9fd0ff : 0xffd34d, 40, 5, .45, .8, 5); if (c.leg) beamFX(c.x, c.z, 0x9fd0ff, 20, 1.5);
 }
 function updChests(dt) { for (const c of CH) { const d = hyp(c.x - P.x, c.z - P.z); c.I.root.visible = !c.hidden && d < Math.min(FAR_VIS, 100); if (c.anim > 0 && c.anim < 1) { c.anim = Math.min(1, c.anim + dt * 2.5); c.I.pv.lid.rotation.x = -1.9 * ease(c.anim); } } }
 
-/* ----- Interacció (E) ----- */
+/* ----- Interacció (E) -----
+   Cada cosa amb què es pot interactuar la troba una funció de NEAR: (P) → { k, o, l: text del botó, fn } o null.
+   El motor hi posa els personatges i els cofres; el joc hi afegeix les seves amb hook('near', fn). */
+const NEAR = [
+  () => { for (const n of NPCS) if (!n.hidden && hyp(n.x - P.x, n.z - P.z) < 3.3) return { k: 'npc', o: n, l: _('talk') + ' · ' + tr(n.name), fn: () => n.talk.call(n) }; return null; },
+  () => { for (const c of CH) if (!c.open && !c.hidden && hyp(c.x - P.x, c.z - P.z) < 2.6) return { k: 'chest', o: c, l: _('open'), fn: () => openChest(c) }; return null; },
+];
 function nearInteract() {
   if (DLG.on || !P) return null;
-  for (const n of NPCS) if (!n.hidden && hyp(n.x - P.x, n.z - P.z) < 3.3) return { k: 'npc', o: n, l: _('talk') + ' · ' + tr(n.name) };
-  for (const b of BONF) if (hyp(b.x - P.x, b.z - P.z) < 3.2) return { k: b.lit ? 'rest' : 'light', o: b, l: b.lit ? _('rest') : _('light') };
-  for (const c of CH) if (!c.open && !c.hidden && hyp(c.x - P.x, c.z - P.z) < 2.6) return { k: 'chest', o: c, l: _('open') };
-  for (const o of LORES) if (hyp(o.x - P.x, o.z - P.z) < 2.6) return { k: 'lore', o, l: _('read') + ' · ' + tr(o.L.t) };
-  if (!P.gate && hyp(P.x - LOC.castle.x, P.z - (LOC.castle.z + 31)) < 7) return { k: 'gate', l: _('gate') };
-  return null;
+  for (const f of NEAR) { const r = f(); if (r) return r; } return askHook('near');
 }
 function interact() {
-  if (DLG.on) return advDlg(); const it = nearInteract(); if (!it) return;
-  if (it.k === 'npc') it.o.talk.call(it.o); else if (it.k === 'light') { lightBonfire(it.o.id); P.last = it.o.id; autosave(); } else if (it.k === 'rest') rest(it.o); else if (it.k === 'chest') openChest(it.o); else if (it.k === 'lore') readLore(it.o);
-  else if (it.k === 'gate') { if (P.frag.every(Boolean)) openGate(); else { say(_('gateClosed'), 3.5); AU.p('deny'); } }
+  if (DLG.on) return advDlg(); const it = nearInteract(); if (it) it.fn();
 }
 
 /* ----- Desar i carregar ----- */
@@ -6140,7 +6176,7 @@ const EXPN = 64, EXP = new Uint8Array(EXPN * EXPN);
 function markExplored() { const cx = Math.floor((P.x + W) / 10), cz = Math.floor((P.z + W) / 10); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j <= 18) { const x = cx + i, z = cz + j; if (x >= 0 && z >= 0 && x < EXPN && z < EXPN) EXP[z * EXPN + x] = 1; } }
 function autosave() {
   if (!P || mode === 'title' || mode === 'load') return;
-  const s = {}; for (const k of ['cls', 'skin', 'lvl', 'xp', 'gold', 'tp', 'tal', 'inv', 'eq', 'fuel', 'upg', 'frag', 'bonf', 'last', 'bossDead', 'gate', 'dawn', 'kills', 'playT', 'chests', 'lore', 'seen', 'killsBy']) s[k] = P[k];
+  const s = {}; for (const k in newPlayer(P.cls)) if (k !== 'x' && k !== 'z') s[k] = P[k]; // es desen tots els camps de newPlayer
   s.x = Math.round(P.x * 10) / 10; s.z = Math.round(P.z * 10) / 10; s.hp = Math.round(P.hp); s.Q = Q; s.exp = Array.from(EXP).join(''); s.v = 3; s.date = Date.now(); store.set(SAVE_KEY, s); return s;
 }
 const loadSave = () => migrateSave(store.get(SAVE_KEY, null)) || migrateSave(store.get(SAVE_OLD, null));
@@ -6205,12 +6241,12 @@ const STORY = {
 };
 function buildNPCs() {
   mkNPC('marta', 'marta', 4.5, 6.5, ['Marta', 'Marta'], talkMarta, { a: Math.atan2(-6.5, -4.5) });
-  mkNPC('pip', 'pip', -6, 4, ['Pip el follet', 'Pip el duende'], talkPip, { s: 1 });
+  mkNPC('pip', 'pip', -6, 4, ['Pip el follet', 'Pip el duende'], talkPip, { s: 1, wave: 1, mk: 2.4, nh: 1.9 });
   const [rx, rz] = VILLAGE.mayor || [LOC.village.x, LOC.village.z - 14]; mkNPC('runa', 'runa', rx, rz, ['Alcaldessa Runa', 'Alcaldesa Runa'], talkRuna);
   const [bx, bz] = VILLAGE.smith || [LOC.village.x + 16, LOC.village.z]; mkNPC('bruno', 'bruno', bx, bz, ['Bruno el ferrer', 'Bruno el herrero'], talkBruno, { s: 1 });
   const [lx, lz] = VILLAGE.shop || [LOC.village.x - 8, LOC.village.z + 8]; mkNPC('lia', 'lia', lx, lz, ['Lia la marxant', 'Lía la mercader'], talkLia);
-  mkNPC('v1', 'vil1', LOC.village.x + 5, LOC.village.z + 6, ['Pagès', 'Campesino'], () => startDlg([pick([['La nit és llarga, però el pa és calent.', 'La noche es larga, pero el pan está caliente.'], ['Diuen que al llac la lluna parla.', 'Dicen que en el lago la luna habla.'], ['Compte amb els follets! Roben de tot.', '¡Cuidado con los duendes! Roban de todo.']])], ['Pagès', 'Campesino']), { wander: 1 });
-  mkNPC('v2', 'vil2', LOC.village.x - 6, LOC.village.z - 5, ['Teixidora', 'Tejedora'], () => startDlg([pick([['El meu avi va veure el sol una vegada. Deia que escalfava.', 'Mi abuelo vio el sol una vez. Decía que calentaba.'], ['La Lia té pocions bones, però cares.', 'Lía tiene pociones buenas, pero caras.'], ['Sir Aldric era el nostre protector... abans de cremar.', 'Sir Aldric era nuestro protector... antes de arder.']])], ['Teixidora', 'Tejedora']), { wander: 1 });
+  mkNPC('v1', 'vil1', LOC.village.x + 5, LOC.village.z + 6, ['Pagès', 'Campesino'], () => startDlg([pick([['La nit és llarga, però el pa és calent.', 'La noche es larga, pero el pan está caliente.'], ['Diuen que al llac la lluna parla.', 'Dicen que en el lago la luna habla.'], ['Compte amb els follets! Roben de tot.', '¡Cuidado con los duendes! Roban de todo.']])], ['Pagès', 'Campesino']), { wander: LOC.village });
+  mkNPC('v2', 'vil2', LOC.village.x - 6, LOC.village.z - 5, ['Teixidora', 'Tejedora'], () => startDlg([pick([['El meu avi va veure el sol una vegada. Deia que escalfava.', 'Mi abuelo vio el sol una vez. Decía que calentaba.'], ['La Lia té pocions bones, però cares.', 'Lía tiene pociones buenas, pero caras.'], ['Sir Aldric era el nostre protector... abans de cremar.', 'Sir Aldric era nuestro protector... antes de arder.']])], ['Teixidora', 'Tejedora']), { wander: LOC.village });
   mkNPC('elyra', 'elyra', 0, -247.5, ['Princesa Elyra', 'Princesa Elyra'], talkElyra, { hidden: 1, a: PI / 2 });
 }
 function talkMarta() {
@@ -6244,6 +6280,13 @@ function genChests() {
 }
 
 /* ----- Fogueres ----- */
+/* ----- Interacció pròpia (ganxo 'near' de engine/g07_story.js): fogueres, inscripcions i porta del castell ----- */
+hook('near', () => {
+  for (const b of BONF) if (hyp(b.x - P.x, b.z - P.z) < 3.2) return { k: b.lit ? 'rest' : 'light', o: b, l: b.lit ? _('rest') : _('light'), fn: () => { if (b.lit) rest(b); else { lightBonfire(b.id); P.last = b.id; autosave(); } } };
+  for (const o of LORES) if (hyp(o.x - P.x, o.z - P.z) < 2.6) return { k: 'lore', o, l: _('read') + ' · ' + tr(o.L.t), fn: () => readLore(o) };
+  if (!P.gate && hyp(P.x - LOC.castle.x, P.z - (LOC.castle.z + 31)) < 7) return { k: 'gate', l: _('gate'), fn: () => { if (P.frag.every(Boolean)) openGate(); else { say(_('gateClosed'), 3.5); AU.p('deny'); } } };
+  return null;
+});
 function lightBonfire(id, quiet) {
   const b = BONF.find(x => x.id === id); if (!b) return; b.lit = true; b.fl.visible = true; b.fl.userData.on = true; b.em.on = 1; if (!P.bonf.includes(id)) P.bonf.push(id);
   if (!quiet) { banner(_('bonfireLit'), tr(b.n), 3); AU.p('fireup'); burst(b.x, b.y + 1, b.z, 0xff9a40, 50, 6, .5, 1, -1); ringFX(b.x, b.z, 5, 0xff9a40); }
@@ -6304,35 +6347,26 @@ function hud() {
   setTxt('hName', tr(CLS().n)); setTxt('hLvl', _('level') + ' ' + P.lvl);
   const mh = mx('hp'), mm = mx('mp'); setW('bh', 100 * P.hp / mh); setW('bhT', 100 * P.hp / mh); setW('bm', 100 * P.mp / mm); setW('bs', 100 * P.sp / mx('sp')); setW('bx', 100 * P.xp / need(P.lvl));
   setTxt('bhN', Math.ceil(P.hp) + ' / ' + mh); setTxt('bmN', Math.floor(P.mp) + ' / ' + mm);
-  setTxt('hGold', '◆ ' + P.gold); const fr = P.frag.map(f => f ? '☾' : '·').join(''); setTxt('hFrag', P.frag.some(Boolean) ? fr : ''); setTxt('hTp', P.tp ? '✦ ' + P.tp + ' (N)' : '');
-  const cd = (id, v, mxv, n, off) => { const s = $(id); if (!s) return; s.querySelector('.cdv').style.setProperty('--p', (v > 0 ? 100 * v / mxv : 0) + '%'); s.querySelector('.n').textContent = n; s.classList.toggle('off', !!off); };
-  const C = CLS(); cd('sQ', P.skcd, C.sk.cd * cdMul(), P.skcd > 0 ? Math.ceil(P.skcd) : '', P.mp < C.sk.mp); cd('sR', P.ulcd, C.ul.cd * cdMul(), P.lvl < 5 ? '5' : P.ulcd > 0 ? Math.ceil(P.ulcd) : '', P.lvl < 5 || P.mp < C.ul.mp);
-  cd('s1', 0, 1, Object.keys(P.inv).filter(k => IT[k] && IT[k].t === 'f').reduce((a, k) => a + P.inv[k], 0)); cd('sT', P.eq.t ? 1 - P.fuel / IT[P.eq.t].f : 0, 1, P.eq.t ? (P.fuel > 1e8 ? '∞' : Math.ceil(P.fuel)) : Object.keys(P.inv).filter(k => IT[k] && IT[k].t === 'l').reduce((a, k) => a + P.inv[k], 0));
+  setTxt('hGold', '◆ ' + P.gold);
+  runHook('hud'); // parts del joc i dels mòduls (habilitats, fragments, cap final…)
   // objectiu
   const L = objLines(); const h = L.map((l, i) => `<div class="${i ? 's' : ''}">${i ? '◇ ' : ''}${l}</div>`).join(''); if ($('objL')._h !== h) { $('objL')._h = h; $('objL').innerHTML = h; }
   setTxt('objT', _('objective'));
-  const T = target(), d = hyp(T.x - P.x, T.z - P.z); $('objC').hidden = !OPT.guide; setTxt('objD', T.t + ' · ' + Math.round(d) + ' m'); $('objA').style.transform = 'rotate(' + (Math.atan2(T.z - P.z, T.x - P.x) - cyaw - PI / 2) + 'rad)';
-  BEAM.visible = !!OPT.guide && d > 8 && mode === 'play'; BEAM.position.set(T.x, H(T.x, T.z), T.z);
-  // cap final
-  if (BOSS.e) { setTxt('bossN', tr(BOSS.e.d.n).toUpperCase()); setW('bossB', 100 * BOSS.e.hp / BOSS.e.mx); setW('bossT', 100 * BOSS.e.hp / BOSS.e.mx); }
+  const T = target(); // {x, z, t} o null si no hi ha cap lloc on anar
+  if (T) { const d = hyp(T.x - P.x, T.z - P.z); $('objC').hidden = !OPT.guide; setTxt('objD', T.t + ' · ' + Math.round(d) + ' m'); $('objA').style.transform = 'rotate(' + (Math.atan2(T.z - P.z, T.x - P.x) - cyaw - PI / 2) + 'rad)';
+    BEAM.visible = !!OPT.guide && d > 8 && mode === 'play'; BEAM.position.set(T.x, H(T.x, T.z), T.z); } else { $('objC').hidden = true; BEAM.visible = false; }
   const it = nearInteract(); $('prompt').hidden = !it; if (it) setTxt('prompt', (IS_TOUCH && OPT.touch ? '' : 'E · ') + it.l); if ($('tUse')) $('tUse').style.visibility = it || DLG.on ? 'visible' : 'hidden';
 }
 const BEAM = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 90, 8, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.2, .3), transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
 BEAM.geometry.translate(0, 45, 0); BEAM.frustumCulled = false; sc.add(BEAM);
 
-/* ===== Barres de vida dels enemics, noms i fixació ===== */
-const EB = [], NL = [];
-for (let i = 0; i < 14; i++) { const d = document.createElement('div'); d.className = 'eb'; d.innerHTML = '<i></i><s></s>'; d.hidden = true; $('fx').appendChild(d); EB.push(d); }
+/* ===== Noms dels personatges sobre el cap (barres d'enemics i fixació: ganxo 'overlays' del combat) ===== */
+const NL = [];
 for (let i = 0; i < 6; i++) { const d = document.createElement('div'); d.className = 'npcl'; d.hidden = true; $('fx').appendChild(d); NL.push(d); }
 function overlays() {
-  let k = 0;
-  for (const e of E) { if (k >= EB.length) break; if (e.dying || e.d.boss || !e.I.root.visible) continue; if (!(e.aggro || e.hp < e.mx) || hyp(e.x - P.x, e.z - P.z) > 32) continue;
-    const p = proj(e.x, e.y + 2.3 * e.s + .2, e.z); if (!p) continue; const b = EB[k++]; b.hidden = false; b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px'; b.firstChild.style.width = 100 * e.hp / e.mx + '%';
-    const el = e.tier >= 1.8 || ['troll', 'caballero_ardiente', 'orco'].includes(e.t); b.classList.toggle('el', el); b.lastChild.textContent = el ? tr(e.d.n) : ''; }
-  for (; k < EB.length; k++) EB[k].hidden = true;
-  k = 0; for (const n of NPCS) { if (k >= NL.length) break; if (n.hidden || hyp(n.x - P.x, n.z - P.z) > 13) continue; const p = proj(n.x, n.y + (n.id === 'pip' ? 1.9 : 2.45), n.z); if (!p) continue; const l = NL[k++]; l.hidden = false; l.style.left = p[0] + 'px'; l.style.top = p[1] + 'px'; l.textContent = tr(n.name); }
+  runHook('overlays');
+  let k = 0; for (const n of NPCS) { if (k >= NL.length) break; if (n.hidden || hyp(n.x - P.x, n.z - P.z) > 13) continue; const p = proj(n.x, n.y + (n.o.nh || 2.45), n.z); if (!p) continue; const l = NL[k++]; l.hidden = false; l.style.left = p[0] + 'px'; l.style.top = p[1] + 'px'; l.textContent = tr(n.name); }
   for (; k < NL.length; k++) NL[k].hidden = true;
-  const lk = $('lock'); if (lockT && !lockT.dying) { const p = proj(lockT.x, lockT.y + 1.3 * lockT.s, lockT.z); lk.hidden = !p; if (p) { lk.style.left = p[0] + 'px'; lk.style.top = p[1] + 'px'; } } else lk.hidden = true;
 }
 
 /* ===== MAPA ===== */
@@ -6342,26 +6376,23 @@ function buildMapImage() {
   for (let py = 0; py < 512; py++) for (let px = 0; px < 512; px++) {
     const x = -W + (px + .5) / MAP_S, z = -W + (py + .5) / MAP_S, h = H(x, z), b = bioAt(x, z);
     const dx = H(x + 2, z) - H(x - 2, z), dz = H(x, z + 2) - H(x, z - 2), shade = clamp(1 + (-dx - dz) * .18, .45, 1.5);
-    const inW = h < WL && (hyp(x - LOC.lake.x, z - LOC.lake.z) < 70 || hyp(x - LOC.swamp.x, z - LOC.swamp.z) < 100);
-    if (inW) c.setHex(b === 3 || hyp(x - LOC.swamp.x, z - LOC.swamp.z) < 100 ? 0x2f4a3a : 0x2a4a78).multiplyScalar(1 + clamp(h - WL, -3, 0) * .08);
+    const inW = h < WL && waterAt(x, z);
+    if (inW) c.setHex(inW.map).multiplyScalar(1 + clamp(h - WL, -3, 0) * .08);
     else { c.set(BCOL[b][1]); c.convertLinearToSRGB(); c.multiplyScalar(1.25 * shade); }
     if (inW) c.convertLinearToSRGB();
     const o = (py * 512 + px) * 4; im.data[o] = clamp(c.r * 255, 0, 255); im.data[o + 1] = clamp(c.g * 255, 0, 255); im.data[o + 2] = clamp(c.b * 255, 0, 255); im.data[o + 3] = 255;
   }
   g.putImageData(im, 0, 0);
   g.strokeStyle = 'rgba(214,180,120,.75)'; g.lineWidth = 2.2; g.lineCap = 'round'; for (const p of PATHS) { g.beginPath(); p.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x + W) * MAP_S, (z + W) * MAP_S)); g.stroke(); }
-  g.fillStyle = '#3a3942'; g.fillRect((-30 + W) * MAP_S, (LOC.castle.z - 30 + W) * MAP_S, 60 * MAP_S, 60 * MAP_S); g.fillStyle = '#56555f'; g.fillRect((-10 + W) * MAP_S, (LOC.castle.z - 23 + W) * MAP_S, 20 * MAP_S, 14 * MAP_S);
-  g.fillStyle = '#8a6a4a'; for (const o of OBS_ALL) if (!o[4] && hyp(o[0] - LOC.village.x, o[1] - LOC.village.z) < 34) g.fillRect((o[0] + W) * MAP_S - 1, (o[1] + W) * MAP_S - 1, 2.4, 2.4);
+  runHook('mapImage', g); // edificis i llocs del joc
 }
 const wm = (x, z) => [(x + W) * MAP_S, (z + W) * MAP_S];
 function drawIcons(g, s, full) {
   const ex = (x, z) => !full || EXP[clamp(Math.floor((z + W) / 10), 0, EXPN - 1) * EXPN + clamp(Math.floor((x + W) / 10), 0, EXPN - 1)], dot = (x, z, r, c, st) => { const [px, py] = wm(x, z); g.beginPath(); g.arc(px, py, r / s, 0, 7); g.fillStyle = c; g.fill(); if (st) { g.lineWidth = 1.5 / s; g.strokeStyle = st; g.stroke(); } };
-  for (const b of BONF) { if ((!full && hyp(b.x - P.x, b.z - P.z) > 110) || (!b.lit && !ex(b.x, b.z))) continue; const [px, py] = wm(b.x, b.z); g.font = `${(full ? 18 : 13) / s}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = b.lit ? '#ffa040' : '#777'; g.fillText('▲', px, py); }
   if (full) for (const c of CH) if (EXP[Math.floor((c.z + W) / 10) * EXPN + Math.floor((c.x + W) / 10)]) dot(c.x, c.z, 4, c.open ? '#555' : '#ffd34d', '#000');
   for (const n of NPCS) if (!n.hidden && ex(n.x, n.z) && (full || hyp(n.x - P.x, n.z - P.z) < 110)) dot(n.x, n.z, full ? 4 : 3.4, npcMark(n) ? '#ffd34d' : '#e8dcc0', '#000');
-  if (!full) for (const e of E) if (!e.dying && hyp(e.x - P.x, e.z - P.z) < 90) dot(e.x, e.z, e.d.boss ? 5 : 2.6, e.d.boss ? '#ff2a2a' : e.aggro ? '#ff5a4a' : '#b04040');
-  if (Q.m === 4) FRAG_AT.forEach((f, i) => { if (P.frag[i]) return; const [px, py] = wm(f.x, f.z); g.font = `${(full ? 22 : 15) / s}px serif`; g.fillStyle = '#9fd0ff'; g.fillText('☾', px, py); });
-  const T = target(), [tx, ty] = wm(T.x, T.z); g.font = `${(full ? 22 : 16) / s}px serif`; g.fillStyle = '#ffd34d'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', tx, ty);
+  runHook('mapIcons', g, s, full, ex, dot); // fogueres, enemics, objectes del joc…
+  const T = target(); if (!T) return; const [tx, ty] = wm(T.x, T.z); g.font = `${(full ? 22 : 16) / s}px serif`; g.fillStyle = '#ffd34d'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', tx, ty);
 }
 function drawArrow(g, x, y, a, s) { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(9 * s, 0); g.lineTo(-6 * s, 6 * s); g.lineTo(-3 * s, 0); g.lineTo(-6 * s, -6 * s); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke(); g.restore(); }
 function minimap() {
@@ -6380,25 +6411,33 @@ function drawFullMap(cv) {
   for (const Z of ZONES) if (EXP[Math.floor((Z.z + W) / 10) * EXPN + Math.floor((Z.x + W) / 10)]) g.fillText(tr(Z.n), (Z.x + W) * MAP_S, (Z.z + W) * MAP_S - Math.min(Z.r, 40) * MAP_S - 4);
   g.shadowBlur = 0; drawIcons(g, s / 1.6, true); const [px, py] = wm(P.x, P.z); drawArrow(g, px, py, P.a, 1.1 / s * 1.6); g.restore();
   cv.onclick = ev => { const rc = cv.getBoundingClientRect(), mxp = ((ev.clientX - rc.left) * devicePixelRatio - ox) / s, myp = ((ev.clientY - rc.top) * devicePixelRatio - oy) / s, wx = mxp / MAP_S - W, wz = myp / MAP_S - W;
-    const b = BONF.find(b => b.lit && hyp(b.x - wx, b.z - wz) < 14); if (!b) return; if (combatT > 0 || BOSS.e) { say(_('travelNo'), 2); return; } closePanel(); travel(b); };
+    runHook('mapClick', wx, wz); }; // el joc decideix què passa en tocar el mapa (p. ex. viatjar)
 }
-function travel(b) { flashScreen(1); P.x = b.x + 2.2; P.z = b.z + 2.2; P.last = b.id; camSnap = 1; GRASS.keys.fill(null); AU.p('travel'); say(tr(b.n), 2); for (const e of E) e.aggro = 0; }
 
 /* ===== PANELLS ===== */
 let PNL = null, invTab = 'all', invSel = null;
+// Panells: PANELS[k] = { t: clau del títol a S, r(B): el dibuixa, key: tecla, o: ordre al menú de pausa, id, sub: () => subtítol }
+// El joc i els mòduls n'hi afegeixen (farga, talents, Còdex, ajuda…) amb PANELS.k = {…}
+const PANELS = {
+  inv: { t: 'inv', r: B => renderInv(B, false), key: 'KeyI', o: 1, id: 'pi', sub: () => 'I' },
+  shop: { t: 'shop', r: B => renderInv(B, true) },
+  map: { t: 'map', r: B => { B.innerHTML = `<canvas id="mapc"></canvas>`; B.style.padding = '6px'; requestAnimationFrame(() => $('mapc') && drawFullMap($('mapc'))); }, key: 'KeyM', o: 2, id: 'pm', sub: () => 'M' },
+  journal: { t: 'journal', r: B => renderJournal(B), key: 'KeyL', o: 4, id: 'pj', sub: () => 'L' },
+  set: { t: 'settings', r: B => renderSet(B) },
+  help: { t: 'help', r: B => { B.innerHTML = helpHTML(); }, key: 'KeyH' }, // helpHTML(): «Com es juga» del joc
+};
 function openPanel(k) { PNL = { k, ret: mode }; if (mode === 'play' || mode === 'pause') mode = 'panel'; $('pause').hidden = true; unlockMouse(); $('pnl').hidden = false; renderPanel(); AU.p('ui'); }
 function closePanel() { if (!PNL) return; $('pnl').hidden = true; const r = PNL.ret; PNL = null; if (r === 'pause') { mode = 'pause'; $('pause').hidden = false; } else if (r === 'title') { mode = 'title'; } else { mode = 'play'; lockMouse(); } AU.p('ui'); }
 $('pBack').onclick = closePanel;
 function renderPanel() {
-  const k = PNL.k, B = $('pBody'); const T = { inv: _('inv'), shop: _('shop'), smith: _('smith'), tal: _('talents'), map: _('map'), set: _('settings'), help: _('help'), journal: _('journal'), codex: _('codex') }; $('pTitle').textContent = T[k];
-  B.onclick = null; B.oninput = null; B.onchange = null;
-  if (k === 'inv' || k === 'shop') renderInv(B, k === 'shop'); else if (k === 'smith') renderSmith(B); else if (k === 'tal') renderTal(B); else if (k === 'map') { B.innerHTML = `<canvas id="mapc"></canvas>`; B.style.padding = '6px'; requestAnimationFrame(() => drawFullMap($('mapc'))); } else if (k === 'set') renderSet(B); else if (k === 'help') B.innerHTML = helpHTML(); else if (k === 'journal') renderJournal(B); else if (k === 'codex') renderCodex(B);
-  if (k !== 'map') B.style.padding = '';
+  const k = PNL.k, B = $('pBody'), pn = PANELS[k]; $('pTitle').textContent = _(pn.t);
+  B.onclick = null; B.oninput = null; B.onchange = null; B.style.padding = '';
+  pn.r(B);
 }
 function renderInv(B, shop) {
   const tabs = [['all', _('all')], ['w', _('weapons')], ['a', _('armors')], ['j', _('jewel')], ['m', _('mats')], ['f', _('food')], ['l', _('lights')]];
   let ks = Object.keys(P.inv).filter(k => P.inv[k] > 0 && IT[k] && (invTab === 'all' || IT[k].t === invTab || (invTab === 'j' && (IT[k].t === 'am' || IT[k].t === 'an')))).sort((a, b) => TORD(IT[a].t) - TORD(IT[b].t) || IT[b].q - IT[a].q);
-  const stock = ['pan', 'carne', 'queso', 'estofado', 'hidromiel', 'pocion_vida', 'pocion_mana', 'antorcha', 'antorcha_larga', 'farol', 'cota', 'espada', 'arco', 'lanza'];
+  const stock = SHOP; // el que es ven a la botiga (dades del joc)
   if (!invSel || !IT[invSel] || (!P.inv[invSel] && !(shop && stock.includes(invSel)))) invSel = ks[0] || (shop ? stock[0] : null);
   const card = (id, buy) => { const i = IT[id], eq = isEq(id); return `<div class="it${invSel === id ? ' on' : ''}" data-id="${id}" data-buy="${buy ? 1 : ''}" style="--rc:${rcol(i.q)}"><span class="ic">${icon(i)}</span>${!buy && P.inv[id] > 1 ? `<span class="q">×${P.inv[id]}</span>` : ''}${buy ? `<span class="q gold">${i.v}</span>` : ''}${eq ? '<span class="eqm">✔</span>' : ''}${OPT.cb ? `<span class="st">${stars(i.q)}</span>` : ''}<span class="nm">${tr(i.n)}</span></div>`; };
   const i = invSel && IT[invSel], buyMode = shop && invSel && (!P.inv[invSel] || B._buy);
@@ -6411,9 +6450,9 @@ function renderInv(B, shop) {
    <div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" class="${invTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>
    ${shop ? `<div class="sub" style="margin:2px 0 6px">${OPT.lang === 'es' ? 'A la venta' : 'A la venda'}</div><div class="ig" style="flex:none;margin-bottom:10px">${stock.filter(s => invTab === 'all' || IT[s].t === invTab).map(s => card(s, 1)).join('')}</div><div class="sub" style="margin:2px 0 6px">${OPT.lang === 'es' ? 'Tu equipo' : 'El teu equip'}</div>` : ''}
    <div class="ig">${ks.map(k => card(k)).join('') || `<div class="sub">—</div>`}</div></div>
-   <div class="idt">${i ? `<h3 style="color:${rcol(i.q)}">${icon(i)} ${tr(i.n)}</h3><div class="sub">${tr(RAR[i.q][0])} ${stars(i.q)}${P.inv[invSel] ? ' · ×' + P.inv[invSel] : ''}</div><div class="d">${statTxt(invSel)}</div>${cmp(invSel)}<div>${act}</div>` : ''}
+   <div class="idt">${i ? `<h3 style="color:${rcol(i.q)}">${icon(i)} ${tr(i.n)}</h3><div class="sub">${tr(RAR[i.q][0])} ${stars(i.q)}${P.inv[invSel] ? ' · ×' + P.inv[invSel] : ''}</div>${txtHook('itemInfo', invSel)}<div>${act}</div>` : ''}
    <hr style="border-color:#ffffff14;width:100%"><div class="d"><b>${tr(C.n)}</b> · ${_('level')} ${P.lvl}<br>${_('weapon')}: ${P.eq.w ? tr(IT[P.eq.w].n) : '—'}<br>${_('armor')}: ${P.eq.a ? tr(IT[P.eq.a].n) : '—'}<br>${_('amulet')}: ${P.eq.am ? tr(IT[P.eq.am].n) : '—'} · ${_('ring')}: ${P.eq.an ? tr(IT[P.eq.an].n) : '—'}<br>${_('lightR')}: ${P.eq.t ? tr(IT[P.eq.t].n) : _('noLight')}<br>
-   ${_('dmg')} ${Math.round(dmgBase())} · ${_('def')} ${Math.round(defense())} · ${OPT.lang === 'es' ? 'Crítico' : 'Crític'} ${Math.round(critCh() * 100)}%<br><span class="gold">◆ ${P.gold} ${_('gold')}</span></div></div></div>`;
+   ${txtHook('charInfo')}<span class="gold">◆ ${P.gold} ${_('gold')}</span></div></div></div>`;
   B.onclick = e => { const t = e.target.closest('[data-tab],[data-id],[data-a]'); if (!t) return;
     if (t.dataset.tab) { invTab = t.dataset.tab; invSel = null; } else if (t.dataset.id) { invSel = t.dataset.id; B._buy = !!t.dataset.buy; AU.p('ui'); }
     else if (t.dataset.a === 'use') use(invSel); else if (t.dataset.a === 'buy') { if (P.gold >= i.v) { P.gold -= i.v; give(invSel, 1, true); AU.p('coin'); } }
@@ -6429,28 +6468,33 @@ function use(id) {
   else { P.inv[id]--; P.eq.t = id; P.fuel = i.f; say(_('lit') + tr(i.n), 2); setGear(); AU.p('fireup'); }
   if (!P.inv[id] && !['w', 'a', 'am', 'an'].includes(i.t)) delete P.inv[id];
 }
+const TORD = t => ['w', 'a', 'am', 'an', 'l', 'f', 'm'].indexOf(t); // ordre dels tipus d'objecte a l'inventari
 const isEq = id => id && (id === P.eq.w || id === P.eq.a || id === P.eq.am || id === P.eq.an);
 function renderJournal(B) {
-  const L = objLines(); B.innerHTML = `<div class="help"><b>${_('objective')}</b><br>${L[0]}<br><br>${L.length > 1 ? `<b>${_('side')}</b><br>${L.slice(1).join('<br>')}<br><br>` : ''}<b>${_('frag')}</b>: ${P.frag.map((f, i) => (f ? '☾ ' : '· ') + tr(FRAG_AT[i].n)).join(' &nbsp; ')}<br><br>
-  <b>${OPT.lang === 'es' ? 'Estadísticas' : 'Estadístiques'}</b><br>${_('level')} ${P.lvl} · ${P.kills} ${OPT.lang === 'es' ? 'enemigos derrotados' : 'enemics derrotats'} · ${P.chests.length}/${CH.length} ${OPT.lang === 'es' ? 'cofres' : 'cofres'} · ${P.bonf.length}/${BONF.length} ${OPT.lang === 'es' ? 'hogueras' : 'fogueres'} · ${Math.floor(P.playT / 60)} min</div>`;
+  const L = objLines(), es = OPT.lang === 'es', st = [_('level') + ' ' + P.lvl, P.chests.length + '/' + CH.length + ' ' + (es ? 'cofres' : 'cofres'), Math.floor(P.playT / 60) + ' min'];
+  runHook('journalStats', st); // el joc hi afegeix les seves xifres
+  B.innerHTML = `<div class="help"><b>${_('objective')}</b><br>${L[0] || '—'}<br><br>${L.length > 1 ? `<b>${_('side')}</b><br>${L.slice(1).join('<br>')}<br><br>` : ''}${txtHook('journal')}
+  <b>${es ? 'Estadísticas' : 'Estadístiques'}</b><br>${st.join(' · ')}</div>`;
 }
-/* ===== AJUSTOS CENTRALITZATS (un sol apartat amb categories) ===== */
+/* ===== AJUSTOS CENTRALITZATS (un sol apartat amb categories; el joc i els mòduls hi afegeixen els seus amb setOpt) ===== */
 const SETC = [
   ['gfx', ['Gràfics', 'Gráficos'], [['q', ['Qualitat gràfica', 'Calidad gráfica'], 's', [['Baixa', 'Baja'], ['Mitjana', 'Media'], ['Alta', 'Alta']]], ['res', ['Resolució de renderitzat', 'Resolución de renderizado'], 's', [['50 %', '50 %'], ['75 %', '75 %'], ['100 %', '100 %']], [.5, .75, 1]],
-    ['shd', ['Ombres', 'Sombras'], 'b'], ['dist', ['Distància de dibuix', 'Distancia de dibujo'], 'r', .7, 1.4, .05], ['bloom', ['Efectes de resplendor', 'Efectos de resplandor'], 'b'], ['weather', ['Clima dinàmic (pluja i tempestes)', 'Clima dinámico (lluvia y tormentas)'], 'b'], ['autoq', ['Ajust automàtic si va lent', 'Ajuste automático si va lento'], 'b'],
+    ['shd', ['Ombres', 'Sombras'], 'b'], ['dist', ['Distància de dibuix', 'Distancia de dibujo'], 'r', .7, 1.4, .05], ['bloom', ['Efectes de resplendor', 'Efectos de resplandor'], 'b'], ['autoq', ['Ajust automàtic si va lent', 'Ajuste automático si va lento'], 'b'],
     ['fov', ['Camp de visió', 'Campo de visión'], 'r', 50, 95, 1], ['bri', ['Brillantor', 'Brillo'], 'r', .6, 1.8, .05]]],
   ['aud', ['Àudio', 'Audio'], [['mst', ['Volum general', 'Volumen general'], 'r', 0, 1, .05], ['mus', ['Música', 'Música'], 'r', 0, 1, .05], ['vol', ['Efectes', 'Efectos'], 'r', 0, 1, .05], ['mute', ['Silenciar', 'Silenciar'], 'b']]],
   ['ctl', ['Controls', 'Controles'], [['sens', ['Sensibilitat del ratolí', 'Sensibilidad del ratón'], 'r', .3, 2.5, .1], ['inv', ['Invertir eix vertical', 'Invertir eje vertical'], 'b'], ['touch', ['Controls tàctils', 'Controles táctiles'], 'b'], ['keys', ['Tecles', 'Teclas'], 'k']]],
-  ['game', ['Joc', 'Juego'], [['lang', ['Idioma', 'Idioma'], 's', ['Català', 'Castellano']], ['dif', ['Dificultat', 'Dificultad'], 's', [['Fàcil', 'Fácil'], ['Normal', 'Normal'], ['Difícil', 'Difícil']]], ['czoom', ['Distància de la càmera', 'Distancia de la cámara'], 'r', 4, 13, .5],
-    ['guide', ['Guia: fletxa i feix de llum', 'Guía: flecha y haz de luz'], 'b'], ['dmg', ['Números de dany', 'Números de daño'], 'b'], ['shake', ['Sacseig de càmera', 'Sacudida de cámara'], 'b']]],
+  ['game', ['Joc', 'Juego'], [['lang', ['Idioma', 'Idioma'], 's', ['Català', 'Castellano']], ['czoom', ['Distància de la càmera', 'Distancia de la cámara'], 'r', 4, 13, .5],
+    ['guide', ['Guia: fletxa i feix de llum', 'Guía: flecha y haz de luz'], 'b']]],
   ['acc', ['Accessibilitat', 'Accesibilidad'], [['ui', ['Escala de la interfície', 'Escala de la interfaz'], 's', [['Normal', 'Normal'], ['Gran', 'Grande'], ['Molt gran', 'Muy grande']], [1, 1.2, 1.4]], ['hc', ['Text d\'alt contrast', 'Texto de alto contraste'], 'b'],
     ['noflash', ['Reduir flaixos i aberració', 'Reducir destellos y aberración'], 'b'], ['cb', ['Mode daltònic (rareses amb estrelles)', 'Modo daltónico (rarezas con estrellas)'], 'b'], ['fps', ['Mostrar FPS', 'Mostrar FPS'], 'b']]],
   ['save', ['Partida', 'Partida'], []],
 ];
+// afegeix l'opció o a la categoria cat, darrere de l'opció after (o al final)
+function setOpt(cat, o, after) { const l = SETC.find(c => c[0] === cat)[2], i = after ? l.findIndex(x => x[0] === after) : -1; if (i < 0) l.push(o); else l.splice(i + 1, 0, o); }
 // Tecles remapejables: acció → tecla per defecte
-const KEYACT = [['KeyW', ['Avançar', 'Avanzar']], ['KeyS', ['Retrocedir', 'Retroceder']], ['KeyA', ['Esquerra', 'Izquierda']], ['KeyD', ['Dreta', 'Derecha']], ['Space', ['Esquivar', 'Esquivar']], ['ShiftLeft', ['Bloquejar', 'Bloquear']],
-  ['KeyJ', ['Atac', 'Ataque']], ['KeyK', ['Atac fort (mantén per carregar)', 'Ataque fuerte (mantén para cargar)']], ['KeyQ', ['Habilitat', 'Habilidad']], ['KeyR', ['Suprema', 'Suprema']], ['KeyE', ['Interactuar', 'Interactuar']], ['Tab', ['Fixar enemic', 'Fijar enemigo']],
-  ['Digit1', ['Menjar', 'Comer']], ['KeyT', ['Torxa', 'Antorcha']], ['KeyI', ['Inventari', 'Inventario']], ['KeyM', ['Mapa', 'Mapa']], ['KeyN', ['Talents', 'Talentos']], ['KeyL', ['Diari', 'Diario']], ['KeyC', ['Còdex', 'Códex']]];
+// [tecla, nom, ordre a la llista]: el joc i els mòduls n'hi afegeixen (KEYACT.push) i es mostren per ordre
+const KEYACT = [['KeyW', ['Avançar', 'Avanzar'], 1], ['KeyS', ['Retrocedir', 'Retroceder'], 2], ['KeyA', ['Esquerra', 'Izquierda'], 3], ['KeyD', ['Dreta', 'Derecha'], 4],
+  ['KeyE', ['Interactuar', 'Interactuar'], 11], ['KeyI', ['Inventari', 'Inventario'], 15], ['KeyM', ['Mapa', 'Mapa'], 16], ['KeyL', ['Diari', 'Diario'], 18]];
 const keyName = c => c.replace(/^Key|^Digit/, '').replace('ShiftLeft', 'Shift').replace('Space', OPT.lang === 'es' ? 'Espacio' : 'Espai');
 const physKey = def => OPT.keys[def] || def;
 const keyFromPhys = code => { for (const d in OPT.keys) if (OPT.keys[d] === code) return d; return Object.values(OPT.keys).includes(code) ? null : code; };
@@ -6464,7 +6508,7 @@ function renderSet(B) {
     <div class="r"><span>${sv ? saveInfo(sv) : '—'}</span><span><button id="bExp" ${sv || P ? '' : 'disabled'}>${_('exportS')}</button> <button id="bImp">${_('importS')}</button><input type="file" id="fImp" accept=".json" hidden></span></div>
     ${sv ? `<div class="r" style="flex-direction:column;align-items:stretch"><span class="sub">${OPT.lang === 'es' ? 'Borrar la partida guardada (no se puede deshacer)' : 'Esborrar la partida desada (no es pot desfer)'}</span><div id="slDel"></div></div>` : ''}`;
   } else body = (setCat === 'gfx' ? presetRow() : '') + cat[2].map(([k, n, t, a, b, c]) => {
-    if (t === 'k') return `<div class="r" style="flex-direction:column;align-items:stretch"><span>${tr(n)} <small>${OPT.lang === 'es' ? '(toca para cambiar)' : '(toca per canviar)'}</small></span><div class="keys">${KEYACT.map(([d, nn]) => `<button data-rb="${d}" style="min-height:34px;padding:4px 10px">${rebind === d ? '…' : keyName(physKey(d))}</button><span>${tr(nn)}</span>`).join('')}</div><button id="kReset" style="margin-top:8px;align-self:flex-start">${OPT.lang === 'es' ? 'Teclas por defecto' : 'Tecles per defecte'}</button></div>`;
+    if (t === 'k') return `<div class="r" style="flex-direction:column;align-items:stretch"><span>${tr(n)} <small>${OPT.lang === 'es' ? '(toca para cambiar)' : '(toca per canviar)'}</small></span><div class="keys">${KEYACT.slice().sort((a, b) => a[2] - b[2]).map(([d, nn]) => `<button data-rb="${d}" style="min-height:34px;padding:4px 10px">${rebind === d ? '…' : keyName(physKey(d))}</button><span>${tr(nn)}</span>`).join('')}</div><button id="kReset" style="margin-top:8px;align-self:flex-start">${OPT.lang === 'es' ? 'Teclas por defecto' : 'Tecles per defecte'}</button></div>`;
     return `<div class="r"><span>${tr(n)}</span>` + (t === 'r' ? `<input type="range" data-k="${k}" min="${a}" max="${b}" step="${c}" value="${OPT[k]}">` : t === 's' ? `<select data-k="${k}">${a.map((x, i) => `<option value="${i}"${val(k, b) == i ? ' selected' : ''}>${tr(x)}</option>`).join('')}</select>` : `<input type="checkbox" data-k="${k}"${val(k) ? ' checked' : ''}>`) + '</div>';
   }).join('');
   B.innerHTML = `<div class="setw"><div class="tabs">${SETC.map(c => `<button data-cat="${c[0]}" class="${c[0] === setCat ? 'on' : ''}">${tr(c[1])}</button>`).join('')}</div><div>${body}</div></div>`;
@@ -6493,7 +6537,7 @@ function slider(el, label, fn) {
 }
 function applyOpt() {
   saveOpt(); document.documentElement.style.setProperty('--ui', OPT.ui); document.documentElement.lang = OPT.lang; document.body.classList.toggle('hc', !!OPT.hc);
-  setupRender(); if (P && DAWN.v) applyDawn(DAWN.v); AU.vol(); $('touch').hidden = !(OPT.touch && (mode === 'play' || mode === 'panel' || mode === 'pause')); document.body.classList.toggle('touchui', !!OPT.touch);
+  setupRender(); runHook('opt'); AU.vol(); $('touch').hidden = !(OPT.touch && (mode === 'play' || mode === 'panel' || mode === 'pause')); document.body.classList.toggle('touchui', !!OPT.touch);
 }
 /* ===== Transició entre pantalles ===== */
 function fadeTo(fn, ms = 420) { const f = $('fade'); f.classList.add('on'); setTimeout(() => { try { fn(); } finally { setTimeout(() => f.classList.remove('on'), 60); } }, ms); }
@@ -6502,10 +6546,12 @@ function fadeTo(fn, ms = 420) { const f = $('fade'); f.classList.add('on'); setT
 function navHTML(items) { return items.map(([id, t, s, big]) => `<button id="${id}" class="${big ? 'big' : ''}">${t}${s ? `<small>${s}</small>` : ''}</button>`).join(''); }
 function renderPause() {
   const es = OPT.lang === 'es'; $('psT').textContent = _('pause');
-  $('psB').innerHTML = navHTML([['rs', _('resume'), '', 1], ['pi', _('inv'), 'I'], ['pm', _('map'), 'M'], ['pt', _('talents'), P.tp ? `✦ ${P.tp} ${es ? 'puntos libres' : 'punts lliures'}` : 'N'], ['pj', _('journal'), 'L'], ['pcx', _('codex'), 'C'], ['pst', _('settings'), ''], ['psv', _('save'), ''], ['pfs', _('full'), ''], ['pmn', _('menu'), es ? 'La partida se guarda' : 'La partida es desa']]);
-  $('rs').onclick = () => pause(); $('pi').onclick = () => openPanel('inv'); $('pm').onclick = () => openPanel('map'); $('pt').onclick = () => openPanel('tal'); $('pj').onclick = () => openPanel('journal'); $('pcx').onclick = () => openPanel('codex');
+  const pk = Object.keys(PANELS).filter(k => PANELS[k].o).sort((a, b) => PANELS[a].o - PANELS[b].o);
+  $('psB').innerHTML = navHTML([['rs', _('resume'), '', 1], ...pk.map(k => [PANELS[k].id, _(PANELS[k].t), PANELS[k].sub()]), ['pst', _('settings'), ''], ['psv', _('save'), ''], ['pfs', _('full'), ''], ['pmn', _('menu'), es ? 'La partida se guarda' : 'La partida es desa']]);
+  $('rs').onclick = () => pause(); for (const k of pk) $(PANELS[k].id).onclick = () => openPanel(k);
   $('psv').onclick = () => { autosave(); say(_('saved'), 2); AU.p('quest'); }; $('pst').onclick = () => openPanel('set'); $('pfs').onclick = fullscreen; $('pmn').onclick = () => { autosave(); fadeTo(toTitle); };
-  const C = CLS(), z = zoneAt(P.x, P.z); $('psInfo').innerHTML = `<b>${tr(C.n)}</b>${C.ep ? tr(C.ep) + ' · ' : ''}${_('level')} ${P.lvl}<br>${tr(z.n)}<br>${objLines()[0]}<br><span class="sub">${Math.floor(P.playT / 60)} min · ${P.kills} ${es ? 'enemigos' : 'enemics'} · ◆ ${P.gold}</span>`;
+  const C = CLS(), z = zoneAt(P.x, P.z), st = [Math.floor(P.playT / 60) + ' min', '◆ ' + P.gold]; runHook('pauseStats', st);
+  $('psInfo').innerHTML = `<b>${tr(C.n)}</b>${C.ep ? tr(C.ep) + ' · ' : ''}${_('level')} ${P.lvl}<br>${tr(z.n)}<br>${objLines()[0] ? objLines()[0] + '<br>' : ''}<span class="sub">${st.join(' · ')}</span>`;
 }
 function pause() {
   if (PNL) return closePanel();
@@ -6517,26 +6563,26 @@ function fullscreen() { try { const d = document; if (d.fullscreenElement) d.exi
 function refreshTexts() {
   const es = OPT.lang === 'es', sv = loadSave();
   $('tTag').textContent = _('tag'); $('tCred').textContent = _('credit'); $('ltx').textContent = _('loading');
-  $('tNav').innerHTML = navHTML([['mNew', _('newGame'), es ? 'Elige a tu héroe' : 'Tria el teu heroi', 1], ['mCont', _('cont'), sv ? saveInfo(sv).replace(/<[^>]+>/g, '') : (es ? 'No hay ninguna partida guardada' : 'No hi ha cap partida desada')], ['mCodex', _('codex'), es ? 'Bestiario, héroes y leyendas' : 'Bestiari, herois i llegendes'], ['mSet', _('settings'), es ? 'Gráficos, audio, controles, accesibilidad' : 'Gràfics, àudio, controls, accessibilitat'], ['mCred', _('about'), es ? 'Controles, historia y créditos' : 'Controls, història i crèdits']]);
+  const mx = []; for (const f of HOOK.menu || []) mx.push(...f(es)); // entrades del joc: [id, text, subtítol, fn]
+  $('tNav').innerHTML = navHTML([['mNew', _('newGame'), _('newGameS'), 1], ['mCont', _('cont'), sv ? saveInfo(sv).replace(/<[^>]+>/g, '') : (es ? 'No hay ninguna partida guardada' : 'No hi ha cap partida desada')], ...mx, ['mSet', _('settings'), es ? 'Gráficos, audio, controles, accesibilidad' : 'Gràfics, àudio, controls, accessibilitat'], ['mCred', _('about'), _('aboutS')]]);
   $('mCont').disabled = !sv;
   $('mNew').onclick = () => { AU.init(); AU.p('ui'); fadeTo(openSelect); };
   $('mCont').onclick = () => { AU.init(); const s = loadSave(); if (s) fadeTo(() => startGame(s)); };
-  $('mCodex').onclick = () => { AU.init(); openPanel('codex'); }; $('mSet').onclick = () => { AU.init(); openPanel('set'); }; $('mCred').onclick = () => { AU.init(); openPanel('help'); };
+  for (const m of mx) $(m[0]).onclick = () => { AU.init(); m[3](); }; $('mSet').onclick = () => { AU.init(); openPanel('set'); }; $('mCred').onclick = () => { AU.init(); openPanel('help'); };
   for (const b of document.querySelectorAll('.mnav button')) b.onmouseenter = () => AU.p('hover');
-  $('deadT').textContent = _('died'); $('deadS').textContent = _('diedS'); $('bRe').textContent = _('respawn'); $('bDM').textContent = _('menu'); $('hint').textContent = hintText();
-  if ($('sel') && !$('sel').hidden) renderSelect();
-  if (P && mode !== 'title' && mode !== 'select') { buildActionBar(); }
+  $('hint').textContent = askHook('hint') || hintText();
+  runHook('texts'); // textos propis del joc i dels mòduls (idioma nou, tecles noves)
 }
-function hintText() { const k = d => keyName(physKey(d)); return OPT.lang === 'es' ? `${k('KeyW')}${k('KeyA')}${k('KeyS')}${k('KeyD')} mover · Ratón cámara · Clic atacar · Clic derecho/${k('KeyK')} fuerte (mantén = cargar) · ${k('ShiftLeft')} bloquear · ${k('Space')} esquivar · ${k('KeyQ')}/${k('KeyR')} habilidades · ${k('Tab')} fijar · ${k('KeyE')} interactuar · ${k('KeyI')} inventario · ${k('KeyM')} mapa · Esc pausa`
-  : `${k('KeyW')}${k('KeyA')}${k('KeyS')}${k('KeyD')} moure · Ratolí càmera · Clic atacar · Clic dret/${k('KeyK')} fort (mantén = carregar) · ${k('ShiftLeft')} bloquejar · ${k('Space')} esquivar · ${k('KeyQ')}/${k('KeyR')} habilitats · ${k('Tab')} fixar · ${k('KeyE')} interactuar · ${k('KeyI')} inventari · ${k('KeyM')} mapa · Esc pausa`; }
-$('bRe').onclick = respawn; $('bDM').onclick = () => { $('dead').hidden = true; fadeTo(toTitle); };
+function hintText() { const k = d => keyName(physKey(d)); return OPT.lang === 'es' ? `${k('KeyW')}${k('KeyA')}${k('KeyS')}${k('KeyD')} mover · Ratón cámara · ${k('KeyE')} interactuar · ${k('KeyI')} inventario · ${k('KeyM')} mapa · Esc pausa`
+  : `${k('KeyW')}${k('KeyA')}${k('KeyS')}${k('KeyD')} moure · Ratolí càmera · ${k('KeyE')} interactuar · ${k('KeyI')} inventari · ${k('KeyM')} mapa · Esc pausa`; }
 let SHOW = null;
 function toTitle() {
   mode = 'title'; $('title').hidden = false; $('sel').hidden = true; setView(sc, cam);
   ['hud', 'mmw', 'obj', 'act', 'hint', 'boss', 'prompt', 'tut', 'touch', 'pause', 'dlg', 'dead', 'end', 'chg'].forEach(i => $(i).hidden = true); $('pnl').hidden = true; PNL = null; DLG.on = 0;
-  if (PM) { sc.remove(PM.root); PM = null; } E.forEach(e => sc.remove(e.I.root)); E = []; PR.forEach(p => sc.remove(p.m)); PR = []; clearTele(); clearAllies(); BOSS.e = null; BEAM.visible = false; lockT = null;
+  if (PM) { sc.remove(PM.root); PM = null; } E.forEach(e => sc.remove(e.I.root)); E = []; PR.forEach(p => sc.remove(p.m)); PR = []; BEAM.visible = false; lockT = null;
   if (SHOW) { SHOW.forEach(m => sc.remove(m.root)); SHOW = null; }
-  unlockMouse(); refreshTexts(); AU.music('title'); AU.duck(0); applyDawn(0); skyU.uCurse.value = 1; CASTLE.orb.visible = CASTLE.orbH.visible = true;
+  runHook('title'); // el joc i els mòduls netegen el que és seu
+  unlockMouse(); refreshTexts(); AU.music('title'); AU.duck(0);
 }
 
 /* ===== modules/combat/g08_ui.js ===== */
@@ -6553,7 +6599,6 @@ const statTxt = id => { const i = IT[id]; if (!i) return ''; const u = upg(id), 
   return i.t === 'w' ? `${_('dmg')} ${Math.round(i.d * (1 + .12 * u))}${us} · ${_('spd')} ${(1 / i.s).toFixed(1)}× · ${_('reach')} ${i.rg ? _('ranged') : i.r + ' m'}${i.x ? '<br>✦ ' + tr(i.x) : ''}` : i.t === 'a' ? `${_('def')} ${Math.round(i.df * (1 + .15 * u))}${us} · ${_('move')} ${Math.round(i.sp * 100)}%` : i.t === 'am' || i.t === 'an' ? accTxt(i) : i.t === 'm' ? tr(i.x) : i.t === 'f' ? [i.h ? '+' + i.h + ' ' + _('life') : '', i.m ? '+' + i.m + ' ' + _('mana') : '', i.st ? '+' + i.st + ' ' + _('stam') : ''].filter(Boolean).join(' · ') : `${_('lightR')} ${i.L} m · ${_('dur')} ${i.f > 1e8 ? _('eternal') : i.f + ' s'}`; };
 function cmp(id) { const i = IT[id]; if (i.t !== 'w' && i.t !== 'a') return ''; const cur = IT[i.t === 'w' ? P.eq.w : P.eq.a]; if (!cur || cur.id === id) return ''; const a = i.t === 'w' ? i.d * (1 + .12 * upg(id)) : i.df * (1 + .15 * upg(id)), b = i.t === 'w' ? cur.d * (1 + .12 * upg(cur.id)) : cur.df * (1 + .15 * upg(cur.id)), dd = Math.round(a - b); return dd ? `<div class="${dd > 0 ? 'up' : 'dn'}">${dd > 0 ? '▲ +' : '▼ '}${dd} ${i.t === 'w' ? _('dmg') : _('def')} (${OPT.lang === 'es' ? 'vs equipado' : 'vs equipat'})</div>` : ''; }
 const matNeed = u => ({ f: u >= 2 ? u - 1 : 0, e: u >= 4 ? 1 : 0 });
-const TORD = t => ['w', 'a', 'am', 'an', 'l', 'f', 'm'].indexOf(t);
 function renderSmith(B) {
   const row = id => { if (!id) return ''; const i = IT[id], u = upg(id), cost = Math.round(i.v * .5 * Math.pow(u + 1, 1.5)) + 25, mt = matNeed(u), okM = (P.inv.ferro || 0) >= mt.f && (P.inv.essencia || 0) >= mt.e, mtx = (mt.f ? ` · ⬢ ${mt.f} ${OPT.lang === 'es' ? 'hierro' : 'ferro'}` : '') + (mt.e ? ` · ⬢ ${mt.e} ${OPT.lang === 'es' ? 'esencia' : 'essència'}` : '');
     return `<div class="r" style="background:#0006;border-radius:6px;margin-bottom:8px"><span style="font-size:calc(17px*var(--ui))"><b style="color:${rcol(i.q)}">${icon(i)} ${tr(i.n)}</b> <span class="gold">+${u}/5</span><br><small>${statTxt(id).replace(/<br>.*/, '')}</small></span>${u >= 5 ? `<button disabled>${_('maxed')}</button>` : `<button data-u="${id}" data-c="${cost}" ${P.gold < cost || !okM ? 'disabled' : ''}>${_('upgrade')} · ◆ ${cost}${mtx}</button>`}</div>`; };
@@ -6565,6 +6610,45 @@ function renderTal(B) {
   B.onclick = e => { const n = e.target.closest('[data-k]'); if (!n) return; const t = TAL.find(x => x.k === n.dataset.k), br = TAL.filter(x => x.b === t.b), i = br.indexOf(t);
     if (P.tp <= 0 || tl(t.k) >= t.max || (i > 0 && !tl(br[i - 1].k))) { AU.p('deny'); return; } P.tal[t.k] = tl(t.k) + 1; P.tp--; AU.p('lvl'); renderTal(B); };
 }
+
+/* ===== Ganxos de la interfície del motor (engine/g08_ui.js) ===== */
+hook('hud', () => {
+  setTxt('hTp', P.tp ? '✦ ' + P.tp + ' (N)' : '');
+  const cd = (id, v, mxv, n, off) => { const s = $(id); if (!s) return; s.querySelector('.cdv').style.setProperty('--p', (v > 0 ? 100 * v / mxv : 0) + '%'); s.querySelector('.n').textContent = n; s.classList.toggle('off', !!off); };
+  const C = CLS(); cd('sQ', P.skcd, C.sk.cd * cdMul(), P.skcd > 0 ? Math.ceil(P.skcd) : '', P.mp < C.sk.mp); cd('sR', P.ulcd, C.ul.cd * cdMul(), P.lvl < 5 ? '5' : P.ulcd > 0 ? Math.ceil(P.ulcd) : '', P.lvl < 5 || P.mp < C.ul.mp);
+  cd('s1', 0, 1, Object.keys(P.inv).filter(k => IT[k] && IT[k].t === 'f').reduce((a, k) => a + P.inv[k], 0)); cd('sT', P.eq.t ? 1 - P.fuel / IT[P.eq.t].f : 0, 1, P.eq.t ? (P.fuel > 1e8 ? '∞' : Math.ceil(P.fuel)) : Object.keys(P.inv).filter(k => IT[k] && IT[k].t === 'l').reduce((a, k) => a + P.inv[k], 0));
+  if (BOSS.e) { setTxt('bossN', tr(BOSS.e.d.n).toUpperCase()); setW('bossB', 100 * BOSS.e.hp / BOSS.e.mx); setW('bossT', 100 * BOSS.e.hp / BOSS.e.mx); }
+});
+// barres de vida dels enemics i marca de l'enemic fixat
+const EB = [];
+for (let i = 0; i < 14; i++) { const d = document.createElement('div'); d.className = 'eb'; d.innerHTML = '<i></i><s></s>'; d.hidden = true; $('fx').appendChild(d); EB.push(d); }
+hook('overlays', () => {
+  let k = 0;
+  for (const e of E) { if (k >= EB.length) break; if (e.dying || e.d.boss || !e.I.root.visible) continue; if (!(e.aggro || e.hp < e.mx) || hyp(e.x - P.x, e.z - P.z) > 32) continue;
+    const p = proj(e.x, e.y + 2.3 * e.s + .2, e.z); if (!p) continue; const b = EB[k++]; b.hidden = false; b.style.left = p[0] + 'px'; b.style.top = p[1] + 'px'; b.firstChild.style.width = 100 * e.hp / e.mx + '%';
+    const el = e.tier >= 1.8 || ['troll', 'caballero_ardiente', 'orco'].includes(e.t); b.classList.toggle('el', el); b.lastChild.textContent = el ? tr(e.d.n) : ''; }
+  for (; k < EB.length; k++) EB[k].hidden = true;
+  const lk = $('lock'); if (lockT && !lockT.dying) { const p = proj(lockT.x, lockT.y + 1.3 * lockT.s, lockT.z); lk.hidden = !p; if (p) { lk.style.left = p[0] + 'px'; lk.style.top = p[1] + 'px'; } } else lk.hidden = true;
+});
+hook('mapIcons', (g, s, full, ex, dot) => {
+  if (!full) for (const e of E) if (!e.dying && hyp(e.x - P.x, e.z - P.z) < 90) dot(e.x, e.z, e.d.boss ? 5 : 2.6, e.d.boss ? '#ff2a2a' : e.aggro ? '#ff5a4a' : '#b04040');
+});
+hook('itemInfo', id => `<div class="d">${statTxt(id)}</div>${cmp(id)}`);
+hook('charInfo', () => `${_('dmg')} ${Math.round(dmgBase())} · ${_('def')} ${Math.round(defense())} · ${OPT.lang === 'es' ? 'Crítico' : 'Crític'} ${Math.round(critCh() * 100)}%<br>`);
+setOpt('game', ['dif', ['Dificultat', 'Dificultad'], 's', [['Fàcil', 'Fácil'], ['Normal', 'Normal'], ['Difícil', 'Difícil']]], 'lang');
+setOpt('game', ['dmg', ['Números de dany', 'Números de daño'], 'b']); setOpt('game', ['shake', ['Sacseig de càmera', 'Sacudida de cámara'], 'b']);
+PANELS.smith = { t: 'smith', r: B => renderSmith(B) };
+PANELS.tal = { t: 'talents', r: B => renderTal(B), key: 'KeyN', o: 3, id: 'pt', sub: () => P.tp ? `✦ ${P.tp} ${OPT.lang === 'es' ? 'puntos libres' : 'punts lliures'}` : 'N' };
+KEYACT.push(['Space', ['Esquivar', 'Esquivar'], 5], ['ShiftLeft', ['Bloquejar', 'Bloquear'], 6], ['KeyJ', ['Atac', 'Ataque'], 7], ['KeyK', ['Atac fort (mantén per carregar)', 'Ataque fuerte (mantén para cargar)'], 8],
+  ['KeyQ', ['Habilitat', 'Habilidad'], 9], ['KeyR', ['Suprema', 'Suprema'], 10], ['Tab', ['Fixar enemic', 'Fijar enemigo'], 12], ['KeyN', ['Talents', 'Talentos'], 17]);
+hook('hint', () => { const k = d => keyName(physKey(d)); return OPT.lang === 'es' ? `${k('KeyW')}${k('KeyA')}${k('KeyS')}${k('KeyD')} mover · Ratón cámara · Clic atacar · Clic derecho/${k('KeyK')} fuerte (mantén = cargar) · ${k('ShiftLeft')} bloquear · ${k('Space')} esquivar · ${k('KeyQ')}/${k('KeyR')} habilidades · ${k('Tab')} fijar · ${k('KeyE')} interactuar · ${k('KeyI')} inventario · ${k('KeyM')} mapa · Esc pausa`
+  : `${k('KeyW')}${k('KeyA')}${k('KeyS')}${k('KeyD')} moure · Ratolí càmera · Clic atacar · Clic dret/${k('KeyK')} fort (mantén = carregar) · ${k('ShiftLeft')} bloquejar · ${k('Space')} esquivar · ${k('KeyQ')}/${k('KeyR')} habilitats · ${k('Tab')} fixar · ${k('KeyE')} interactuar · ${k('KeyI')} inventari · ${k('KeyM')} mapa · Esc pausa`;});
+hook('texts', () => {
+  $('deadT').textContent = _('died'); $('deadS').textContent = _('diedS'); $('bRe').textContent = _('respawn'); $('bDM').textContent = _('menu');
+  if (P && mode !== 'title' && mode !== 'select') { buildActionBar(); }
+});
+hook('title', () => { clearTele(); BOSS.e = null; });
+$('bRe').onclick = respawn; $('bDM').onclick = () => { $('dead').hidden = true; fadeTo(toTitle); };
 
 /* ===== games/grymbel/g08_ui.js ===== */
 /* ==========================================================================
@@ -6589,6 +6673,30 @@ function helpHTML() {
 /* ===== Selecció de classe i aparences ===== */
 const SEL = { cls: 'arcont', skin: 'clase' };
 const SKINS = [['clase', S.classLook], ['caballero_ardiente', ['Cavaller ardent', 'Caballero ardiente']], ['bruja', ['Bruixa', 'Bruja']], ['duende', ['Follet', 'Duende']], ['troll', ['Trol violeta', 'Troll violeta']]];
+
+/* ===== Ganxos de la interfície del motor (engine/g08_ui.js): fragments, mapa, fogueres, diari, menú i panells propis ===== */
+hook('hud', () => { const fr = P.frag.map(f => f ? '☾' : '·').join(''); setTxt('hFrag', P.frag.some(Boolean) ? fr : ''); });
+hook('mapImage', g => {
+  g.fillStyle = '#3a3942'; g.fillRect((-30 + W) * MAP_S, (LOC.castle.z - 30 + W) * MAP_S, 60 * MAP_S, 60 * MAP_S); g.fillStyle = '#56555f'; g.fillRect((-10 + W) * MAP_S, (LOC.castle.z - 23 + W) * MAP_S, 20 * MAP_S, 14 * MAP_S);
+  g.fillStyle = '#8a6a4a'; for (const o of OBS_ALL) if (!o[4] && hyp(o[0] - LOC.village.x, o[1] - LOC.village.z) < 34) g.fillRect((o[0] + W) * MAP_S - 1, (o[1] + W) * MAP_S - 1, 2.4, 2.4);
+});
+hook('mapIcons', (g, s, full, ex, dot) => {
+  for (const b of BONF) { if ((!full && hyp(b.x - P.x, b.z - P.z) > 110) || (!b.lit && !ex(b.x, b.z))) continue; const [px, py] = wm(b.x, b.z); g.font = `${(full ? 18 : 13) / s}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = b.lit ? '#ffa040' : '#777'; g.fillText('▲', px, py); }
+  if (Q.m === 4) FRAG_AT.forEach((f, i) => { if (P.frag[i]) return; const [px, py] = wm(f.x, f.z); g.font = `${(full ? 22 : 15) / s}px serif`; g.fillStyle = '#9fd0ff'; g.fillText('☾', px, py); });
+});
+hook('mapClick', (wx, wz) => { const b = BONF.find(b => b.lit && hyp(b.x - wx, b.z - wz) < 14); if (!b) return; if (combatT > 0 || BOSS.e) { say(_('travelNo'), 2); return; } closePanel(); travel(b); });
+function travel(b) { flashScreen(1); P.x = b.x + 2.2; P.z = b.z + 2.2; P.last = b.id; camSnap = 1; GRASS.keys.fill(null); AU.p('travel'); say(tr(b.n), 2); for (const e of E) e.aggro = 0; }
+hook('journal', () => `<b>${_('frag')}</b>: ${P.frag.map((f, i) => (f ? '☾ ' : '· ') + tr(FRAG_AT[i].n)).join(' &nbsp; ')}<br><br>
+  `);
+hook('journalStats', st => { const es = OPT.lang === 'es'; st.splice(1, 0, P.kills + ' ' + (es ? 'enemigos derrotados' : 'enemics derrotats')); st.splice(3, 0, P.bonf.length + '/' + BONF.length + ' ' + (es ? 'hogueras' : 'fogueres')); });
+hook('pauseStats', st => st.splice(1, 0, P.kills + ' ' + (OPT.lang === 'es' ? 'enemigos' : 'enemics')));
+hook('menu', es => [['mCodex', _('codex'), es ? 'Bestiario, héroes y leyendas' : 'Bestiari, herois i llegendes', () => openPanel('codex')]]);
+PANELS.codex = { t: 'codex', r: B => renderCodex(B), key: 'KeyC', o: 5, id: 'pcx', sub: () => 'C' };
+setOpt('gfx', ['weather', ['Clima dinàmic (pluja i tempestes)', 'Clima dinámico (lluvia y tormentas)'], 'b'], 'bloom');
+KEYACT.push(['Digit1', ['Menjar', 'Comer'], 13], ['KeyT', ['Torxa', 'Antorcha'], 14], ['KeyC', ['Còdex', 'Códex'], 19]);
+hook('texts', () => { if ($('sel') && !$('sel').hidden) renderSelect(); });
+hook('title', () => { clearAllies(); applyDawn(0); skyU.uCurse.value = 1; CASTLE.orb.visible = CASTLE.orbH.visible = true; });
+hook('opt', () => { if (P && DAWN.v) applyDawn(DAWN.v); });
 
 /* ===== engine/g09_audio.js ===== */
 /* ==========================================================================
@@ -6673,14 +6781,13 @@ const AU = {
   duck(on) { if (!this.c) return; const t = this.c.currentTime; this.mus.gain.cancelScheduledValues(t); this.mus.gain.setTargetAtTime(this.mute ? 0 : OPT.mus * .55 * (on ? .3 : 1), t, .15); },
   tick() {
     if (!this.c || this.c.state !== 'running') return; const c = this.c, now = c.currentTime;
-    // ambient: grills, òliba, cruixit del foc
+    // ambient: grills i òliba (el joc hi afegeix els seus amb el ganxo 'ambient')
     if (!this.mute && P && mode === 'play') {
       if (!DAWN.v && Math.random() < .06) { const f = 4200 + Math.random() * 600; for (let i = 0; i < 3; i++) this.tone(f, 'sine', now + i * .06, .005, .03, .012); }
       if (!DAWN.v && Math.random() < .004) { this.tone(390, 'sine', now, .05, .35, .05, { rv: 1, f2: 360 }); this.tone(330, 'sine', now + .5, .05, .5, .05, { rv: 1, f2: 310 }); }
       if (DAWN.v && Math.random() < .05) this.tone(2400 + Math.random() * 1200, 'sine', now, .01, .08, .03, { f2: 3000 + Math.random() * 800 });
-      let bd = 99; for (const b of BONF) if (b.lit) bd = Math.min(bd, hyp(b.x - P.x, b.z - P.z)); if (bd < 14 && Math.random() < .5) this.noise(now + Math.random() * .08, .02, .12 * (1 - bd / 14), 'highpass', 2500);
-      this.wind.gain.value = .04 + (P.y > 15 ? .05 : 0) + (typeof WTH !== 'undefined' ? WTH.r * .07 : 0);
-      if (typeof WTH !== 'undefined' && WTH.r > .05) for (let i = 0; i < 3; i++) this.noise(now + Math.random() * .09, .03, .05 * WTH.r, 'highpass', 3500 + Math.random() * 3000);
+      this.wind.gain.value = .04 + (P.y > 15 ? .05 : 0);
+      runHook('ambient', this, now); // sons d'ambient del joc (foc, pluja…)
     }
     // música generativa
     const m = this.mood, boss = m === 'boss', dawn = m === 'dawn', ash = m === 'ash', crypt = m === 'crypt', sel = m === 'select', bt = boss ? .21 : ash ? .42 : crypt ? .6 : sel ? .55 : .5;
@@ -6704,10 +6811,182 @@ const AU = {
    (fixar objectiu: modules/combat/g10_lock.js; tutorial, títol i començar partida: games/<joc>/g10_main.js)
    ========================================================================== */
 let camSnap = 1, tut = 99, tutY = 0, zoneCur = null, zoneT = 0, saveT = 0, expT = 0, mmT = 0, spT = 0;
-const walkable = (x, z) => !(H(x, z) < WL - .7 && inWater(x, z)) || onPier(x, z);
+// ganxo 'floor' (x, z) → alçada d'un terra per sobre de l'aigua (embarcadors, ponts…) o null
+const walkable = (x, z) => !(H(x, z) < WL - .7 && inWater(x, z)) || askHook('floor', x, z) != null;
 
-/* ===== JUGADOR ===== */
+/* ===== JUGADOR =====
+   Control bàsic: caminar, girar i trepitjar el terra. Un joc amb un control propi (combat, eines…)
+   el dona amb el ganxo 'player' (dt): si torna cert, el motor no fa res més. */
 function updPlayer(dt) {
+  if (askHook('player', dt)) return;
+  P.playT += dt; const ox = P.x, oz = P.z; P.mv = 0;
+  if (!DLG.on) {
+    let f = (K.KeyW || K.ArrowUp ? 1 : 0) - (K.KeyS || K.ArrowDown ? 1 : 0) + TOUCH.mz, s = (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0) + TOUCH.mx; const l = Math.min(1, hyp(f, s));
+    if (l > .1) { const n = hyp(f, s), sp = speed(); f /= n; s /= n; const vx = (Math.cos(cyaw) * f - Math.sin(cyaw) * s) * l, vz = (Math.sin(cyaw) * f + Math.cos(cyaw) * s) * l;
+      P.x += vx * sp * dt; P.z += vz * sp * dt; P.mv = l; P.a += angd(Math.atan2(vz, vx), P.a) * Math.min(1, dt * 14); }
+  }
+  push(P, .5); if (!walkable(P.x, P.z)) { P.x = ox; P.z = oz; }
+  const gy = H(P.x, P.z), fl = askHook('floor', P.x, P.z); P.y = fl != null ? Math.max(gy, fl) : gy;
+  if (gy < WL && P.mv && inWater(P.x, P.z) && Math.random() < dt * 12) { const a = rr(0, 6.28); spark(P.x + Math.cos(a) * .5, WL + .05, P.z + Math.sin(a) * .5, Math.cos(a), .2, Math.sin(a), 0x9fb8d8, .35, .5); }
+  P.ph += P.mv ? dt * (6 + speed() * 1.1 * P.mv) : dt * 2;
+  PM.root.position.set(P.x, P.y, P.z); PM.root.rotation.y = -P.a + PI / 2; pose(PM, { t: time, mv: P.mv, ph: P.ph });
+}
+
+/* ===== CÀMERA ===== */
+const _ct = new THREE.Vector3(); let camD = 8;
+// la càmera no es fica dins dels arbres: escurça la distància si hi ha una copa pel mig
+function camBlock(px, pz, cx, cz) {
+  let best = 1;
+  for (let i = 3; i <= 10; i++) { const t = i / 10, x = px + (cx - px) * t, z = pz + (cz - pz) * t, gx = Math.floor(x / 16), gz = Math.floor(z / 16);
+    for (let a = gx - 1; a <= gx + 1; a++) for (let b = gz - 1; b <= gz + 1; b++) { const c = TG.get((a + 40) * 100 + b + 40); if (c) for (const o of c) { if (o[3] || o[4] === 't') continue; const r = o[2] + .25; if ((x - o[0]) ** 2 + (z - o[1]) ** 2 < r * r) { best = Math.min(best, t - .12); } } }
+    if (best < 1) break; }
+  return Math.max(.28, best);
+}
+function updCamera(dt) {
+  if (lockT && !lockT.dying) cyaw += angd(Math.atan2(lockT.z - P.z, lockT.x - P.x), cyaw) * Math.min(1, dt * 5);
+  if (K.ArrowLeft) cyaw -= dt * 2.2; if (K.ArrowRight) cyaw += dt * 2.2;
+  const want = czoom * mulHook('camZoom'), rx = -Math.sin(cyaw) * 1.05, rz = Math.cos(cyaw) * 1.05;
+  const k = camBlock(P.x + rx, P.z + rz, P.x + rx - Math.cos(cyaw) * want, P.z + rz - Math.sin(cyaw) * want); camD += (want * k - camD) * Math.min(1, dt * (want * k < camD ? 10 : 2.5)); if (camSnap) camD = want * k;
+  const dist = camD, cp = Math.cos(cpitch) * dist;
+  let cx = P.x + rx - Math.cos(cyaw) * cp, cz = P.z + rz - Math.sin(cyaw) * cp, cy = P.y + 2.1 + Math.sin(cpitch) * dist; cy = Math.max(cy, GY(cx, cz) + 1);
+  const sk = shake * OPT.shake; _ct.set(cx + rr(-1, 1) * sk * .5, cy + rr(-1, 1) * sk * .3, cz + rr(-1, 1) * sk * .5);
+  if (camSnap) { cam.position.copy(_ct); camSnap = 0; } else cam.position.lerp(_ct, Math.min(1, dt * 12));
+  cam.lookAt(P.x + rx, P.y + 1.75, P.z + rz); shake = Math.max(0, shake - dt * 1.8);
+}
+function updWorldVis(dt) {
+  sky.position.copy(cam.position); moonM.position.copy(cam.position).addScaledVector(MOON_DIR, 620); moonHalo.position.copy(moonM.position);
+  const fv = FAR_VIS + 30; for (const c of VISCH) c.o.visible = hyp(cam.position.x - c.x, cam.position.z - c.z) - c.r < fv;
+  const lx = P ? P.x : cam.position.x, lz = P ? P.z : cam.position.z, ly = P ? P.y : 0; _v.copy(MOON_DIR).lerp(SUN_DIR, DAWN.v).normalize();
+  moonL.position.set(lx + _v.x * 120, ly + _v.y * 120, lz + _v.z * 120); moonL.target.position.set(lx, ly, lz);
+  for (const f of FLAMES) { const fd = f.loc ? 0 : hyp(f.x - cam.position.x, f.z - cam.position.z); if (!f.loc) f.g.visible = f.g.userData.on !== false && fd < 150; if (!f.g.visible || fd > 120) continue; const s = f.s; f.g.scale.set(s * (1 + Math.sin(time * 13 + f.ph) * .1), s * (1 + Math.sin(time * 17 + f.ph * 2) * .18 + Math.sin(time * 7) * .08), s * (1 + Math.cos(time * 11 + f.ph) * .1)); f.g.rotation.y += dt * .8;
+    if (s > .5 && Math.random() < dt * 5 * s) { const p = f.g.getWorldPosition(_v); spark(p.x + rr(-.3, .3), p.y + .8 * s, p.z + rr(-.3, .3), rr(-.3, .3), rr(1.5, 3), rr(-.3, .3), 0xff8a2a, .22, rr(.8, 1.6), -.4, .3); } }
+  for (const m of MIST) { m.s.position.x = m.x + Math.sin(time * .05 + m.ph) * 6; m.s.position.z = m.z + Math.cos(time * .04 + m.ph) * 6; m.s.material.opacity = (m.s.material.color.g > .4 ? .1 : .07) * (1 - DAWN.v * .7); }
+  runHook('worldVis', dt, lx, lz); // animacions del decorat del joc
+  updLights(lx, lz, time); updParts(dt); updGrass(lx, lz); WIND.uPl.value.set(lx, ly, lz);
+}
+let last = 0, fpsEl = null, fpsN = 0, fpsT = 0;
+function frame(t) { requestAnimationFrame(frame); const rdt = (t - last) / 1000 || 0, dt = Math.min(.05, rdt); last = t; tick(dt); perfTick(rdt); if (OPT.fps) { fpsN++; fpsT += dt; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:fixed;left:50%;top:2px;z-index:50;font:12px monospace;color:#8f8;transform:translateX(-50%)'; document.body.appendChild(fpsEl); } fpsEl.textContent = Math.round(fpsN / fpsT) + ' fps'; fpsN = fpsT = 0; } } else if (fpsEl) { fpsEl.remove(); fpsEl = null; } }
+function tick(dt) {
+  time += dt; WIND.uTime.value = time; skyU.uTime.value = time; for (const m of WATER) m.uniforms.uTime.value = time;
+  if (banT > 0 && (banT -= dt) <= 0) $('banner').classList.remove('on'); if (msgT > 0 && (msgT -= dt) <= 0) $('msg').textContent = '';
+  if (mode === 'load') return;
+  if (mode === 'title') {
+    titleCam(dt); updNPCsTitle(dt); runHook('titleTick', dt); updWorldVis(dt); renderFrame(); return;
+  }
+  if (MODES[mode]) { MODES[mode](dt); renderFrame(); return; } // pantalles pròpies del joc (p. ex. selecció)
+  if (!P) return;
+  let sdt = dt; if (hitStop > 0) { hitStop -= dt; sdt = dt * .08; } if (slowMo > 0) { slowMo -= dt; sdt *= .35; }
+  if (mode === 'play') {
+    updPlayer(sdt); updDlg(dt); runHook('play', dt, sdt); // combat: enemics i projectils
+    updLoot(sdt); updNPCs(sdt); updChests(sdt); updFX(sdt); runHook('playLate', dt, sdt); // contingut del joc (clima, guia…)
+    if ((spT -= dt) <= 0) { spT = .5; runHook('slow', .5); const z = zoneAt(P.x, P.z); if (z !== zoneCur) { if (zoneCur && (zoneT <= 0)) { banner(tr(z.n).toUpperCase(), tr(z.s), 3.2); } zoneCur = z; zoneT = 6; } zoneT -= .5; }
+    if ((expT -= dt) <= 0) { expT = 1; markExplored(); }
+    if ((saveT -= dt) <= 0) { saveT = 25; if (!askHook('noSave')) autosave(); } // ganxo 'noSave': no desar ara (en combat…)
+    hud(); overlays(); if ((mmT ^= 1)) minimap();
+    if (hint > 0 && (hint -= dt) <= 0) $('hint').hidden = true;
+  }
+  if (mode !== 'title') updCamera(dt);
+  updWorldVis(dt); renderFrame();
+}
+let hint = 0; const MODES = {}; // MODES[mode](dt): bucle d'una pantalla pròpia del joc
+function updNPCsTitle(dt) { for (const n of NPCS) { if (n.hidden) continue; n.I.root.position.set(n.x, n.y, n.z); n.I.root.rotation.y = -n.a + PI / 2; pose(n.I, { t: time + n.x, mv: 0, ph: 0, hunch: getModel(n.I.key).userData.hunch || 0 }); } }
+
+/* ===== CONTROLS ===== */
+const locked = () => document.pointerLockElement === ren.domElement;
+let wantLock = 0;
+function lockMouse() { if (OPT.touch || TEST) return; wantLock = 1; try { const r = ren.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (x) {} }
+function unlockMouse() { wantLock = 0; if (locked()) document.exitPointerLock(); }
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  const code = keyFromPhys(e.code); if (!code) return; K[code] = 1; if (code === 'ShiftLeft') K.ShiftLeft = 1;
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code) || ['Space', 'Tab'].includes(code)) e.preventDefault(); if (e.repeat) return; AU.init();
+  if (e.code === 'Escape') { if (mode === 'title' && PNL) return closePanel(); if (mode === 'play' || mode === 'pause' || mode === 'panel') pause(); return; }
+  const pk = Object.keys(PANELS).find(k => PANELS[k].key === code);
+  if (pk) { if (mode === 'panel' && PNL && PNL.k === pk) return closePanel(); if (mode === 'play' && !DLG.on) { if (pk === 'inv') P.invOpen = 1; return openPanel(pk); } }
+  if (mode !== 'play') return;
+  if (DLG.on) { if (['KeyE', 'Space', 'Enter'].includes(code)) advDlg(); return; }
+  if (code === 'KeyE') interact(); else runHook('key', code); // tecles del joc i dels mòduls
+});
+addEventListener('keyup', e => { const c = keyFromPhys(e.code); if (c) K[c] = 0; if (e.code !== c) K[e.code] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; M.l = M.r = 0; });
+ren.domElement.addEventListener('mousedown', e => { AU.init(); if (mode !== 'play') return; if (!locked() && !OPT.touch && e.button === 0) lockMouse(); if (DLG.on) { if (e.button === 0) advDlg(); return; } if (e.button === 0) M.l = 1; else if (e.button === 2 && locked()) M.r = 1; else if (e.button === 1) { e.preventDefault(); runHook('key', 'Mouse1'); } });
+addEventListener('mouseup', e => { if (e.button === 0) M.l = 0; if (e.button === 2) M.r = 0; });
+ren.domElement.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('mousemove', e => { if (mode !== 'play') return; const lk = locked(); if (lk || (e.buttons & 2)) { cyaw += e.movementX * (lk ? .0025 : .005) * OPT.sens; cpitch = clamp(cpitch + e.movementY * .0025 * OPT.sens * (OPT.inv ? -1 : 1), -.3, 1.15); } });
+addEventListener('wheel', e => { if (mode === 'play') czoom = clamp(czoom + e.deltaY * .006, 4, 13); }, { passive: true });
+document.addEventListener('pointerlockchange', () => { if (!locked() && wantLock && mode === 'play') pause(); });
+$('dlg').onclick = () => advDlg(); $('mmw').onclick = () => { if (mode === 'play') openPanel('map'); };
+let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(setupRender, 150); });
+// ----- tàctil -----
+(() => {
+  const joy = $('joy'), kn = $('joyK'); let jid = null, jx = 0, jy = 0;
+  joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); const r = joy.getBoundingClientRect(); jx = r.left + r.width / 2; jy = r.top + r.height / 2; mv(e); AU.init(); });
+  const mv = e => { if (e.pointerId !== jid) return; let dx = e.clientX - jx, dy = e.clientY - jy; const l = Math.hypot(dx, dy), m = 60; if (l > m) { dx *= m / l; dy *= m / l; } kn.style.transform = `translate(${dx}px,${dy}px)`; TOUCH.mx = dx / m; TOUCH.mz = -dy / m; };
+  joy.addEventListener('pointermove', mv); const up = e => { if (e.pointerId !== jid) return; jid = null; kn.style.transform = ''; TOUCH.mx = TOUCH.mz = 0; }; joy.addEventListener('pointerup', up); joy.addEventListener('pointercancel', up);
+  $('touch').addEventListener('pointerdown', e => { const b = e.target.closest('[data-t]'); if (!b) return; e.preventDefault(); AU.init(); const t = b.dataset.t;
+    if (mode === 'play' && DLG.on && t !== 'pause') { advDlg(); return; }
+    if (t === 'use') { if (mode === 'play') interact(); } else if (t !== 'inv' && t !== 'map' && t !== 'pause') runHook('touch', t); // botons del joc i dels mòduls
+    if (t === 'inv') { if (PNL && PNL.k === 'inv') closePanel(); else if (mode === 'play') { P.invOpen = 1; openPanel('inv'); } } else if (t === 'map') { if (PNL && PNL.k === 'map') closePanel(); else if (mode === 'play') openPanel('map'); } else if (t === 'pause') pause(); });
+  const rel = e => { const b = e.target.closest && e.target.closest('[data-t]'); if (!b) { TOUCH.atk = TOUCH.blk = TOUCH.hvy = 0; return; } if (b.dataset.t === 'atk') TOUCH.atk = 0; if (b.dataset.t === 'blk') TOUCH.blk = 0; if (b.dataset.t === 'hvy') TOUCH.hvy = 0; };
+  $('touch').addEventListener('pointerup', rel); $('touch').addEventListener('pointercancel', () => { TOUCH.atk = TOUCH.blk = TOUCH.hvy = 0; });
+  let cid = null, cx = 0, cy = 0;
+  ren.domElement.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || mode !== 'play') return; if (DLG.on) { advDlg(); return; } cid = e.pointerId; cx = e.clientX; cy = e.clientY; });
+  ren.domElement.addEventListener('pointermove', e => { if (e.pointerId !== cid) return; cyaw += (e.clientX - cx) * .007 * OPT.sens; cpitch = clamp(cpitch + (e.clientY - cy) * .005 * OPT.sens * (OPT.inv ? -1 : 1), -.3, 1.15); cx = e.clientX; cy = e.clientY; });
+  ren.domElement.addEventListener('pointerup', e => { if (e.pointerId === cid) cid = null; });
+})();
+
+/* ===== INICI DE PARTIDA ===== */
+function resetWorld() {
+  E.forEach(e => sc.remove(e.I.root)); E = []; PR.forEach(p => sc.remove(p.m)); PR = []; LOOT.forEach(l => sc.remove(l.m)); LOOT = []; FXL.forEach(f => sc.remove(f.m)); FXL = [];
+  SPAWNS.forEach(s => { s.ents = []; s.on = 0; s.cd = 0; }); CH.forEach(c => { c.open = 0; c.anim = 0; c.I.pv.lid.rotation.x = 0; });
+  runHook('reset'); // el joc i els mòduls tornen el seu món a l'estat inicial
+  lockT = null; if (SHOW) { SHOW.forEach(m => sc.remove(m.root)); SHOW = null; } DLG.on = 0; $('dlg').hidden = true; slowMo = hitStop = 0;
+}
+
+/* ===== ARRENCADA ===== */
+async function init() {
+  // passos de càrrega: terreny i aigua; després els del joc (hook('build', fn): llocs, vegetació, personatges…); herba i mapa
+  const steps = [genHeight, buildTerrain, buildWater, ...(HOOK.build || []), buildGrass, buildMapImage, () => makeEnv(0), () => { applyOpt(); refreshTexts(); toTitle(); ren.compile(sc, cam); }];
+  $('ltx').textContent = _('loading'); applyOpt();
+  for (let i = 0; i < steps.length; i++) { $('lb').style.width = (100 * i / steps.length) + '%'; await sleep(20); steps[i](); }
+  $('lb').style.width = '100%'; await sleep(60); $('load').hidden = true;
+  if (!TEST) requestAnimationFrame(frame);
+}
+
+/* ===== modules/combat/g10_lock.js ===== */
+/* ==========================================================================
+   g10 · COMBAT: fixar objectiu (de engine/g10_main.js)
+   ========================================================================== */
+function toggleLock() {
+  const cand = E.filter(e => !e.dying && e.I.root.visible && hyp(e.x - P.x, e.z - P.z) < 26).sort((a, b) => Math.abs(angd(Math.atan2(a.z - P.z, a.x - P.x), cyaw)) + hyp(a.x - P.x, a.z - P.z) * .03 - Math.abs(angd(Math.atan2(b.z - P.z, b.x - P.x), cyaw)) - hyp(b.x - P.x, b.z - P.z) * .03);
+  if (!cand.length) { lockT = null; return; } if (!lockT) lockT = cand[0]; else { const i = cand.indexOf(lockT); lockT = i < 0 || i === cand.length - 1 ? (i < 0 ? cand[0] : null) : cand[i + 1]; } AU.p('ui');
+}
+
+/* ===== Ganxos del bucle i dels controls del motor (engine/g10_main.js) ===== */
+hook('play', (dt, sdt) => { if (!DLG.on) { for (const e of E) updEnemy(e, sdt); E = E.filter(e => !e.gone); updProj(sdt); } });
+hook('playLate', dt => {
+  $('chg').hidden = !(P.chg > .15); if (P.chg > .15) $('chgI').style.width = Math.min(100, P.chg * 100) + '%';
+  HURTV = Math.max(0, HURTV - dt * 2); if (gradeP) { gradeP.uniforms.uHurt.value = Math.max(HURTV * .8, P.hp < mx('hp') * .25 ? .35 + Math.sin(time * 4) * .1 : 0); gradeP.uniforms.uCA.value = OPT.noflash ? 0 : HURTV + (slowMo > 0 ? .6 : 0); }
+});
+hook('slow', updSpawns);
+hook('noSave', () => !!BOSS.e || combatT > 0);
+hook('camZoom', () => BOSS.e ? 1.25 : 1);
+hook('key', code => { if (code === 'KeyQ') skill(); else if (code === 'KeyR') ultimate(); else if (code === 'Space') dodge(); else if (code === 'Tab' || code === 'KeyF' || code === 'Mouse1') toggleLock(); });
+hook('touch', t => { if (t === 'atk') TOUCH.atk = 1; else if (t === 'blk') TOUCH.blk = 1; else if (mode !== 'play') return; else if (t === 'hvy') TOUCH.hvy = 1; else if (t === 'dodge') dodge(); else if (t === 'q') skill(); else if (t === 'r') ultimate(); else if (t === 'lockon') toggleLock(); });
+hook('reset', () => { clearTele(); BOSS.e = null; $('boss').hidden = true; });
+hook('vm', () => ({ spawnE, attack, skill, ultimate, dodge, killE, hitE, gainXP, BOSS, EN }));
+
+/* ===== games/grymbel/g10_main.js ===== */
+/* ==========================================================================
+   g10 · GRYMBEL: embarcador, tutorial, plans de càmera del títol i començar partida
+   ========================================================================== */
+// embarcador del llac: terra per sobre de l'aigua (ganxo 'floor')
+const onPier = (x, z) => { const L0 = LOC.lake, dx = x - L0.x, dz = z - L0.z, a = Math.atan2(100 - L0.z, 100 - L0.x), ux = Math.cos(a), uz = Math.sin(a), t = dx * ux + dz * uz, s = Math.abs(-dx * uz + dz * ux); return t > 44 && t < 62 && s < 1.4; };
+
+hook('floor', (x, z) => onPier(x, z) ? WL + .62 : null);
+
+/* ===== Control del jugador de GRYMBEL: combat, torxa i embarcador (ganxo 'player' de engine/g10_main.js) ===== */
+hook('player', dt => { updHero(dt); return true; });
+function updHero(dt) {
   const C = CLS(), w = IT[P.eq.w] || {}; P.playT += dt;
   for (const k of ['iv', 'skcd', 'ulcd', 'hurtT', 'fury', 'aegis', 'slow', 'stagger', 'regen']) if (P[k] > 0) P[k] -= dt;
   combatT -= dt; if (P.regen > 0) P.hp = Math.min(mx('hp'), P.hp + mx('hp') * .03 * dt);
@@ -6751,147 +7030,28 @@ function updPlayer(dt) {
   if (lockT && (lockT.dying || lockT.gone || hyp(lockT.x - P.x, lockT.z - P.z) > 32)) lockT = null;
 }
 
-/* ===== CÀMERA ===== */
-const _ct = new THREE.Vector3(); let camD = 8;
-// la càmera no es fica dins dels arbres: escurça la distància si hi ha una copa pel mig
-function camBlock(px, pz, cx, cz) {
-  let best = 1;
-  for (let i = 3; i <= 10; i++) { const t = i / 10, x = px + (cx - px) * t, z = pz + (cz - pz) * t, gx = Math.floor(x / 16), gz = Math.floor(z / 16);
-    for (let a = gx - 1; a <= gx + 1; a++) for (let b = gz - 1; b <= gz + 1; b++) { const c = TG.get((a + 40) * 100 + b + 40); if (c) for (const o of c) { if (o[3] || o[4] === 't') continue; const r = o[2] + .25; if ((x - o[0]) ** 2 + (z - o[1]) ** 2 < r * r) { best = Math.min(best, t - .12); } } }
-    if (best < 1) break; }
-  return Math.max(.28, best);
-}
-function updCamera(dt) {
-  if (lockT && !lockT.dying) cyaw += angd(Math.atan2(lockT.z - P.z, lockT.x - P.x), cyaw) * Math.min(1, dt * 5);
-  if (K.ArrowLeft) cyaw -= dt * 2.2; if (K.ArrowRight) cyaw += dt * 2.2;
-  const want = czoom * (BOSS.e ? 1.25 : 1), rx = -Math.sin(cyaw) * 1.05, rz = Math.cos(cyaw) * 1.05;
-  const k = camBlock(P.x + rx, P.z + rz, P.x + rx - Math.cos(cyaw) * want, P.z + rz - Math.sin(cyaw) * want); camD += (want * k - camD) * Math.min(1, dt * (want * k < camD ? 10 : 2.5)); if (camSnap) camD = want * k;
-  const dist = camD, cp = Math.cos(cpitch) * dist;
-  let cx = P.x + rx - Math.cos(cyaw) * cp, cz = P.z + rz - Math.sin(cyaw) * cp, cy = P.y + 2.1 + Math.sin(cpitch) * dist; cy = Math.max(cy, GY(cx, cz) + 1);
-  const sk = shake * OPT.shake; _ct.set(cx + rr(-1, 1) * sk * .5, cy + rr(-1, 1) * sk * .3, cz + rr(-1, 1) * sk * .5);
-  if (camSnap) { cam.position.copy(_ct); camSnap = 0; } else cam.position.lerp(_ct, Math.min(1, dt * 12));
-  cam.lookAt(P.x + rx, P.y + 1.75, P.z + rz); shake = Math.max(0, shake - dt * 1.8);
-}
-function updWorldVis(dt) {
-  sky.position.copy(cam.position); moonM.position.copy(cam.position).addScaledVector(MOON_DIR, 620); moonHalo.position.copy(moonM.position);
-  const fv = FAR_VIS + 30; for (const c of VISCH) c.o.visible = hyp(cam.position.x - c.x, cam.position.z - c.z) - c.r < fv;
-  const lx = P ? P.x : cam.position.x, lz = P ? P.z : cam.position.z, ly = P ? P.y : 0; _v.copy(MOON_DIR).lerp(SUN_DIR, DAWN.v).normalize();
-  moonL.position.set(lx + _v.x * 120, ly + _v.y * 120, lz + _v.z * 120); moonL.target.position.set(lx, ly, lz);
-  for (const f of FLAMES) { const fd = f.loc ? 0 : hyp(f.x - cam.position.x, f.z - cam.position.z); if (!f.loc) f.g.visible = f.g.userData.on !== false && fd < 150; if (!f.g.visible || fd > 120) continue; const s = f.s; f.g.scale.set(s * (1 + Math.sin(time * 13 + f.ph) * .1), s * (1 + Math.sin(time * 17 + f.ph * 2) * .18 + Math.sin(time * 7) * .08), s * (1 + Math.cos(time * 11 + f.ph) * .1)); f.g.rotation.y += dt * .8;
-    if (s > .5 && Math.random() < dt * 5 * s) { const p = f.g.getWorldPosition(_v); spark(p.x + rr(-.3, .3), p.y + .8 * s, p.z + rr(-.3, .3), rr(-.3, .3), rr(1.5, 3), rr(-.3, .3), 0xff8a2a, .22, rr(.8, 1.6), -.4, .3); } }
-  for (const m of MIST) { m.s.position.x = m.x + Math.sin(time * .05 + m.ph) * 6; m.s.position.z = m.z + Math.cos(time * .04 + m.ph) * 6; m.s.material.opacity = (m.s.material.color.g > .4 ? .1 : .07) * (1 - DAWN.v * .7); }
+/* ===== Ganxos del bucle del motor: càrrega del món, decorat, pantalla de selecció, contingut, tecles i reinici ===== */
+for (const f of [buildPlaces, buildVegetation, buildMist, buildNPCs, genChests, buildContent, genSpawns]) hook('build', f);
+hook('worldVis', (dt, lx, lz) => {
   if (CASTLE.orb.visible) { CASTLE.orb.rotation.y += dt * .5; const k = 1 + Math.sin(time * 2) * .12; CASTLE.orb.scale.setScalar(k); CASTLE.orbH.scale.setScalar(24 * k); }
   if (SWAMP_CAUL.x !== undefined && Math.random() < dt * 6) spark(SWAMP_CAUL.x + rr(-.5, .5), SWAMP_CAUL.y, SWAMP_CAUL.z + rr(-.5, .5), 0, rr(.5, 1.5), 0, 0x55ff55, .3, .8, -.2);
-  updLights(lx, lz, time); updParts(dt); updFireflies(lx, lz, time); updGrass(lx, lz); WIND.uPl.value.set(lx, ly, lz);
-}
-let last = 0, fpsEl = null, fpsN = 0, fpsT = 0;
-function frame(t) { requestAnimationFrame(frame); const rdt = (t - last) / 1000 || 0, dt = Math.min(.05, rdt); last = t; tick(dt); perfTick(rdt); if (OPT.fps) { fpsN++; fpsT += dt; if (fpsT > .5) { if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.style.cssText = 'position:fixed;left:50%;top:2px;z-index:50;font:12px monospace;color:#8f8;transform:translateX(-50%)'; document.body.appendChild(fpsEl); } fpsEl.textContent = Math.round(fpsN / fpsT) + ' fps'; fpsN = fpsT = 0; } } else if (fpsEl) { fpsEl.remove(); fpsEl = null; } }
-function tick(dt) {
-  time += dt; WIND.uTime.value = time; skyU.uTime.value = time; for (const m of WATER) m.uniforms.uTime.value = time;
-  if (banT > 0 && (banT -= dt) <= 0) $('banner').classList.remove('on'); if (msgT > 0 && (msgT -= dt) <= 0) $('msg').textContent = '';
-  if (mode === 'load') return;
-  if (mode === 'title') {
-    titleCam(dt); updNPCsTitle(dt); updWeather(dt); updWorldVis(dt); renderFrame(); return;
-  }
-  if (mode === 'select') { updSelect(dt); renderFrame(); return; }
-  if (!P) return;
-  let sdt = dt; if (hitStop > 0) { hitStop -= dt; sdt = dt * .08; } if (slowMo > 0) { slowMo -= dt; sdt *= .35; }
-  if (mode === 'play') {
-    updPlayer(sdt); updDlg(dt);
-    if (!DLG.on) { for (const e of E) updEnemy(e, sdt); E = E.filter(e => !e.gone); updProj(sdt); }
-    updLoot(sdt); updNPCs(sdt); updChests(sdt); updFX(sdt); updHeroes(sdt); updContent(sdt); updWeather(dt); updAtmos(dt);
-    $('chg').hidden = !(P.chg > .15); if (P.chg > .15) $('chgI').style.width = Math.min(100, P.chg * 100) + '%';
-    if ((spT -= dt) <= 0) { spT = .5; updSpawns(.5); const z = zoneAt(P.x, P.z); if (z !== zoneCur) { if (zoneCur && (zoneT <= 0)) { banner(tr(z.n).toUpperCase(), tr(z.s), 3.2); } zoneCur = z; zoneT = 6; } zoneT -= .5; }
-    if ((expT -= dt) <= 0) { expT = 1; markExplored(); }
-    if ((saveT -= dt) <= 0) { saveT = 25; if (!BOSS.e && combatT <= 0) autosave(); }
-    if (P.dawn && DAWN.v < 1) { DAWN.t = (DAWN.t || 0) + dt; applyDawn(Math.min(1, DAWN.t / 10)); }
-    HURTV = Math.max(0, HURTV - dt * 2); if (gradeP) { gradeP.uniforms.uHurt.value = Math.max(HURTV * .8, P.hp < mx('hp') * .25 ? .35 + Math.sin(time * 4) * .1 : 0); gradeP.uniforms.uCA.value = OPT.noflash ? 0 : HURTV + (slowMo > 0 ? .6 : 0); }
-    updTut(); hud(); overlays(); if ((mmT ^= 1)) minimap();
-    if (hint > 0 && (hint -= dt) <= 0) $('hint').hidden = true;
-  }
-  if (mode !== 'title') updCamera(dt);
-  updWorldVis(dt); renderFrame();
-}
-let hint = 0;
-function updNPCsTitle(dt) { for (const n of NPCS) { if (n.hidden) continue; n.I.root.position.set(n.x, n.y, n.z); n.I.root.rotation.y = -n.a + PI / 2; pose(n.I, { t: time + n.x, mv: 0, ph: 0, hunch: getModel(n.I.key).userData.hunch || 0 }); } }
-
-/* ===== CONTROLS ===== */
-const locked = () => document.pointerLockElement === ren.domElement;
-let wantLock = 0;
-function lockMouse() { if (OPT.touch || TEST) return; wantLock = 1; try { const r = ren.domElement.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (x) {} }
-function unlockMouse() { wantLock = 0; if (locked()) document.exitPointerLock(); }
-addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  const code = keyFromPhys(e.code); if (!code) return; K[code] = 1; if (code === 'ShiftLeft') K.ShiftLeft = 1;
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code) || ['Space', 'Tab'].includes(code)) e.preventDefault(); if (e.repeat) return; AU.init();
-  if (e.code === 'Escape') { if (mode === 'title' && PNL) return closePanel(); if (mode === 'play' || mode === 'pause' || mode === 'panel') pause(); return; }
-  const pk = { KeyI: 'inv', KeyM: 'map', KeyN: 'tal', KeyH: 'help', KeyL: 'journal', KeyC: 'codex' }[code];
-  if (pk) { if (mode === 'panel' && PNL && PNL.k === pk) return closePanel(); if (mode === 'play' && !DLG.on) { if (pk === 'inv') P.invOpen = 1; return openPanel(pk); } }
-  if (mode !== 'play') return;
-  if (DLG.on) { if (['KeyE', 'Space', 'Enter'].includes(code)) advDlg(); return; }
-  if (code === 'KeyE') interact(); else if (code === 'KeyQ') skill(); else if (code === 'KeyR') ultimate(); else if (code === 'Digit1') eat(); else if (code === 'KeyT') torch(); else if (code === 'Space') dodge(); else if (code === 'Tab' || code === 'KeyF') toggleLock();
+  updFireflies(lx, lz, time);
 });
-addEventListener('keyup', e => { const c = keyFromPhys(e.code); if (c) K[c] = 0; if (e.code !== c) K[e.code] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; M.l = M.r = 0; });
-ren.domElement.addEventListener('mousedown', e => { AU.init(); if (mode !== 'play') return; if (!locked() && !OPT.touch && e.button === 0) lockMouse(); if (DLG.on) { if (e.button === 0) advDlg(); return; } if (e.button === 0) M.l = 1; else if (e.button === 2 && locked()) M.r = 1; else if (e.button === 1) { e.preventDefault(); toggleLock(); } });
-addEventListener('mouseup', e => { if (e.button === 0) M.l = 0; if (e.button === 2) M.r = 0; });
-ren.domElement.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('mousemove', e => { if (mode !== 'play') return; const lk = locked(); if (lk || (e.buttons & 2)) { cyaw += e.movementX * (lk ? .0025 : .005) * OPT.sens; cpitch = clamp(cpitch + e.movementY * .0025 * OPT.sens * (OPT.inv ? -1 : 1), -.3, 1.15); } });
-addEventListener('wheel', e => { if (mode === 'play') czoom = clamp(czoom + e.deltaY * .006, 4, 13); }, { passive: true });
-document.addEventListener('pointerlockchange', () => { if (!locked() && wantLock && mode === 'play') pause(); });
-$('dlg').onclick = () => advDlg(); $('mmw').onclick = () => { if (mode === 'play') openPanel('map'); };
-let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(setupRender, 150); });
-// ----- tàctil -----
-(() => {
-  const joy = $('joy'), kn = $('joyK'); let jid = null, jx = 0, jy = 0;
-  joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); const r = joy.getBoundingClientRect(); jx = r.left + r.width / 2; jy = r.top + r.height / 2; mv(e); AU.init(); });
-  const mv = e => { if (e.pointerId !== jid) return; let dx = e.clientX - jx, dy = e.clientY - jy; const l = Math.hypot(dx, dy), m = 60; if (l > m) { dx *= m / l; dy *= m / l; } kn.style.transform = `translate(${dx}px,${dy}px)`; TOUCH.mx = dx / m; TOUCH.mz = -dy / m; };
-  joy.addEventListener('pointermove', mv); const up = e => { if (e.pointerId !== jid) return; jid = null; kn.style.transform = ''; TOUCH.mx = TOUCH.mz = 0; }; joy.addEventListener('pointerup', up); joy.addEventListener('pointercancel', up);
-  $('touch').addEventListener('pointerdown', e => { const b = e.target.closest('[data-t]'); if (!b) return; e.preventDefault(); AU.init(); const t = b.dataset.t;
-    if (mode === 'play' && DLG.on && t !== 'pause') { advDlg(); return; }
-    if (t === 'atk') TOUCH.atk = 1; else if (t === 'blk') TOUCH.blk = 1; else if (mode !== 'play' && !['inv', 'map', 'pause'].includes(t)) return;
-    else if (t === 'hvy') TOUCH.hvy = 1; else if (t === 'dodge') dodge(); else if (t === 'q') skill(); else if (t === 'r') ultimate(); else if (t === 'use') interact(); else if (t === 'lockon') toggleLock(); else if (t === 'eat') eat(); else if (t === 'torch') torch();
-    if (t === 'inv') { if (PNL && PNL.k === 'inv') closePanel(); else if (mode === 'play') { P.invOpen = 1; openPanel('inv'); } } else if (t === 'map') { if (PNL && PNL.k === 'map') closePanel(); else if (mode === 'play') openPanel('map'); } else if (t === 'pause') pause(); });
-  const rel = e => { const b = e.target.closest && e.target.closest('[data-t]'); if (!b) { TOUCH.atk = TOUCH.blk = TOUCH.hvy = 0; return; } if (b.dataset.t === 'atk') TOUCH.atk = 0; if (b.dataset.t === 'blk') TOUCH.blk = 0; if (b.dataset.t === 'hvy') TOUCH.hvy = 0; };
-  $('touch').addEventListener('pointerup', rel); $('touch').addEventListener('pointercancel', () => { TOUCH.atk = TOUCH.blk = TOUCH.hvy = 0; });
-  let cid = null, cx = 0, cy = 0;
-  ren.domElement.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || mode !== 'play') return; if (DLG.on) { advDlg(); return; } cid = e.pointerId; cx = e.clientX; cy = e.clientY; });
-  ren.domElement.addEventListener('pointermove', e => { if (e.pointerId !== cid) return; cyaw += (e.clientX - cx) * .007 * OPT.sens; cpitch = clamp(cpitch + (e.clientY - cy) * .005 * OPT.sens * (OPT.inv ? -1 : 1), -.3, 1.15); cx = e.clientX; cy = e.clientY; });
-  ren.domElement.addEventListener('pointerup', e => { if (e.pointerId === cid) cid = null; });
-})();
-
-/* ===== INICI DE PARTIDA ===== */
-function resetWorld() {
-  clearAllies(); E.forEach(e => sc.remove(e.I.root)); E = []; PR.forEach(p => sc.remove(p.m)); PR = []; LOOT.forEach(l => sc.remove(l.m)); LOOT = []; FXL.forEach(f => sc.remove(f.m)); FXL = []; clearTele();
-  SPAWNS.forEach(s => { s.ents = []; s.on = 0; s.cd = 0; }); CH.forEach(c => { c.open = 0; c.anim = 0; c.I.pv.lid.rotation.x = 0; });
+hook('titleTick', updWeather);
+MODES.select = updSelect;
+hook('playLate', (dt, sdt) => {
+  updHeroes(sdt); updContent(sdt); updWeather(dt); updAtmos(dt);
+  if (P.dawn && DAWN.v < 1) { DAWN.t = (DAWN.t || 0) + dt; applyDawn(Math.min(1, DAWN.t / 10)); }
+  updTut();
+});
+hook('key', code => { if (code === 'Digit1') eat(); else if (code === 'KeyT') torch(); });
+hook('touch', t => { if (mode !== 'play') return; if (t === 'eat') eat(); else if (t === 'torch') torch(); });
+hook('reset', () => {
+  clearAllies();
   BONF.forEach(b => { b.lit = b.id === 'camp'; b.fl.visible = b.lit; b.fl.userData.on = b.lit; b.em.on = b.lit ? 1 : 0; });
   CASTLE.gate.position.y = 15.6; CASTLE.gateObs.forEach(o => o[3] = 0); CASTLE.orb.visible = CASTLE.orbH.visible = true; CASTLE.orbE.on = 1;
-  const el = npc('elyra'); el.hidden = true; DAWN.v = 0; DAWN.t = 0; applyDawn(0); skyU.uCurse.value = 1; BOSS.e = null; lockT = null; $('boss').hidden = true;
-  if (SHOW) { SHOW.forEach(m => sc.remove(m.root)); SHOW = null; } DLG.on = 0; $('dlg').hidden = true; slowMo = hitStop = 0;
-}
-
-/* ===== ARRENCADA ===== */
-async function init() {
-  const steps = [genHeight, buildTerrain, buildWater, buildPlaces, buildVegetation, buildGrass, buildMist, buildNPCs, genChests, buildContent, buildMapImage, genSpawns, () => makeEnv(0), () => { applyOpt(); refreshTexts(); toTitle(); ren.compile(sc, cam); }];
-  $('ltx').textContent = _('loading'); applyOpt();
-  for (let i = 0; i < steps.length; i++) { $('lb').style.width = (100 * i / steps.length) + '%'; await sleep(20); steps[i](); }
-  $('lb').style.width = '100%'; await sleep(60); $('load').hidden = true;
-  if (!TEST) requestAnimationFrame(frame);
-}
-
-/* ===== modules/combat/g10_lock.js ===== */
-/* ==========================================================================
-   g10 · COMBAT: fixar objectiu (de engine/g10_main.js)
-   ========================================================================== */
-function toggleLock() {
-  const cand = E.filter(e => !e.dying && e.I.root.visible && hyp(e.x - P.x, e.z - P.z) < 26).sort((a, b) => Math.abs(angd(Math.atan2(a.z - P.z, a.x - P.x), cyaw)) + hyp(a.x - P.x, a.z - P.z) * .03 - Math.abs(angd(Math.atan2(b.z - P.z, b.x - P.x), cyaw)) - hyp(b.x - P.x, b.z - P.z) * .03);
-  if (!cand.length) { lockT = null; return; } if (!lockT) lockT = cand[0]; else { const i = cand.indexOf(lockT); lockT = i < 0 || i === cand.length - 1 ? (i < 0 ? cand[0] : null) : cand[i + 1]; } AU.p('ui');
-}
-
-/* ===== games/grymbel/g10_main.js ===== */
-/* ==========================================================================
-   g10 · GRYMBEL: embarcador, tutorial, plans de càmera del títol i començar partida
-   ========================================================================== */
-const onPier = (x, z) => { const L0 = LOC.lake, dx = x - L0.x, dz = z - L0.z, a = Math.atan2(100 - L0.z, 100 - L0.x), ux = Math.cos(a), uz = Math.sin(a), t = dx * ux + dz * uz, s = Math.abs(-dx * uz + dz * ux); return t > 44 && t < 62 && s < 1.4; };
+  const el = npc('elyra'); el.hidden = true; DAWN.v = 0; DAWN.t = 0; applyDawn(0); skyU.uCurse.value = 1;
+});
 
 /* ===== BUCLE ===== */
 const TUT = { ca: ['Mou-te amb <b>W A S D</b>', 'Gira la càmera amb el <b>ratolí</b> (clic per capturar-lo)', 'Ataca amb <b>clic esquerre</b>: tres cops seguits fan un combo', 'Esquiva amb la tecla <b>ESPAI</b>', 'Obre l\'inventari amb <b>I</b> i tanca\'l', 'Parla amb la <b>Marta</b>: apropa-t\'hi i prem <b>E</b>'],
@@ -7352,9 +7512,9 @@ MB.vesper = () => { const r = new Rig(), rb = 0x151220, bn = 0xe0dac8, vi = 0x9a
   staffIn(r, 'hR', vi, 2.6); r.a('hR', 'm', G.sph(.12, 7, 5), bn, [0, 1.95, 0]);
   r.piv('halo', 'torso', 0, .5, 0); for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283; r.a('halo', 'g', G.oct(.08), vi, [Math.cos(a) * 1.1, 0, Math.sin(a) * 1.1], 0, 1, 2.8); }
   return r.build('float'); };
-const POSEX = {
+Object.assign(POSEX, {
   bat(I, s) { const pv = I.pv, f = s.atk ? .2 : Math.sin(s.t * 16) * .95; pv.wR.rotation.z = -f; pv.wL.rotation.z = f; pv.body.rotation.x = s.atk ? .7 : .15; pv.body.position.y = Math.sin(s.t * 16) * .06; if (s.hurt) pv.body.rotation.z = Math.sin(s.t * 40) * .3 * s.hurt; },
-};
+});
 
 /* ----- IA nova ----- */
 const EAN = { gslam: 'slam', rock: 'raise', swoop: 'lunge', blinkB: 'cast', summon2: 'raise', dark: 'cast', vbolts: 'raise', graves: 'raise', drain: 'raise', erupt: 'raise', rockfan: 'raise', vblink: 'cast' };
@@ -7571,6 +7731,14 @@ function buildContent() { buildLore(); addSecretChest();
   g.toScene();
 }
 
+/* ----- So d'ambient (ganxo 'ambient' de engine/g09_audio.js): cruixit de les fogueres, vent i pluja ----- */
+hook('ambient', (A, now) => {
+  let bd = 99; for (const b of BONF) if (b.lit) bd = Math.min(bd, hyp(b.x - P.x, b.z - P.z)); if (bd < 14 && Math.random() < .5) A.noise(now + Math.random() * .08, .02, .12 * (1 - bd / 14), 'highpass', 2500);
+  A.wind.gain.value += WTH.r * .07;
+  if (WTH.r > .05) for (let i = 0; i < 3; i++) A.noise(now + Math.random() * .09, .03, .05 * WTH.r, 'highpass', 3500 + Math.random() * 3000);
+});
+hook('vm', () => ({ SEL, LOC, BONF, travel, applyDawn, lightBonfire, openGate, openSelect, SELS, selPick, renderSelect, LORES, readLore, WTH, ASH, CRYPT, get ALLY() { return ALLY; }, get FIELDS() { return FIELDS; }, ECL, LAVA, onLava, updWeather, renderCodex }));
+
 /* ===== engine/g14_perf.js ===== */
 /* ==========================================================================
    g14 · RENDIMENT
@@ -7613,7 +7781,9 @@ function perfTick(realDt) {
 }
 
 /* ===== engine/g99_boot.js ===== */
-window.VM = { get PRL() { return PR; }, autosave, LOOT: () => LOOT, inst, weapon, MB, poseBi, hemi, moonL, tick, startGame, toTitle, openPanel, closePanel, get P() { return P; }, get E() { return E; }, get mode() { return mode; }, set mode(v) { mode = v; }, SEL, LOC, H, spawnE, cam, sc, ren, OPT, applyOpt, setCam: (x, y, z, lx, ly, lz) => { cam.position.set(x, y, z); cam.lookAt(lx, ly, lz); }, setYaw: v => { cyaw = v; camSnap = 1; }, setPitch: v => cpitch = v, renderFrame, updWorldVis, BONF, NPCS, CH, Q: () => Q, attack, skill, ultimate, dodge, interact, advDlg, DLG, travel, applyDawn, AU, ZONES, killE, hitE, gainXP, give, lightBonfire, openGate, BOSS, TELE, PR, openSelect, SELS, selPick, renderSelect, LORES, readLore, WTH, ASH, CRYPT, get ALLY() { return ALLY; }, get FIELDS() { return FIELDS; }, ECL, EN, IT, CL, use, pause, LAVA, onLava, updWeather, renderCodex, applyPreset, OPT, PERF };
+// ganxos de prova (?test): el que és del motor; el joc i els mòduls hi afegeixen el seu amb hook('vm', () => ({ … }))
+window.VM = { get PRL() { return PR; }, autosave, LOOT: () => LOOT, inst, weapon, MB, poseBi, hemi, moonL, tick, startGame, toTitle, openPanel, closePanel, get P() { return P; }, get E() { return E; }, get mode() { return mode; }, set mode(v) { mode = v; }, H, cam, sc, ren, OPT, applyOpt, setCam: (x, y, z, lx, ly, lz) => { cam.position.set(x, y, z); cam.lookAt(lx, ly, lz); }, setYaw: v => { cyaw = v; camSnap = 1; }, setPitch: v => cpitch = v, renderFrame, updWorldVis, NPCS, CH, Q: () => Q, interact, advDlg, DLG, AU, ZONES, give, TELE, PR, IT, CL, use, pause, applyPreset, PERF, HOOK };
+for (const f of HOOK.vm || []) Object.defineProperties(window.VM, Object.getOwnPropertyDescriptors(f()));
 /* ===== ARRENCADA (sempre l'últim fitxer) ===== */
 init().catch(err => { console.error(err); $('ltx').textContent = 'Error: ' + err.message; });
 

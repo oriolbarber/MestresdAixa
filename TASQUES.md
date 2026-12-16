@@ -53,11 +53,15 @@ les funcions mixtes i les taules de `g01`, `g02` i `g09` (vegeu `PROJECTE.md` §
 s'han fusionat a cada taula en el mateix ordre. Les taules resultants són idèntiques a les d'abans (comprovat al navegador).
 Títol i descripció de l'HTML a `game.json`. Queden al motor les funcions mixtes (ganxos del §2 de l'inventari), necessàries per a la T5.
 
-### T5 · Joc buit de prova
+### [x] T5 · Joc buit de prova
 > Crea `games/buit/` amb el mínim per arrencar el motor: un terreny pla, el jugador que camina, menú, ajustos
 > i desar. Sense combat. Serveix per comprovar que el motor és independent.
 
 **Fet quan:** `node build.js buit` genera un HTML que s'obre sense errors i on es pot caminar.
+→ **Fet** (16/12/2026): `games/buit/` (4 fitxers, sense `modules/`): prada amb arbres, caminant, menú, ajustos, desar i continuar.
+Per arribar-hi, les funcions mixtes del motor (`updPlayer`, `tick`, `init`, `hud`, `interact`, `newPlayer`, mapa, panells, pausa…)
+criden ganxos (`hook(nom, fn)`) i el que era de GRYMBEL o del combat s'ha mogut a `games/grymbel/` i `modules/combat/`.
+El motor només demana al joc les dades i funcions del «Contracte del joc» (`PROJECTE.md` §2). GRYMBEL es juga igual.
 
 ---
 

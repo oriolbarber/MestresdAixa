@@ -1,0 +1,33 @@
+{
+  "title": "JOC BUIT",
+  "htmlTitle": "Joc buit · prova del motor",
+  "description": "Joc buit de prova: un terreny pla on es pot caminar, amb menú, ajustos i desar. Serveix per comprovar que el motor funciona sense GRYMBEL i sense el mòdul de combat.",
+  "out": "buit",
+  "modules": [],
+  "template": "engine/template.html",
+  "style": "engine/style.css",
+  "load": [
+    "games/buit/data/joc.js",
+    "engine/g01_core.js",
+    "games/buit/data/textos.js",
+    "engine/g02_engine.js",
+    "engine/g03_world.js",
+    "games/buit/g03_world.js",
+    "engine/g04_places.js",
+    "engine/g05_models.js",
+    "engine/g06_actor.js",
+    "engine/g07_story.js",
+    "engine/g08_ui.js",
+    "engine/g09_audio.js",
+    "engine/g10_main.js",
+    "games/buit/g10_main.js",
+    "engine/g14_perf.js",
+    "engine/g99_boot.js"
+  ],
+  "fonts": [
+    ["Cinzel", "cinzel/files/cinzel-latin-500-normal.woff2", 500],
+    ["Cinzel", "cinzel/files/cinzel-latin-700-normal.woff2", 700],
+    ["EB Garamond", "eb-garamond/files/eb-garamond-latin-400-normal.woff2", 400]
+  ],
+  "fontsNote": "Tipografies Cinzel i EB Garamond: SIL Open Font License 1.1"
+}

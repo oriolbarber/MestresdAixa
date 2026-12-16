@@ -20,3 +20,27 @@ function helpHTML() {
 /* ===== Selecció de classe i aparences ===== */
 const SEL = { cls: 'arcont', skin: 'clase' };
 const SKINS = [['clase', S.classLook], ['caballero_ardiente', ['Cavaller ardent', 'Caballero ardiente']], ['bruja', ['Bruixa', 'Bruja']], ['duende', ['Follet', 'Duende']], ['troll', ['Trol violeta', 'Troll violeta']]];
+
+/* ===== Ganxos de la interfície del motor (engine/g08_ui.js): fragments, mapa, fogueres, diari, menú i panells propis ===== */
+hook('hud', () => { const fr = P.frag.map(f => f ? '☾' : '·').join(''); setTxt('hFrag', P.frag.some(Boolean) ? fr : ''); });
+hook('mapImage', g => {
+  g.fillStyle = '#3a3942'; g.fillRect((-30 + W) * MAP_S, (LOC.castle.z - 30 + W) * MAP_S, 60 * MAP_S, 60 * MAP_S); g.fillStyle = '#56555f'; g.fillRect((-10 + W) * MAP_S, (LOC.castle.z - 23 + W) * MAP_S, 20 * MAP_S, 14 * MAP_S);
+  g.fillStyle = '#8a6a4a'; for (const o of OBS_ALL) if (!o[4] && hyp(o[0] - LOC.village.x, o[1] - LOC.village.z) < 34) g.fillRect((o[0] + W) * MAP_S - 1, (o[1] + W) * MAP_S - 1, 2.4, 2.4);
+});
+hook('mapIcons', (g, s, full, ex, dot) => {
+  for (const b of BONF) { if ((!full && hyp(b.x - P.x, b.z - P.z) > 110) || (!b.lit && !ex(b.x, b.z))) continue; const [px, py] = wm(b.x, b.z); g.font = `${(full ? 18 : 13) / s}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = b.lit ? '#ffa040' : '#777'; g.fillText('▲', px, py); }
+  if (Q.m === 4) FRAG_AT.forEach((f, i) => { if (P.frag[i]) return; const [px, py] = wm(f.x, f.z); g.font = `${(full ? 22 : 15) / s}px serif`; g.fillStyle = '#9fd0ff'; g.fillText('☾', px, py); });
+});
+hook('mapClick', (wx, wz) => { const b = BONF.find(b => b.lit && hyp(b.x - wx, b.z - wz) < 14); if (!b) return; if (combatT > 0 || BOSS.e) { say(_('travelNo'), 2); return; } closePanel(); travel(b); });
+function travel(b) { flashScreen(1); P.x = b.x + 2.2; P.z = b.z + 2.2; P.last = b.id; camSnap = 1; GRASS.keys.fill(null); AU.p('travel'); say(tr(b.n), 2); for (const e of E) e.aggro = 0; }
+hook('journal', () => `<b>${_('frag')}</b>: ${P.frag.map((f, i) => (f ? '☾ ' : '· ') + tr(FRAG_AT[i].n)).join(' &nbsp; ')}<br><br>
+  `);
+hook('journalStats', st => { const es = OPT.lang === 'es'; st.splice(1, 0, P.kills + ' ' + (es ? 'enemigos derrotados' : 'enemics derrotats')); st.splice(3, 0, P.bonf.length + '/' + BONF.length + ' ' + (es ? 'hogueras' : 'fogueres')); });
+hook('pauseStats', st => st.splice(1, 0, P.kills + ' ' + (OPT.lang === 'es' ? 'enemigos' : 'enemics')));
+hook('menu', es => [['mCodex', _('codex'), es ? 'Bestiario, héroes y leyendas' : 'Bestiari, herois i llegendes', () => openPanel('codex')]]);
+PANELS.codex = { t: 'codex', r: B => renderCodex(B), key: 'KeyC', o: 5, id: 'pcx', sub: () => 'C' };
+setOpt('gfx', ['weather', ['Clima dinàmic (pluja i tempestes)', 'Clima dinámico (lluvia y tormentas)'], 'b'], 'bloom');
+KEYACT.push(['Digit1', ['Menjar', 'Comer'], 13], ['KeyT', ['Torxa', 'Antorcha'], 14], ['KeyC', ['Còdex', 'Códex'], 19]);
+hook('texts', () => { if ($('sel') && !$('sel').hidden) renderSelect(); });
+hook('title', () => { clearAllies(); applyDawn(0); skyU.uCurse.value = 1; CASTLE.orb.visible = CASTLE.orbH.visible = true; });
+hook('opt', () => { if (P && DAWN.v) applyDawn(DAWN.v); });
