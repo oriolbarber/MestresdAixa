@@ -31,13 +31,16 @@ Marca amb `[x]` en acabar.
 **Fet quan:** `node build.js grymbel` produeix un joc **idèntic en comportament**; `python3 test/load.py` passa;
 els escenaris de `test/escenaris/` funcionen.
 
-### T3b · Partir els fitxers mixtos *(proposada a la T3)*
+### [x] T3b · Partir els fitxers mixtos *(proposada a la T3)*
 > La T3 només ha mogut fitxers sencers (pas a de `disseny/fase2-inventari.md` §3). Ara parteix els fitxers mixtos
 > seguint l'inventari: `g06` → `engine/` + `modules/combat/`; parts de GRYMBEL de `g03`, `g04`, `g05`, `g07`, `g08`, `g10`
 > → `games/grymbel/`. Mou blocs sencers de codi, no reescriguis la lògica. Mantén l'ordre de càrrega a `game.json`.
 
 **Fet quan:** `modules/combat/` només té combat, `games/grymbel/` té tots els llocs, models i història de GRYMBEL;
 a `dist/grymbel.js` només canvien l'ordre dels blocs i les capçaleres, no el contingut; `test/load.py` i els escenaris passen.
+→ **Fet** (16/12/2026): 19 fitxers (`engine/`, `modules/combat/`, `games/grymbel/`). `dist/grymbel.js` té les mateixes línies
+que abans llevat de les capçaleres; cada tros de joc o de combat es carrega just després del seu tros de motor. Queden per a la T4
+les funcions mixtes i les taules de `g01`, `g02` i `g09` (vegeu `PROJECTE.md` §1).
 
 ### T4 · Treure dades del codi
 > Mou les taules de contingut de GRYMBEL (`IT`, `CL`, `EN`, `ZONES`, `LORE`, `BEST`, `TAL`, missions) a fitxers

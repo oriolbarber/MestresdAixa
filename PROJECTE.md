@@ -21,18 +21,22 @@ node build.js grymbel   # munta dist/grymbel.html i docs/grymbel/index.html (sen
 ```
 
 - **No editis mai `dist/`**: es regenera sencer. El codi és a `engine/`, `modules/` i `games/`.
-- El codi està repartit en tres carpetes (fase 2, T3):
+- El codi està repartit en tres carpetes (fase 2, T3 i T3b):
   - `engine/` · **motor** (`template.html`, `style.css`, `vendor.js` i els `gNN_*.js` del nucli).
-  - `modules/combat/` · **mòdul de combat** (avui `g06_game.js`).
-  - `games/grymbel/` · **contingut de GRYMBEL** (`g11`–`g13`) i el seu `game.json`.
+  - `modules/combat/` · **mòdul de combat** (`g05_armor`, `g06_combat`, `g07_death`, `g08_ui`, `g10_lock`).
+  - `games/grymbel/` · **contingut de GRYMBEL** (`g03`–`g08`, `g10`: les parts de joc de cada fitxer; `g11`–`g13`) i el seu `game.json`.
+- Un mateix número `gNN` pot tenir fins a tres trossos: `engine/gNN_*.js` → `modules/combat/gNN_*.js` → `games/grymbel/gNN_*.js`,
+  carregats en aquest ordre i un darrere l'altre (T3b). Ex.: `engine/g03_world.js` fa el terreny i `games/grymbel/g03_world.js`
+  hi posa els llocs, les zones i la forma del mapa de GRYMBEL.
 - `games/<joc>/game.json` diu quins mòduls carrega (`modules`), la plantilla, l'estil, les tipografies i
   **l'ordre exacte de càrrega** (`load`). `build.js` els concatena per aquest ordre dins d'un sol bloc
   `(() => { 'use strict'; … })()`. Tots comparteixen el mateix àmbit: una constant de `g03` es veu des de `g13`.
 - Per afegir un fitxer nou: crea'l a la carpeta que toqui i afegeix-lo a `load` del `game.json`.
   `build.js` s'atura si un `.js` del motor, d'un mòdul carregat o del joc no surt a `load`.
-- **Atenció:** a la T3 només s'han *mogut* fitxers sencers. Alguns fitxers d'`engine/` encara contenen coses de
-  GRYMBEL i de combat (`g01`, `g03`, `g04`, `g05`, `g07`, `g08`, `g10`) i `g06` barreja motor i combat. Vegeu
-  `disseny/fase2-inventari.md` per saber què és cada cosa; es partiran a les tasques següents.
+- **Atenció:** a la T3b s'han mogut blocs sencers, sense reescriure res. A `engine/` encara queden coses de GRYMBEL
+  i de combat dins de funcions mixtes (`newPlayer`, `hud`, `updPlayer`, `tick`, `init`, `interact`…), les taules de `g01`
+  (`IT`, `CL`, `EN`, `S`), la lluna i l'alba de `g02` i l'ambient de `g09`. Això és feina de la T4 i dels ganxos del
+  §2 de `disseny/fase2-inventari.md`.
 - `engine/template.html` té l'HTML (menús, HUD, panells). `engine/style.css` té tot l'estil. `/*FONTS*/` s'hi substitueix per les tipografies que diu `game.json`.
 - La primera compilació genera `dist/vendor.min.js` (Three.js r160 + postprocessat) amb esbuild.
 
@@ -47,7 +51,19 @@ node build.js grymbel   # munta dist/grymbel.html i docs/grymbel/index.html (sen
 
 ## 2. Mapa dels mòduls (`engine/`, `modules/combat/`, `games/grymbel/`)
 
-On és cada fitxer: `g06` a `modules/combat/`; `g11`, `g12` i `g13` a `games/grymbel/`; la resta a `engine/`.
+On és cada fitxer (T3b): la taula descriu cada `gNN` sencer, però està repartit així:
+
+| `gNN` | `engine/` (motor) | `modules/combat/` | `games/grymbel/` |
+|---|---|---|---|
+| `g01`, `g02`, `g09`, `g14`, `g99` | tot | — | — |
+| `g03` | terreny, aigua, obstacles, vegetació, herba, boira | — | `LOC`, `ZONES`, `PATHS`, `rawH`, `CLEAR`, colors de biomes, bolets, cuques de llum |
+| `g04` | kit de peces (`placer`, `flame`, `house`, `lamp`…) | — | fogueres, `buildPlaces`, poble, castell |
+| `g05` | `Rig`, `MB`, `hum`, `cape`, `weapon`, cofres | `armorPiece` | tots els `MB.*` de classes, enemics i NPC |
+| `g06` | `g06_actor`: estat, FX, jugador base, animació, XP, botí a terra | `g06_combat`: atacs, dany, habilitats, enemics, caps | `TAL`, `BRANCH`, `genSpawns`, `dropFrag` |
+| `g07` | diàlegs, NPC, cofres, interacció, objectius, desar | `die`, `respawn` | `STORY`, `talk*`, fogueres, porta, rei, alba, `migrateSave` |
+| `g08` | HUD, mapa, panells, inventari, ajustos, pausa, menú | barra d'habilitats, farga, talents | `eat`, `torch`, ajuda, `SEL`, `SKINS` |
+| `g10` | bucle, entrada, càmera, `resetWorld`, `init` | `toggleLock` | embarcador, tutorial, plans del títol, `startGame` |
+| `g11`–`g13` | — | — | tot |
 
 
 | Fitxer | Línies | Què hi ha |
@@ -138,7 +154,7 @@ Comprovació mínima abans de lliurar:
 
 ### Fase 2 · Separar motor i contingut
 Objectiu: que el mateix motor serveixi per a altres jocs.
-- [ ] `engine/` (render, terreny, models, entrada, UI base, desar, ajustos, àudio) vs `games/grymbel/` (dades, zones, història) · *carpetes fetes (T3); falta partir els fitxers mixtos*
+- [ ] `engine/` (render, terreny, models, entrada, UI base, desar, ajustos, àudio) vs `games/grymbel/` (dades, zones, història) · *carpetes fetes (T3) i fitxers mixtos partits per blocs (T3b); falten les funcions mixtes i les taules (T4)*
 - [ ] Les taules `IT`, `CL`, `EN`, `ZONES`, `LORE`, missions → fitxers de dades per joc
 - [x] `build.js` rep el joc com a paràmetre: `node build.js grymbel` (T3)
 - [ ] El combat passa a ser un mòdul opcional

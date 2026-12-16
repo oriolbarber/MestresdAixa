@@ -1,5 +1,6 @@
 /* ==========================================================================
-   g08 · INTERFÍCIE: HUD, minimapa, mapa, inventari, botiga, farga, talents, ajustos, tàctil
+   g08 · INTERFÍCIE: HUD, minimapa, mapa, panells, inventari, diari, ajustos, pausa i menú
+   (farga, talents i barra d'habilitats: modules/combat/g08_ui.js; parts de GRYMBEL: games/grymbel/g08_ui.js)
    ========================================================================== */
 const _pv = new THREE.Vector3();
 function proj(x, y, z) { _pv.set(x, y, z).project(cam); return _pv.z < 1 && Math.abs(_pv.x) < 1.15 && Math.abs(_pv.y) < 1.15 ? [(_pv.x * .5 + .5) * innerWidth, (-_pv.y * .5 + .5) * innerHeight] : null; }
@@ -10,12 +11,7 @@ function ft(x, y, z, t, c, big) {
 let banT = 0; function banner(t, s = '', dur = 3) { $('banT').textContent = t; $('banS').textContent = s; $('banner').classList.add('on'); banT = dur; }
 const setTxt = (id, v) => { const e = $(id); if (e._v !== v) { e._v = v; e.textContent = v; } };
 const setW = (id, v) => { const e = $(id), s = clamp(v, 0, 100).toFixed(1) + '%'; if (e._w !== s) { e._w = s; e.style.width = s; } };
-
 /* ===== HUD ===== */
-function buildActionBar() {
-  const C = CLS(), cc = '#' + C.c.toString(16).padStart(6, '0');
-  $('act').innerHTML = [['Q', '◆', tr(C.sk.n), cc, 'sQ'], ['R', '✦', tr(C.ul.n), cc, 'sR'], ['1', '❦', _('food'), '#7fffb0', 's1'], ['T', '✹', _('lights'), '#ffb060', 'sT']].map(([k, ic, lb, c, id]) => `<div class="slot" id="${id}" style="--c:${c}"><span class="k">${k}</span><span class="ic">${ic}</span><span class="lb">${lb}</span><span class="n"></span><div class="cdv"></div></div>`).join('');
-}
 function hud() {
   setTxt('hName', tr(CLS().n)); setTxt('hLvl', _('level') + ' ' + P.lvl);
   const mh = mx('hp'), mm = mx('mp'); setW('bh', 100 * P.hp / mh); setW('bhT', 100 * P.hp / mh); setW('bm', 100 * P.mp / mm); setW('bs', 100 * P.sp / mx('sp')); setW('bx', 100 * P.xp / need(P.lvl));
@@ -111,9 +107,6 @@ function renderPanel() {
   if (k === 'inv' || k === 'shop') renderInv(B, k === 'shop'); else if (k === 'smith') renderSmith(B); else if (k === 'tal') renderTal(B); else if (k === 'map') { B.innerHTML = `<canvas id="mapc"></canvas>`; B.style.padding = '6px'; requestAnimationFrame(() => drawFullMap($('mapc'))); } else if (k === 'set') renderSet(B); else if (k === 'help') B.innerHTML = helpHTML(); else if (k === 'journal') renderJournal(B); else if (k === 'codex') renderCodex(B);
   if (k !== 'map') B.style.padding = '';
 }
-const statTxt = id => { const i = IT[id]; if (!i) return ''; const u = upg(id), us = u ? ` <span class="gold">+${u}</span>` : '';
-  return i.t === 'w' ? `${_('dmg')} ${Math.round(i.d * (1 + .12 * u))}${us} · ${_('spd')} ${(1 / i.s).toFixed(1)}× · ${_('reach')} ${i.rg ? _('ranged') : i.r + ' m'}${i.x ? '<br>✦ ' + tr(i.x) : ''}` : i.t === 'a' ? `${_('def')} ${Math.round(i.df * (1 + .15 * u))}${us} · ${_('move')} ${Math.round(i.sp * 100)}%` : i.t === 'am' || i.t === 'an' ? accTxt(i) : i.t === 'm' ? tr(i.x) : i.t === 'f' ? [i.h ? '+' + i.h + ' ' + _('life') : '', i.m ? '+' + i.m + ' ' + _('mana') : '', i.st ? '+' + i.st + ' ' + _('stam') : ''].filter(Boolean).join(' · ') : `${_('lightR')} ${i.L} m · ${_('dur')} ${i.f > 1e8 ? _('eternal') : i.f + ' s'}`; };
-function cmp(id) { const i = IT[id]; if (i.t !== 'w' && i.t !== 'a') return ''; const cur = IT[i.t === 'w' ? P.eq.w : P.eq.a]; if (!cur || cur.id === id) return ''; const a = i.t === 'w' ? i.d * (1 + .12 * upg(id)) : i.df * (1 + .15 * upg(id)), b = i.t === 'w' ? cur.d * (1 + .12 * upg(cur.id)) : cur.df * (1 + .15 * upg(cur.id)), dd = Math.round(a - b); return dd ? `<div class="${dd > 0 ? 'up' : 'dn'}">${dd > 0 ? '▲ +' : '▼ '}${dd} ${i.t === 'w' ? _('dmg') : _('def')} (${OPT.lang === 'es' ? 'vs equipado' : 'vs equipat'})</div>` : ''; }
 function renderInv(B, shop) {
   const tabs = [['all', _('all')], ['w', _('weapons')], ['a', _('armors')], ['j', _('jewel')], ['m', _('mats')], ['f', _('food')], ['l', _('lights')]];
   let ks = Object.keys(P.inv).filter(k => P.inv[k] > 0 && IT[k] && (invTab === 'all' || IT[k].t === invTab || (invTab === 'j' && (IT[k].t === 'am' || IT[k].t === 'an')))).sort((a, b) => TORD(IT[a].t) - TORD(IT[b].t) || IT[b].q - IT[a].q);
@@ -148,38 +141,10 @@ function use(id) {
   else { P.inv[id]--; P.eq.t = id; P.fuel = i.f; say(_('lit') + tr(i.n), 2); setGear(); AU.p('fireup'); }
   if (!P.inv[id] && !['w', 'a', 'am', 'an'].includes(i.t)) delete P.inv[id];
 }
-function eat() { const miss = mx('hp') - P.hp, f = Object.keys(P.inv).filter(k => IT[k] && IT[k].t === 'f' && IT[k].h && P.inv[k] > 0).sort((a, b) => IT[a].h - IT[b].h); if (!f.length) return say(_('noFood'), 1.5); use(f.find(k => IT[k].h >= miss) || f[f.length - 1]); }
-function torch() { if (P.eq.t) return say(_('torchOn'), 1.5); const l = Object.keys(P.inv).filter(k => IT[k] && IT[k].t === 'l' && P.inv[k] > 0).sort((a, b) => IT[a].L - IT[b].L); if (!l.length) return say(_('noTorch'), 1.5); use(l[l.length - 1]); }
-const matNeed = u => ({ f: u >= 2 ? u - 1 : 0, e: u >= 4 ? 1 : 0 });
-const TORD = t => ['w', 'a', 'am', 'an', 'l', 'f', 'm'].indexOf(t);
 const isEq = id => id && (id === P.eq.w || id === P.eq.a || id === P.eq.am || id === P.eq.an);
-function renderSmith(B) {
-  const row = id => { if (!id) return ''; const i = IT[id], u = upg(id), cost = Math.round(i.v * .5 * Math.pow(u + 1, 1.5)) + 25, mt = matNeed(u), okM = (P.inv.ferro || 0) >= mt.f && (P.inv.essencia || 0) >= mt.e, mtx = (mt.f ? ` · ⬢ ${mt.f} ${OPT.lang === 'es' ? 'hierro' : 'ferro'}` : '') + (mt.e ? ` · ⬢ ${mt.e} ${OPT.lang === 'es' ? 'esencia' : 'essència'}` : '');
-    return `<div class="r" style="background:#0006;border-radius:6px;margin-bottom:8px"><span style="font-size:calc(17px*var(--ui))"><b style="color:${rcol(i.q)}">${icon(i)} ${tr(i.n)}</b> <span class="gold">+${u}/5</span><br><small>${statTxt(id).replace(/<br>.*/, '')}</small></span>${u >= 5 ? `<button disabled>${_('maxed')}</button>` : `<button data-u="${id}" data-c="${cost}" ${P.gold < cost || !okM ? 'disabled' : ''}>${_('upgrade')} · ◆ ${cost}${mtx}</button>`}</div>`; };
-  B.innerHTML = `<p class="sub">${OPT.lang === 'es' ? 'Cada mejora: +12% daño del arma o +15% defensa de la armadura. Desde +3 hace falta hierro estelar; la +5 pide esencia de sombra.' : 'Cada millora: +12% de dany de l\'arma o +15% de defensa de l\'armadura. A partir de +3 cal ferro estel·lar; la +5 demana essència d\'ombra.'}</p>${row(P.eq.w)}${row(P.eq.a)}<p class="gold" style="text-align:right">◆ ${P.gold} ${_('gold')}</p>`;
-  B.onclick = e => { const b = e.target.closest('[data-u]'); if (!b) return; const c = +b.dataset.c; if (P.gold < c) return say(_('noGold'), 1.5); const mt = matNeed(upg(b.dataset.u)); if ((P.inv.ferro || 0) < mt.f || (P.inv.essencia || 0) < mt.e) return say(OPT.lang === 'es' ? 'Faltan materiales' : 'Falten materials', 1.5); P.gold -= c; if (mt.f) P.inv.ferro -= mt.f; if (mt.e) P.inv.essencia -= mt.e; P.upg[b.dataset.u] = upg(b.dataset.u) + 1; AU.p('anvil'); say(_('upgDone'), 1.5); renderSmith(B); };
-}
-function renderTal(B) {
-  B.innerHTML = `<p style="text-align:center;font-size:calc(17px*var(--ui))">${_('points')}: <b class="gold">${P.tp}</b></p><div class="tal">${BRANCH.map((br, bi) => `<div class="tcol" style="--c:${br.c}"><h3>${tr(br.n)}</h3>${TAL.filter(t => t.b === bi).map((t, i, arr) => { const r = tl(t.k), lk = i > 0 && !tl(arr[i - 1].k); return `<div class="tn${lk ? ' lk' : ''}" data-k="${t.k}"><span class="rk">${r}/${t.max}</span><b>${tr(t.n)}</b><small>${tr(t.d)}</small></div>`; }).join('')}</div>`).join('')}</div>`;
-  B.onclick = e => { const n = e.target.closest('[data-k]'); if (!n) return; const t = TAL.find(x => x.k === n.dataset.k), br = TAL.filter(x => x.b === t.b), i = br.indexOf(t);
-    if (P.tp <= 0 || tl(t.k) >= t.max || (i > 0 && !tl(br[i - 1].k))) { AU.p('deny'); return; } P.tal[t.k] = tl(t.k) + 1; P.tp--; AU.p('lvl'); renderTal(B); };
-}
 function renderJournal(B) {
   const L = objLines(); B.innerHTML = `<div class="help"><b>${_('objective')}</b><br>${L[0]}<br><br>${L.length > 1 ? `<b>${_('side')}</b><br>${L.slice(1).join('<br>')}<br><br>` : ''}<b>${_('frag')}</b>: ${P.frag.map((f, i) => (f ? '☾ ' : '· ') + tr(FRAG_AT[i].n)).join(' &nbsp; ')}<br><br>
   <b>${OPT.lang === 'es' ? 'Estadísticas' : 'Estadístiques'}</b><br>${_('level')} ${P.lvl} · ${P.kills} ${OPT.lang === 'es' ? 'enemigos derrotados' : 'enemics derrotats'} · ${P.chests.length}/${CH.length} ${OPT.lang === 'es' ? 'cofres' : 'cofres'} · ${P.bonf.length}/${BONF.length} ${OPT.lang === 'es' ? 'hogueras' : 'fogueres'} · ${Math.floor(P.playT / 60)} min</div>`;
-}
-function helpHTML() {
-  const es = OPT.lang === 'es', k = s => `<kbd>${s}</kbd>`;
-  return `<div class="help"><b>${es ? 'Tu misión' : 'La teva missió'}</b><br>${es ? 'La princesa Elyra está prisionera en el castillo de Vhal-Morn. Reúne los tres Fragmentos de Luna, abre la puerta del castillo y derrota al Rey de Ceniza.' : 'La princesa Elyra és presonera al castell de Vhal-Morn. Reuneix els tres Fragments de Lluna, obre la porta del castell i derrota el Rei de Cendra.'}<br><br>
-  <b>${es ? 'Controles' : 'Controls'}</b><br>${k('W A S D')} ${es ? 'mover' : 'moure'} · ${k(es ? 'Ratón' : 'Ratolí')} ${es ? 'cámara (clic para capturarlo)' : 'càmera (clic per capturar-lo)'} · ${k(es ? 'Rueda' : 'Roda')} zoom<br>
-  ${k('Clic')} / ${k('J')} ${es ? 'atacar (3 golpes seguidos = combo)' : 'atacar (3 cops seguits = combo)'} · ${k(es ? 'Clic derecho' : 'Clic dret')} / ${k('K')} ${es ? 'golpe fuerte (mantén para cargarlo; rompe guardias)' : 'cop fort (mantén per carregar-lo; trenca guàrdies)'}<br>
-  ${k('Shift')} ${es ? 'bloquear (justo antes del golpe = parada)' : 'bloquejar (just abans del cop = parada)'} · ${k(es ? 'Espacio' : 'Espai')} ${es ? 'esquivar' : 'esquivar'} · ${k('Tab')} ${es ? 'fijar enemigo' : 'fixar enemic'}<br>
-  ${k('Q')} ${es ? 'habilidad' : 'habilitat'} · ${k('R')} ${es ? 'suprema (nivel 5)' : 'suprema (nivell 5)'} · ${k('1')} ${es ? 'comer' : 'menjar'} · ${k('T')} ${es ? 'antorcha' : 'torxa'} · ${k('E')} ${es ? 'interactuar' : 'interactuar'}<br>
-  ${k('I')} ${es ? 'inventario' : 'inventari'} · ${k('M')} ${es ? 'mapa' : 'mapa'} · ${k('N')} ${es ? 'talentos' : 'talents'} · ${k('J')}+${k('Shift')} ${es ? 'diario' : 'diari'} · ${k('C')} ${es ? 'códex' : 'còdex'} · ${k('H')} ${es ? 'ayuda' : 'ajuda'} · ${k('Esc')} ${es ? 'pausa' : 'pausa'}<br><br>
-  <b>${es ? 'Consejos' : 'Consells'}</b><br>• ${es ? 'Sigue la flecha dorada y el haz de luz: siempre te llevan al objetivo.' : 'Segueix la fletxa daurada i el feix de llum: sempre et porten a l\'objectiu.'}<br>• ${es ? 'Los enemigos marcan sus ataques fuertes con círculos rojos en el suelo: ¡apártate!' : 'Els enemics marquen els atacs forts amb cercles vermells a terra: aparta\'t!'}<br>
-  • ${es ? 'Enciende hogueras (E): descansas, guardas y puedes viajar a ellas desde el mapa.' : 'Encén fogueres (E): descanses, deses i hi pots viatjar des del mapa.'}<br>• ${es ? 'La antorcha ilumina, pero los enemigos te ven desde más lejos.' : 'La torxa il·lumina, però els enemics et veuen de més lluny.'}<br>
-  • ${es ? 'Mejora el arma en la fragua de Bruno y compra pociones a Lía (aldea de Brumaval).' : 'Millora l\'arma a la farga del Bruno i compra pocions a la Lia (aldea de Bromavall).'}<br><br>
-  <b>${es ? 'Rarezas' : 'Rareses'}</b><br>${RAR.map((r, i) => `<span style="color:${rcol(i)}">${stars(i)} ${tr(r[0])}</span>`).join(' · ')}</div>`;
 }
 /* ===== AJUSTOS CENTRALITZATS (un sol apartat amb categories) ===== */
 const SETC = [
@@ -260,10 +225,7 @@ function pause() {
   else if (mode === 'pause') { mode = 'play'; $('pause').hidden = true; lockMouse(); AU.duck(0); }
 }
 function fullscreen() { try { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else { const r = d.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => say(_('noFull'), 2)); } } catch (e) { say(_('noFull'), 2); } }
-
 /* ===== MENÚ PRINCIPAL ===== */
-const SEL = { cls: 'arcont', skin: 'clase' };
-const SKINS = [['clase', S.classLook], ['caballero_ardiente', ['Cavaller ardent', 'Caballero ardiente']], ['bruja', ['Bruixa', 'Bruja']], ['duende', ['Follet', 'Duende']], ['troll', ['Trol violeta', 'Troll violeta']]];
 function refreshTexts() {
   const es = OPT.lang === 'es', sv = loadSave();
   $('tTag').textContent = _('tag'); $('tCred').textContent = _('credit'); $('ltx').textContent = _('loading');
