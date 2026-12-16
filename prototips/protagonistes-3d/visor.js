@@ -23,7 +23,7 @@ const $ = id => document.getElementById(id);
 /* ----- Dades ----- */
 const MODELS = {
   A: { nom: 'Calb i ulleres', curt: 'Calb', cabell: null, barba: false, ulleres: 'posades', trena: false },
-  B: { nom: 'Trena viking i barba llarga', curt: 'Trena', cabell: 'rapat', barba: 'llarga', ulleres: null, trena: true },
+  B: { nom: 'Laterals rapats, trena viking i barba llarga', curt: 'Trena', cabell: 'rapat', cresta: true, barba: 'llarga', ulleres: null, trena: true },
   C: { nom: 'Cabell curt', curt: 'Curt', cabell: 'curt', barba: false, ulleres: null, trena: false },
   D: { nom: 'Melena, barba i ulleres de diadema', curt: 'Melena', cabell: 'llarg', barba: true, ulleres: 'diadema', trena: false },
 };
@@ -198,7 +198,7 @@ function construeix(key, c) {
   roba(BASE.geoFaixa, c.faixa);
   const afegeix = (g, tipus) => {
     for (const m of peces(g)) {
-      const n = new THREE.SkinnedMesh(m.geometry, m.material.clone()); n.name = m.name; n.castShadow = n.receiveShadow = true; n.frustumCulled = false;
+      const n = new THREE.SkinnedMesh(m.geometry, m.material.clone()); n.name = m.name; if (g === BASE.rapat) n.userData.rasat = 1; n.castShadow = n.receiveShadow = true; n.frustumCulled = false;
       root.add(n); n.bind(new THREE.Skeleton(sk.bones, m.skeleton.boneInverses), m.bindMatrix);
       if (tipus === 'cap') { if (/Hair/.test(n.material.name)) mats.cabell.push(n.material); else if (/Superhero/.test(n.material.name)) mats.pell.push(n.material); }
       else mats.cabell.push(n.material);
@@ -206,10 +206,17 @@ function construeix(key, c) {
   };
   afegeix(BASE.cap, 'cap');
   if (M.cabell && c.barret === 'cap') afegeix(BASE[M.cabell]); // amb barret, el cabell queda amagat a sota
+  // laterals rapats: el cabell curt es tenyeix mig color pell; a dalt, una franja de cabell llarg pentinat enrere
+  if (M.cresta) { 
+    if (c.barret === 'cap') { const mc = mat(c.cabell, { roughness: .9 }); mats.cabell.push(mc);
+      const n = new THREE.SkinnedMesh(BASE.geoCresta, mc); n.castShadow = true; n.frustumCulled = false; root.add(n);
+      n.bind(new THREE.Skeleton(sk.bones, BASE.crani.skeleton.boneInverses), BASE.crani.bindMatrix); }
+    }
   if (M.barba) afegeix(M.barba === 'llarga' ? BASE.barbaLlarga : BASE.barba);
   const pb = new THREE.Color(PELL_BASE), pell = new THREE.Color(c.pell); pell.setRGB(pell.r / pb.r, pell.g / pb.g, pell.b / pb.b);
   for (const m of mats.pell) m.color.copy(pell);
   for (const m of mats.cabell) { m.color.set(c.cabell); if (m.map) m.color.multiplyScalar(1.15); }
+  if (M.cresta) root.traverse(o => { if (o.isSkinnedMesh && o.userData.rasat) o.material.color.copy(new THREE.Color(c.cabell).lerp(new THREE.Color(c.pell), .55)); });
   // accessoris en coordenades del món en postura de repòs, i després lligats a l'os del cap / de la mà
   root.updateMatrixWorld(true);
   const cap = os('Head'), ma = os('hand_r');
@@ -464,7 +471,10 @@ window.__visor = { pas, S, PJ, cam, ctl, tria };
     }
     G.computeVertexNormals(); o.geometry = G;
   });
-  BASE = { roba, cap, barba, barbaLlarga, llarg, rapat, curt, capBox, cos, geoFaixa };
+  // franja de dalt per al model B: closca del crani, del front fins on neix la trena, pentinada enrere
+  let crani; cap.scene.updateMatrixWorld(true); cap.scene.traverse(o => { if (o.isSkinnedMesh && /Superhero/.test(o.material.name)) crani = o; });
+  const geoCresta = closca(crani, v => Math.abs(v.x) < .042 - Math.max(0, capBox.cz - v.z) * .1 && (v.y > capBox.top - .065 || (v.z < capBox.cz - .03 && v.y > capBox.top - .15)), .013);
+  BASE = { crani, geoCresta, roba, cap, barba, barbaLlarga, llarg, rapat, curt, capBox, cos, geoFaixa };
   { const r = cloneSk(roba.scene); let s2; r.traverse(o => { if (o.isSkinnedMesh) s2 = o.skeleton; }); calculaPuny(r, s2, CLIPS.TreeChopping_Loop); }
   window.__visor.capBox = capBox; window.__visor.BASE = BASE;
   $('carrega').remove();
