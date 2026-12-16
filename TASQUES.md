@@ -85,7 +85,7 @@ i es parla amb el mestre.
 **Fet quan:** un rai ben fet arriba a la illa 2; un de mal fet torna a la platja i el mestre diu què ha fallat.
 
 ### T11 · Illa 2: món nou i primeres electroportàtils
-> Segona illa amb fusta nova (proposta: alzina i freixe ⚑), electricitat i primeres eines **electroportàtils** (§5, §14).
+> Segona illa amb **alzina i om** (decidit per l'Oriol), electricitat i primeres eines **electroportàtils** (§5, §14).
 > Amb el rai es pot tornar a la illa 1. Cada illa, collint i replantant, dona tota la fusta del seu vaixell.
 
 **Fet quan:** s'arriba a la illa 2, s'hi pot treballar amb una electroportàtil i es pot tornar a la illa 1 i venir.

@@ -249,7 +249,7 @@ Idea de l'Oriol: **el vaixell és la clau per passar d'illa**. Cada illa és un 
 | Illa | Què hi trobes | Vaixell per marxar | Grau en arribar a la següent |
 |---|---|---|---|
 | 1 · Illa d'inici | Bosc petit (pi, roure, om), eines manuals bàsiques, el mestre d'aixa, barques per reparar | Rai | Aprenent |
-| 2 | Més espècies (alzina, freixe), botiga més gran, primeres electroportàtils ⚑ | Bot de rems | Oficial |
+| 2 | Fusta: **alzina i om** (decidit), botiga més gran, primeres electroportàtils ⚑ | Bot de rems | Oficial |
 | 3 | Calafat i ferrer, fusta per a quadernes corbes, més electroportàtils ⚑ | Llagut a rems | Mestre d'aixa |
 | 4 | Veler, fusta importada, primeres màquines estacionàries ⚑ | Llaüt de vela llatina | — |
 | Final · **Arenys de Mar** (la més llunyana) | Terreny per muntar el taller propi, **Els Tres Turons**; vaixells propis | — | **Gran mestre d'aixa** (final) |
