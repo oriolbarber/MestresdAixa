@@ -23,7 +23,7 @@ const $ = id => document.getElementById(id);
 /* ----- Dades ----- */
 const MODELS = {
   A: { nom: 'Calb i ulleres', curt: 'Calb', cabell: null, barba: false, ulleres: 'posades', trena: false },
-  B: { nom: 'Trena viking i barba', curt: 'Trena', cabell: 'rapat', barba: true, ulleres: null, trena: true },
+  B: { nom: 'Trena viking i barba llarga', curt: 'Trena', cabell: 'rapat', barba: 'llarga', ulleres: null, trena: true },
   C: { nom: 'Cabell curt', curt: 'Curt', cabell: 'curt', barba: false, ulleres: null, trena: false },
   D: { nom: 'Melena, barba i ulleres de diadema', curt: 'Melena', cabell: 'llarg', barba: true, ulleres: 'diadema', trena: false },
 };
@@ -40,17 +40,18 @@ const PARTS = [
   ['pantalons', 'Pantalons', ['#4a3626', '#7a5a3a', '#26324a', '#3a3d42', '#1f1d1c', '#a8957a']],
 ];
 const BARRETS = [['cap', 'Cap'], ['barretina', 'Barretina'], ['gorra', 'Gorra']];
+// valors triats per l'Oriol al visor (exportats el 2026-12-16)
 const DEF = {
-  A: { pell: '#dcae88', cabell: '#8d8a86', camisa: '#f1ece0', ratlles: null, armilla: '#24201d', faixa: '#1f1d1c', pantalons: '#4a3626', barret: 'cap', cuir: .55, alcada: 1, cos: 1.04 },
-  B: { pell: '#f0c9a8', cabell: '#9a5b2e', camisa: '#5d7896', ratlles: null, armilla: null, faixa: '#a8282a', pantalons: '#3a3d42', barret: 'cap', cuir: .85, alcada: 1.03, cos: 1.08 },
-  C: { pell: '#a8714c', cabell: '#1c1612', camisa: '#d9c7a0', ratlles: null, armilla: null, faixa: '#2c4a7a', pantalons: '#7a5a3a', barret: 'barretina', cuir: 1.15, alcada: .98, cos: .97 },
-  D: { pell: '#c68f6a', cabell: '#3b2618', camisa: '#f1ece0', ratlles: '#2c4a7a', armilla: null, faixa: '#1f1d1c', pantalons: '#26324a', barret: 'cap', cuir: .75, alcada: 1, cos: 1 },
+  A: { pell: '#c68f6a', cabell: '#1c1612', camisa: '#f1ece0', ratlles: null, armilla: '#4a3626', faixa: '#1f1d1c', pantalons: '#4a3626', barret: 'cap', cuir: 0.55, alcada: 1, cos: 0.99 },
+  B: { pell: '#c68f6a', cabell: '#3b2618', camisa: '#5d7896', ratlles: null, armilla: null, faixa: '#2c4a7a', pantalons: '#3a3d42', barret: 'cap', cuir: 0.85, alcada: 1.03, cos: 1.08 },
+  C: { pell: '#a8714c', cabell: '#1c1612', camisa: '#d9c7a0', ratlles: '#a8282a', armilla: null, faixa: '#a8282a', pantalons: '#1f1d1c', barret: 'gorra', cuir: 1.15, alcada: 0.92, cos: 0.97 },
+  D: { pell: '#c68f6a', cabell: '#3b2618', camisa: '#d9c7a0', ratlles: '#1f1d1c', armilla: null, faixa: '#1f1d1c', pantalons: '#a8957a', barret: 'cap', cuir: 0.75, alcada: 0.96, cos: 0.9 },
 };
 const POSES = [['quiet', 'Quiet', 'Idle_Loop'], ['caminar', 'Caminar', 'Walk_Loop'], ['destral', 'Destral', 'TreeChopping_Loop'], ['agenollat', 'Reparar', 'Fixing_Kneeling']];
 const KEYS = Object.keys(MODELS);
 
 /* ----- Estat desat ----- */
-const CLAU = 'md-protagonistes3d-v2';
+const CLAU = 'md-protagonistes3d-v3';
 const clon = o => JSON.parse(JSON.stringify(o));
 let S = { sel: 'A', pose: 'quiet', vista: 'un', tema: 'auto', lletra: 'normal', cfg: clon(DEF) };
 try { const d = JSON.parse(localStorage.getItem(CLAU)); if (d) { S = { ...S, ...d }; for (const k of KEYS) S.cfg[k] = { ...DEF[k], ...(d.cfg || {})[k] }; } } catch (e) { }
@@ -205,7 +206,7 @@ function construeix(key, c) {
   };
   afegeix(BASE.cap, 'cap');
   if (M.cabell && c.barret === 'cap') afegeix(BASE[M.cabell]); // amb barret, el cabell queda amagat a sota
-  if (M.barba) afegeix(BASE.barba);
+  if (M.barba) afegeix(M.barba === 'llarga' ? BASE.barbaLlarga : BASE.barba);
   const pb = new THREE.Color(PELL_BASE), pell = new THREE.Color(c.pell); pell.setRGB(pell.r / pb.r, pell.g / pb.g, pell.b / pb.b);
   for (const m of mats.pell) m.color.copy(pell);
   for (const m of mats.cabell) { m.color.set(c.cabell); if (m.map) m.color.multiplyScalar(1.15); }
@@ -214,13 +215,23 @@ function construeix(key, c) {
   const cap = os('Head'), ma = os('hand_r');
   const H = BASE.capBox; // caixa del cap en repòs (calculada un cop)
   const metall = mat('#4a4038', { roughness: .35, metalness: .8 });
-  const fesUlleres = (y, z, rx) => {
-    const g = new THREE.Group();
-    for (const s of [-1, 1]) { mesh(new THREE.TorusGeometry(.0195, .0026, 8, 24), metall, g, [s * .032, 0, 0]); mesh(new THREE.BoxGeometry(.003, .003, .1), metall, g, [s * .056, .003, -.05]); }
+  // vidre: rectangle de cantons arrodonits (ample × alt, radi del cantó); r = 0 dona les rodones
+  const montura = (am, al, rc) => {
+    const pts = [], n = 10, hx = am / 2 - rc, hy = al / 2 - rc;
+    for (const [cx, cy, a0] of [[hx, hy, 0], [-hx, hy, PI / 2], [-hx, -hy, PI], [hx, -hy, 3 * PI / 2]])
+      for (let i = 0; i <= n; i++) { const a = a0 + i / n * PI / 2; pts.push(new THREE.Vector3(cx + Math.cos(a) * rc, cy + Math.sin(a) * rc, 0)); }
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, .0028, 6, true);
+  };
+  const fesUlleres = (y, z, rx, grans) => {
+    const g = new THREE.Group(), sep = grans ? .036 : .032;
+    for (const s of [-1, 1]) {
+      mesh(grans ? montura(.047, .037, .015) : new THREE.TorusGeometry(.0195, .0026, 8, 24), metall, g, [s * sep, 0, 0], grans ? [0, 0, s * .04] : null);
+      mesh(new THREE.BoxGeometry(.003, .003, .1), metall, g, [s * (sep + (grans ? .026 : .024)), .003, -.05]);
+    }
     mesh(new THREE.TorusGeometry(.009, .0025, 6, 12, PI), metall, g, [0, .002, 0]);
     g.position.set(H.cx, y, z); g.rotation.x = rx; root.add(g); cap.attach(g);
   };
-  if (M.ulleres === 'posades') fesUlleres(H.ulls + .005, H.front + .007, 0);
+  if (M.ulleres === 'posades') fesUlleres(H.ulls + .004, H.front + .009, 0, true);
   if (M.ulleres === 'diadema') fesUlleres(H.top + .012, H.cz + .045, -.95);
   if (M.trena) {
     const mc = mat(c.cabell, { roughness: .9 });
@@ -442,7 +453,18 @@ window.__visor = { pas, S, PJ, cam, ctl, tria };
   { const G = cos.geometry, P = G.attributes.position, V = new THREE.Vector3(), a = new Float32Array(P.count * 3);
     for (let i = 0; i < P.count; i++) { cos.getVertexPosition(i, V); V.applyMatrix4(cos.matrixWorld); V.toArray(a, i * 3); }
     G.setAttribute('repos', new THREE.BufferAttribute(a, 3)); }
-  BASE = { roba, cap, barba, llarg, rapat, curt, capBox, cos, geoFaixa };
+  // barba llarga (~20 cm sota la barbeta): s'estira cap avall la barba del paquet, s'estreny i es decanta cap endavant
+  const barbaLlarga = { scene: cloneSk(barba.scene) };
+  barbaLlarga.scene.traverse(o => {
+    if (!o.isSkinnedMesh) return; const G = o.geometry.clone(), P = G.attributes.position, y0 = 1.625, k = 2.9;
+    for (let i = 0; i < P.count; i++) {
+      const y = P.getY(i); if (y >= y0) continue;
+      const y2 = y0 - (y0 - y) * k, s = (y0 - y2) / .2;
+      P.setXYZ(i, P.getX(i) * (1 - .4 * s * s), y2, P.getZ(i) + .045 * s);
+    }
+    G.computeVertexNormals(); o.geometry = G;
+  });
+  BASE = { roba, cap, barba, barbaLlarga, llarg, rapat, curt, capBox, cos, geoFaixa };
   { const r = cloneSk(roba.scene); let s2; r.traverse(o => { if (o.isSkinnedMesh) s2 = o.skeleton; }); calculaPuny(r, s2, CLIPS.TreeChopping_Loop); }
   window.__visor.capBox = capBox; window.__visor.BASE = BASE;
   $('carrega').remove();
