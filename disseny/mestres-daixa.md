@@ -1,4 +1,4 @@
-# Mestres d'Aixa · Document de disseny (esborrany 0.3)
+# Mestres d'Aixa · Document de disseny (esborrany 0.4)
 
 > Estat: **en disseny**. Les dades tècniques de fusteria (fustes, usos, eines, peces) són una primera proposta
 > i **les ha de validar l'Oriol** abans de programar-les. Marcades amb ⚑ les que cal revisar especialment.
@@ -6,10 +6,13 @@
 > **Novetat 0.2:** §11 Personatges i §12 Com es juga (detall). Són propostes per discutir; tot el que és nou porta ⚑
 > fins que l'Oriol ho validi. S'han afegit les preguntes 6–12 al §10. Respostes de l'Oriol (2026-12-15) marcades amb ✅: totes les del §10 contestades.
 > **0.3:** §13 Idees del gènere «netejar-ho tot» i preguntes 13–18.
+> **0.4 (canvi d'estructura):** respostes al §13. El joc passa a ser un **arc d'illes** (§14) i les eines van de
+> **manuals → electroportàtils → estacionàries** (§5). S'han refet el §1, el §5, el §7 i el §12.5.
 
 ## 1. Idea en una frase
-Ets aprenent en una drassana de la costa: tales arbres, treballes la fusta, aconsegueixes eines i construeixes vaixells
-cada cop millors, fins a armar un llaüt de vela llatina.
+Comences en una illa petita amb poques eines manuals: tales, treballes la fusta i construeixes el primer vaixell per
+**marxar a una altra illa**, on hi ha més fusta, eines i oficis. Illa rere illa fas vaixells millors per anar més lluny,
+fins que a la més llunyana tens vaixells propis, un taller d'embarcacions de fusta i ets reconegut com a **gran mestre d'aixa**.
 
 ## 2. Objectius
 - **Joc:** un cicle tranquil i satisfactori de *recollir → transformar → construir → provar al mar*.
@@ -52,32 +55,31 @@ Cada fusta té quatre valors de 0 a 5. El joc no inventa propietats: s'han de va
 
 **Regla de joc:** una peça feta amb la fusta adequada dona bonificació; amb una d'inadequada, el vaixell perd qualitat o fa aigua amb el temps.
 
-## 5. Eines (proposta ⚑)
-| Eina | Per a què | Com s'aconsegueix |
-|---|---|---|
-| Destral | Talar i esbrancar | Inici |
-| Serra de dos (serra de serrar troncs) | Fer taulons | Inici (dues persones = més lent sol) |
-| Aixa | Desbastar peces corbes (quadernes, roda) | Primer encàrrec |
-| Ribot / garlopa | Allisar taulons del folre | Botiga |
-| Barrina | Foradar per a clavilles i claus | Botiga |
-| Escarpra i maça | Encaixos | Encàrrec |
-| Ferros de calafat i maceta | Calafatar amb estopa i quitrà | Mestre calafat |
-| Serra de cinta (taller) | Serrar molt més de pressa | Millora de la drassana |
+## 5. Eines (0.4, segons l'Oriol; ⚑ on s'assigna l'illa)
+Tres nivells, que s'obren a mesura que avances d'illa (§14). Les manuals no queden obsoletes: n'hi ha feines que
+només es fan bé a mà (§13.3).
 
-Les eines tenen **qualitat** (es poden millorar a la farga) i fan més ràpides i precises les feines.
+| Nivell | Eines | Quan |
+|---|---|---|
+| **Manuals** | Destral, serra de mà, serra de dos, enformador, maça, martell, claus, cola, serjants, aixa, ribot, barrina, ferros de calafat | Inici (illa 1); algunes es compren o es troben |
+| **Electroportàtils** | Trepant, serra de vogir (caladora), polidora rotorbital, polidora de banda, ribot elèctric | Illes del mig ⚑ |
+| **Estacionàries** (taller) | Serra de cinta, regruixadora, ingletadora | Illes finals, amb taller propi ⚑ |
+
+Les eines tenen **qualitat** (es poden millorar) i fan més ràpides i precises les feines.
+Les màquines no fan la feina soles: hi ha d'haver el jugador, però la fan molt més de pressa (és l'«automatització» del §13).
 
 ## 6. Parts del vaixell (vocabulari que ha d'aparèixer)
 Quilla · roda (proa) · codast (popa) · quadernes · sobrequilla · folre · regala · coberta · bancades · escalamots ·
 timó · pal · antena · vela llatina · calafat. ⚑ (afegir-ne o treure'n segons el que es treballi a classe)
 
-## 7. Progressió de vaixells
-| Nivell | Vaixell | Novetat que ensenya | Peces |
-|---|---|---|---|
-| 1 | **Rai** | Flotabilitat, lligar troncs | 6 troncs + corda |
-| 2 | **Bot de rems** | Quilla, roda, codast, folre senzill | ~20 peces |
-| 3 | **Llagut** | Quadernes corbes, calafat | ~40 peces |
-| 4 | **Llaüt amb vela llatina** | Pal, antena, vela, timó | ~60 peces |
-| 5 (opcional) | Embarcació gran per encàrrec | Tot el procés, temps i equip | — |
+## 7. Progressió de vaixells (lligada a les illes, §14 ⚑)
+| Nivell | Vaixell | Novetat que ensenya | Peces | Per arribar a |
+|---|---|---|---|---|
+| 1 | **Rai** | Flotabilitat, lligar troncs | 6 troncs + corda | Illa 2 (molt a prop) |
+| 2 | **Bot de rems** | Quilla, roda, codast, folre senzill | ~20 peces | Illa 3 |
+| 3 | **Llagut** | Quadernes corbes, calafat | ~40 peces | Illa 4 |
+| 4 | **Llaüt amb vela llatina** | Pal, antena, vela, timó | ~60 peces | Illa final |
+| 5 | Vaixells propis al taller final | Tot el procés, amb màquines | — | Final del joc |
 
 Estadístiques del vaixell: **velocitat**, **estabilitat**, **estanqueïtat**, **durabilitat**, **valor**.
 
@@ -192,11 +194,8 @@ El joc deixa equivocar-se i ho mostra a la prova al mar: fusta verda → el folr
 amb el temps; quilla de pi → el vaixell es torça. Cap error és definitiu: la peça es pot desmuntar i refer.
 
 ### 12.5 Progressió
-| Grau | Vaixells | S'obre |
-|---|---|---|
-| Aprenent | Rai, bot de rems | Destral, serra de dos, aixa, ribot |
-| Oficial | Llagut | Calafat, barrina, escarpra; primers encàrrecs |
-| Mestre d'aixa | Llaüt de vela llatina | Veler, fusta importada, millora de la drassana |
+La progressió és l'**arc d'illes** del §14: cada illa nova dona fusta, eines i oficis nous. Els graus d'ofici
+(aprenent → oficial → mestre d'aixa → gran mestre d'aixa) es guanyen en passar d'illa.
 
 ### 12.6 Què entra a l'MVP (amplia el §9)
 Protagonista (4 models) + **només el mestre d'aixa**. Grau d'aprenent complet: rai i bot de rems, muntats **per fases**.
@@ -235,9 +234,41 @@ Cada gest té **precisió** (preg. 10): passar el ribot a favor de la veta deixa
 - Construir sobre **terreny irregular**: la grada i els bancs tenen llocs fixos.
 
 ### 13.4 Preguntes noves (per a l'Oriol)
-13. El gest repetit i satisfactori (ribotejar, raspar, calafatar) ha de ser el **nucli** del joc, o un complement de la tala i el muntatge?
-14. **Reparar barques velles** dels pescadors (raspar, canviar posts, calafatar) per guanyar els primers diners: sí o no?
-15. **Automatitzar** amb mula, aprenents contractats i serradora d'aigua: hi ha de ser, o el jugador ho fa tot a mà?
-16. El **bosc s'esgota** i s'ha de replantar (el bosc es veu buidar com les dunes), o és infinit?
-17. **Troballes amagades** (eines velles, plantilles, fotografies) que omplen el Còdex: sí o no?
-18. Mida de la feina: el gènere juga amb tasques enormes (milers de fulles). Ho volem **exagerat** (talar mig bosc per a un llaüt) o **realista**?
+13. El gest repetit i satisfactori (ribotejar, raspar, calafatar) ha de ser el **nucli** del joc, o un complement de la tala i el muntatge? → ✅ **Complement.** Segons com funcioni a les proves, se li dona més o menys pes.
+14. **Reparar barques velles** dels pescadors (raspar, canviar posts, calafatar) per guanyar els primers diners: sí o no? → ✅ **Sí**, però les barques reparades són dels clients: el jugador no se les queda ni hi navega.
+15. **Automatitzar** amb mula, aprenents contractats i serradora d'aigua: hi ha de ser, o el jugador ho fa tot a mà? → ✅ **Màquines que s'obren en avançar**: manuals → electroportàtils → estacionàries (§5).
+16. El **bosc s'esgota** i s'ha de replantar (el bosc es veu buidar com les dunes), o és infinit? → ✅ **S'esgota.** Es pot replantar (tarda) o anar a buscar fusta més lluny.
+17. **Troballes amagades** (eines velles, plantilles, fotografies) que omplen el Còdex: sí o no? → ✅ **Més endavant.** De moment: diners amagats i alguna eina manual.
+18. Mida de la feina: el gènere juga amb tasques enormes (milers de fulles). Ho volem **exagerat** (talar mig bosc per a un llaüt) o **realista**? → ✅ **Realista.**
+
+## 14. Arc d'illes (estructura del joc, 0.4)
+Idea de l'Oriol: **el vaixell és la clau per passar d'illa**. Cada illa és un capítol.
+
+| Illa | Què hi trobes | Vaixell per marxar | Grau en arribar a la següent |
+|---|---|---|---|
+| 1 · Illa d'inici | Bosc petit (pi, roure, om), eines manuals bàsiques, el mestre d'aixa, barques per reparar | Rai | Aprenent |
+| 2 | Més espècies (alzina, freixe), botiga més gran, primeres electroportàtils ⚑ | Bot de rems | Oficial |
+| 3 | Calafat i ferrer, fusta per a quadernes corbes, més electroportàtils ⚑ | Llagut | Mestre d'aixa |
+| 4 | Veler, fusta importada, primeres màquines estacionàries ⚑ | Llaüt de vela llatina | — |
+| Final · Illa més llunyana | Terreny per muntar el **taller propi**; vaixells propis | — | **Gran mestre d'aixa** (final) |
+
+Regles:
+- El **bosc de cada illa s'esgota** (realista): es pot replantar, que tarda, o anar a buscar fusta a una altra illa amb el vaixell que ja tens.
+- Les **reparacions** de barques de pescadors donen diners a cada illa, però no donen vaixells propis.
+- Els vaixells propis es queden: amb el rai o el bot pots tornar a illes anteriors a buscar fusta ⚑.
+- Hi ha **diners i alguna eina manual amagats** per trobar a cada illa.
+- La **prova al mar** (T10) passa a ser el viatge a la illa següent: si el vaixell fa aigua o no va recte, no hi arribes i tornes a la platja a refer-lo (sense perdre res).
+
+### 14.1 Coses que xoquen amb decisions anteriors (cal que l'Oriol triï)
+- **Època (preg. 12, «tradicional»)**: amb ingletadora i polidores, el joc comença tradicional i acaba amb taller modern.
+  Proposta: es manté així, i les illes del final són «més modernes» ⚑.
+- **Lloc real (preg. 4)**: el Maresme no té illes. Opcions: illes inventades d'aire mediterrani, o illes reals (Balears, Medes…) ⚑.
+- **D'on surt l'electricitat** a les illes (generador, poble amb corrent…) ⚑.
+- **MVP (§9 i §12.6)**: proposta, només la **illa 1** completa: talar, reparar una barca, fer el rai i arribar a la illa 2.
+
+### 14.2 Preguntes noves (per a l'Oriol)
+19. Illes **inventades** d'aire mediterrani o **reals**? (Xoca amb la resposta 4.)
+20. **Quantes illes**: 5 com a la taula (una per vaixell) o més?
+21. Època: d'acord que **comenci tradicional i acabi amb màquines** modernes?
+22. Amb un vaixell ja fet, es pot **tornar a illes anteriors** (per exemple, a buscar fusta)?
+23. MVP = **illa 1 completa fins a arribar a la 2 amb el rai**: d'acord?
