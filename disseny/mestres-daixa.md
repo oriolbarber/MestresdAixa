@@ -96,16 +96,18 @@ Estadístiques del vaixell: **velocitat**, **estabilitat**, **estanqueïtat**, *
 
 **No es fa servir:** combat, enemics, caps, talents de combat.
 
-## 9. Abast del primer prototip (MVP)
-Només això, i ben fet:
-- Un bosc petit amb **3 espècies** (pi, roure, om).
-- Talar → tronc → serrar → **taulons i peces**.
-- Construir **un rai** i **un bot de rems** a la drassana (muntatge per passos, peça a peça).
-- Provar el bot al mar: flota / fa aigua / va recte.
-- Còdex amb les 3 fustes, 4 eines i les parts del bot.
+## 9. Abast del primer prototip (MVP) · decidit 0.4
+**Dues illes**, i ben fetes (la resta d'illes, en versions posteriors):
+- **Illa 1** (sense electricitat, eines manuals): bosc amb **3 espècies** (pi, roure, om), talar → serrar → taulons i peces,
+  reparar alguna barca per guanyar diners, construir el **rai** per fases i arribar-hi a la illa 2.
+- **Illa 2** (primeres eines electroportàtils ⚑): fusta nova, construir el **bot de rems** per fases i sortir-ne
+  (el viatge és la prova al mar: flota / fa aigua / va recte).
+- Cada illa, **collint i replantant**, dona tota la fusta que cal per al seu vaixell.
+- Protagonista (4 models), només el mestre d'aixa, diners i botiga, sense rellotge.
+- Còdex amb les fustes, les eines i les parts del rai i del bot.
 - Tot en català, en un sol HTML, sense connexió.
 
-**Fora de l'MVP:** assecat amb temps real, encàrrecs, vela llatina, multijugador.
+**Fora de l'MVP:** illes 3–5, llagut, llaüt i vela llatina, màquines estacionàries, troballes del Còdex, multijugador.
 
 ## 10. Preguntes obertes (per decidir amb l'Oriol)
 1. Personatge en tercera persona (com GRYMBEL) o vista de drassana des de dalt? → ✅ **Tercera persona.**
@@ -119,7 +121,7 @@ Només això, i ben fet:
 9. Calendari de jornades (matí/tarda/vespre) o temps lliure sense rellotge? → ✅ **Sense rellotge.**
 10. Els minijocs d'eina han de premiar la precisió (com un minijoc d'habilitat) o només triar bé l'eina i la fusta? → ✅ **Sí, la precisió compta.**
 11. Cal que es pugui treballar amb un company (serra de dos) en el mode local de dos jugadors, o només amb un NPC? → ✅ **Un sol jugador.** A l'MVP l'altra punta de la serra la fa el mestre ⚑.
-12. Època: drassana tradicional (principis del s. XX) o actual amb eines elèctriques al final? → ✅ **Tradicional.**
+12. Època: drassana tradicional (principis del s. XX) o actual amb eines elèctriques al final? → ✅ **Tradicional al principi**; matisat a la preg. 21: s'acaba amb màquines.
 
 ## 11. Personatges (proposta 0.2 ⚑)
 Regla de disseny: **cada personatge ensenya una part de l'ofici** i obre eines, receptes o entrades del Còdex.
@@ -198,7 +200,7 @@ La progressió és l'**arc d'illes** del §14: cada illa nova dona fusta, eines 
 (aprenent → oficial → mestre d'aixa → gran mestre d'aixa) es guanyen en passar d'illa.
 
 ### 12.6 Què entra a l'MVP (amplia el §9)
-Protagonista (4 models) + **només el mestre d'aixa**. Grau d'aprenent complet: rai i bot de rems, muntats **per fases**.
+Vegeu el §9 (dues illes). Protagonista (4 models) + **només el mestre d'aixa**. Rai i bot de rems, muntats **per fases**.
 Minijocs de destral, serra i ribot (§13). Sense rellotge. **Diners i botiga** (la botiga la porta el mestre a l'MVP ⚑).
 Època tradicional: cap eina elèctrica (la serra de cinta del §5 queda fora o com a millora molt tardana ⚑).
 
@@ -255,20 +257,19 @@ Idea de l'Oriol: **el vaixell és la clau per passar d'illa**. Cada illa és un 
 Regles:
 - El **bosc de cada illa s'esgota** (realista): es pot replantar, que tarda, o anar a buscar fusta a una altra illa amb el vaixell que ja tens.
 - Les **reparacions** de barques de pescadors donen diners a cada illa, però no donen vaixells propis.
-- Els vaixells propis es queden: amb el rai o el bot pots tornar a illes anteriors a buscar fusta ⚑.
+- Els vaixells propis es queden i **es pot tornar** a illes anteriors, però no cal: cada illa, collint i replantant, dona tota la fusta per al vaixell que porta a la següent.
 - Hi ha **diners i alguna eina manual amagats** per trobar a cada illa.
 - La **prova al mar** (T10) passa a ser el viatge a la illa següent: si el vaixell fa aigua o no va recte, no hi arribes i tornes a la platja a refer-lo (sense perdre res).
 
 ### 14.1 Coses que xoquen amb decisions anteriors (cal que l'Oriol triï)
-- **Època (preg. 12, «tradicional»)**: amb ingletadora i polidores, el joc comença tradicional i acaba amb taller modern.
-  Proposta: es manté així, i les illes del final són «més modernes» ⚑.
+- ✅ **Època** (preg. 21): illa 1 sense electricitat (només manuals), illes del mig amb electroportàtils, i al final estacionàries.
 - ~~Lloc real (preg. 4)~~ ✅ resolt a la preg. 19: illes inventades; noms de les illes 1–4 per decidir ⚑.
-- **D'on surt l'electricitat** a les illes (generador, poble amb corrent…) ⚑.
-- **MVP (§9 i §12.6)**: proposta, només la **illa 1** completa: talar, reparar una barca, fer el rai i arribar a la illa 2.
+- **D'on surt l'electricitat** a partir de la illa 2 (generador, poble amb corrent…) ⚑ — es pot decidir més endavant.
+- ✅ **MVP** (preg. 23): dues illes (§9).
 
 ### 14.2 Preguntes noves (per a l'Oriol)
 19. Illes **inventades** d'aire mediterrani o **reals**? (Xoca amb la resposta 4.) → ✅ **Inventades.** Picada d'ullet: la illa final es diu **Arenys de Mar** i el taller final, **Els Tres Turons** (l'institut).
 20. **Quantes illes**: 5 com a la taula (una per vaixell) o més? → ✅ **5**: rai, bot, llagut a rems, llaüt amb vela llatina i taller final.
-21. Època: d'acord que **comenci tradicional i acabi amb màquines** modernes?
-22. Amb un vaixell ja fet, es pot **tornar a illes anteriors** (per exemple, a buscar fusta)?
-23. MVP = **illa 1 completa fins a arribar a la 2 amb el rai**: d'acord?
+21. Època: d'acord que **comenci tradicional i acabi amb màquines** modernes? → ✅ **Sí**: illa 1 sense electricitat, després electroportàtils, al final estacionàries.
+22. Amb un vaixell ja fet, es pot **tornar a illes anteriors** (per exemple, a buscar fusta)? → ✅ **Sí**, però cada illa és autosuficient en fusta (collint i sembrant).
+23. MVP = **illa 1 completa fins a arribar a la 2 amb el rai**: d'acord? → ✅ **Dues illes**: sortir de la 1 amb el rai i de la 2 amb el bot.
