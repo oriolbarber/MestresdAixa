@@ -245,20 +245,20 @@ function construeix(key, c) {
     const g = new THREE.Group();
     // camí de la trena: neix a la coroneta, ressegueix el clatell i baixa per l'esquena (y respecte del cim, z)
     // (z de l'esquena del crani i del cos a cada alçada, menys el gruix de la trena: queda enganxada)
-    const cami = new THREE.CatmullRomCurve3([-.045, -.08, -.12, -.16, -.2, -.25, -.31, -.38, -.45]
-      .map(y => new THREE.Vector3(H.cx, H.top + y, H.perfil(H.top + y) - .014)));
+    const cami = new THREE.CatmullRomCurve3([-.11, -.14, -.17, -.21, -.25, -.31, -.38, -.45]
+      .map((y, i) => new THREE.Vector3(H.cx, H.top + y, H.perfil(H.top + y) - (i ? .01 : .002))));
     // un cordó de base i, a sobre, les baules inclinades a banda i banda (com una trena de tres)
-    mesh(new THREE.TubeGeometry(cami, 40, .012, 8), mc, g);
-    const N = 24, tg = new THREE.Vector3(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    mesh(new THREE.TubeGeometry(cami, 40, .007, 8), mc, g);
+    const N = 30, tg = new THREE.Vector3(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     for (let i = 0; i < N; i++) {
-      const t = i / (N - 1), p = cami.getPointAt(t), r = .021 - t * .007, s = i % 2 ? 1 : -1;
+      const t = i / (N - 1), p = cami.getPointAt(t), r = (.0135 - t * .004) * Math.min(1, .55 + t * 6), s = i % 2 ? 1 : -1;
       cami.getTangentAt(t, tg); q.setFromUnitVectors(up, tg.negate());
       const b = mesh(new THREE.SphereGeometry(r, 12, 8), mc, g, [p.x + s * r * .45, p.y, p.z]);
       b.quaternion.copy(q); b.rotateZ(s * .6); b.scale.set(.85, 1.9, .75);
     }
     const fi = cami.getPointAt(1);
-    mesh(new THREE.CylinderGeometry(.01, .01, .016, 10), mat('#5a3a22'), g, [fi.x, fi.y - .02, fi.z]);
-    mesh(new THREE.ConeGeometry(.014, .055, 10), mc, g, [fi.x, fi.y - .055, fi.z], [PI, 0, 0]);
+    mesh(new THREE.CylinderGeometry(.0075, .0075, .014, 10), mat('#5a3a22'), g, [fi.x, fi.y - .012, fi.z]);
+    mesh(new THREE.ConeGeometry(.01, .045, 10), mc, g, [fi.x, fi.y - .04, fi.z], [PI, 0, 0]);
     root.add(g); cap.attach(g);
   }
   // barba llarga (~20 cm): sota la barba del paquet, flocs que neixen de la mandíbula i la barbeta i
