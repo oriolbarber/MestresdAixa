@@ -74,22 +74,22 @@ function construeix(key, c) {
   };
   const root = new THREE.Group(), J = {};
   /* Maluc, pantalons i faixa */
-  const hip = J.hip = grp(root, [0, .98, 0]);
-  mesh(new THREE.CylinderGeometry(.16 * w, .17 * w, .2, 14), m.pant, hip, [0, -.03, 0], null, [1, 1, .74]);
-  mesh(new THREE.CylinderGeometry(.168 * w, .174 * w, .11, 18), m.faixa, hip, [0, .1, 0], null, [1, 1, .78]);
-  mesh(new THREE.BoxGeometry(.06, .2, .015), m.faixa, hip, [.15 * w, -.02, .06], [0, .5, .12]);
+  const hip = J.hip = grp(root, [0, .9, 0]);
+  mesh(new THREE.CylinderGeometry(.19 * w, .2 * w, .2, 14), m.pant, hip, [0, -.03, 0], null, [1, 1, .74]);
+  mesh(new THREE.CylinderGeometry(.2 * w, .206 * w, .11, 18), m.faixa, hip, [0, .1, 0], null, [1, 1, .78]);
+  mesh(new THREE.BoxGeometry(.06, .2, .015), m.faixa, hip, [.18 * w, -.02, .07], [0, .5, .12]);
   /* Tors: camisa, espatlles, armilla, coll */
   const torso = J.torso = grp(hip, [0, .1, 0]);
-  mesh(new THREE.CylinderGeometry(.2 * w, .165 * w, .46, 16), m.camisa, torso, [0, .23, 0], null, [1, 1, .7]);
-  mesh(caps(.075 * w, .26 * w), m.camisa, torso, [0, .41, 0], [0, 0, PI / 2], [1, 1, .85]);
+  mesh(new THREE.CylinderGeometry(.24 * w, .2 * w, .46, 16), m.camisa, torso, [0, .23, 0], null, [1, 1, .74]);
+  mesh(caps(.085 * w, .32 * w), m.camisa, torso, [0, .41, 0], [0, 0, PI / 2], [1, 1, .9]);
   if (c.armillaOn) {
-    mesh(new THREE.CylinderGeometry(.21 * w, .177 * w, .4, 20, 1, true, .32, 2 * PI - .64), m.armilla, torso, [0, .22, 0], null, [1, 1, .73]);
-    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(.012, .012, .012), m.metall, torso, [s * .045, .3 - (s + 1) * .0, .2 * w * .73 + .006]);
+    mesh(new THREE.CylinderGeometry(.25 * w, .212 * w, .4, 20, 1, true, .32, 2 * PI - .64), m.armilla, torso, [0, .22, 0], null, [1, 1, .77]);
+    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(.012, .012, .012), m.metall, torso, [s * .05, .3, .235 * w * .77 + .006]);
   }
   mesh(new THREE.CylinderGeometry(.062, .08, .05, 14, 1, true), m.camisa, torso, [0, .48, 0]);
-  mesh(new THREE.CylinderGeometry(.048, .053, .09, 12), m.pell, torso, [0, .5, 0]);
+  mesh(new THREE.CylinderGeometry(.06, .066, .09, 12), m.pell, torso, [0, .5, 0]);
   /* Cap */
-  const head = J.head = grp(torso, [0, .53, 0]);
+  const head = J.head = grp(torso, [0, .53, 0]); head.scale.setScalar(1.1);
   mesh(esf(.105, 28, 20), m.pell, head, [0, .11, 0], null, [.92, 1.08, 1]);
   mesh(esf(.085, 20, 14), m.pell, head, [0, .05, .02], null, [.95, .9, 1]);
   for (const s of [-1, 1]) {
@@ -139,27 +139,27 @@ function construeix(key, c) {
   if (M.ulleres === 'diadema') ulleres(head, [0, .205, .078], -.35, m.metall);
   /* Braços (s=-1 dret, s=1 esquerre; el personatge mira cap a +Z) */
   for (const [s, n] of [[-1, 'R'], [1, 'L']]) {
-    const sh = J['sh' + n] = grp(torso, [s * .215 * w, .42, 0]);
-    mesh(esf(.062 * w), m.camisa, sh, [0, 0, 0]);
-    mesh(caps(.053 * w, .19), m.camisa, sh, [0, -.13, 0]);
+    const sh = J['sh' + n] = grp(torso, [s * .265 * w, .41, 0]);
+    mesh(esf(.075 * w), m.camisa, sh, [0, 0, 0]);
+    mesh(caps(.064 * w, .18), m.camisa, sh, [0, -.13, 0]);
     const el = J['el' + n] = grp(sh, [0, -.27, 0]);
-    mesh(new THREE.CylinderGeometry(.056 * w, .052 * w, .055, 14), m.camisa, el, [0, -.005, 0]);
-    mesh(caps(.043 * w, .18), m.pell, el, [0, -.12, 0]);
+    mesh(new THREE.CylinderGeometry(.064 * w, .06 * w, .055, 14), m.camisa, el, [0, -.005, 0]);
+    mesh(caps(.052 * w, .17), m.pell, el, [0, -.12, 0]);
     const h = J['h' + n] = grp(el, [0, -.255, 0]);
-    mesh(esf(.045, 14, 10), m.pell, h, [0, -.03, 0], null, [.8, 1.2, .55]);
+    mesh(esf(.05, 14, 10), m.pell, h, [0, -.03, 0], null, [.85, 1.2, .6]);
     mesh(caps(.013, .035), m.pell, h, [-s * .03, -.02, .02], [.4, 0, -s * .5]);
   }
   /* Cames i espardenyes */
   for (const [s, n] of [[-1, 'R'], [1, 'L']]) {
-    const lg = J['leg' + n] = grp(hip, [s * .09 * w, -.08, 0]);
-    mesh(caps(.074 * w, .3), m.pant, lg, [0, -.2, 0]);
-    const kn = J['kn' + n] = grp(lg, [0, -.41, 0]);
-    mesh(caps(.06 * w, .3), m.pant, kn, [0, -.19, 0]);
-    const an = J['an' + n] = grp(kn, [0, -.41, 0]);
-    mesh(caps(.048, .13), m.esp, an, [0, -.045, .045], [PI / 2, 0, 0], [1.05, 1, .62]);
-    mesh(caps(.052, .12), m.sola, an, [0, -.073, .045], [PI / 2, 0, 0], [1.02, 1, .22]);
-    mesh(new THREE.TorusGeometry(.05, .006, 6, 18), m.esp, an, [0, .03, 0], [PI / 2, 0, 0]);
-    mesh(new THREE.TorusGeometry(.052, .006, 6, 18), m.esp, an, [0, .07, 0], [PI / 2 + .25, 0, 0]);
+    const lg = J['leg' + n] = grp(hip, [s * .105 * w, -.08, 0]);
+    mesh(caps(.09 * w, .24), m.pant, lg, [0, -.18, 0]);
+    const kn = J['kn' + n] = grp(lg, [0, -.37, 0]);
+    mesh(caps(.072 * w, .25), m.pant, kn, [0, -.18, 0]);
+    const an = J['an' + n] = grp(kn, [0, -.37, 0]);
+    mesh(caps(.055, .13), m.esp, an, [0, -.045, .045], [PI / 2, 0, 0], [1.05, 1, .62]);
+    mesh(caps(.058, .12), m.sola, an, [0, -.073, .045], [PI / 2, 0, 0], [1.02, 1, .22]);
+    mesh(new THREE.TorusGeometry(.058, .006, 6, 18), m.esp, an, [0, .03, 0], [PI / 2, 0, 0]);
+    mesh(new THREE.TorusGeometry(.064, .006, 6, 18), m.esp, an, [0, .07, 0], [PI / 2 + .25, 0, 0]);
   }
   /* Aixa a la mà dreta (només a la postura «Aixa»): mànec i fulla perpendicular */
   const ax = J.aixa = grp(J.hR, [0, -.035, 0]);
@@ -168,7 +168,7 @@ function construeix(key, c) {
   mesh(new THREE.BoxGeometry(.085, .13, .012), m.ferro, ax, [0, -.075, .465], [-.25, 0, 0]);
   ax.visible = false;
   root.scale.setScalar(c.alcada);
-  J.hipY = .98;
+  J.hipY = .9;
   return { root, J };
 }
 
@@ -272,7 +272,7 @@ function etiquetes() {
   const tots = S.vista === 'tots', W = vista.clientWidth, H = vista.clientHeight;
   for (const k of KEYS) {
     const d = ETQ[k]; d.style.display = tots ? '' : 'none'; if (!tots) continue;
-    v3.set(XS[k], 2.05 * S.cfg[k].alcada, 0).project(cam);
+    v3.set(XS[k], 1.97 * S.cfg[k].alcada, 0).project(cam);
     d.style.left = (v3.x * .5 + .5) * W + 'px'; d.style.top = (-v3.y * .5 + .5) * H + 'px'; d.classList.toggle('sel', k === S.sel);
   }
 }
