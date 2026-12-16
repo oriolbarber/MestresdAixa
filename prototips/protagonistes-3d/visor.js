@@ -208,14 +208,14 @@ function construeix(key, c) {
   if (M.cabell && c.barret === 'cap') afegeix(BASE[M.cabell]); // amb barret, el cabell queda amagat a sota
   // laterals rapats: el cabell curt es tenyeix mig color pell; a dalt, una franja de cabell llarg pentinat enrere
   if (M.cresta) { 
-    if (c.barret === 'cap') { const mc = mat(c.cabell, { roughness: .9 }); mats.cabell.push(mc);
+    if (c.barret === 'cap') { const mc = mat(c.cabell, { roughness: .9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); mats.cabell.push(mc);
       const n = new THREE.SkinnedMesh(BASE.geoCresta, mc); n.castShadow = true; n.frustumCulled = false; root.add(n);
       n.bind(new THREE.Skeleton(sk.bones, BASE.crani.skeleton.boneInverses), BASE.crani.bindMatrix); }
     }
-  if (M.barba) afegeix(M.barba === 'llarga' ? BASE.barbaLlarga : BASE.barba);
+  if (M.barba) afegeix(BASE.barba);
   const pb = new THREE.Color(PELL_BASE), pell = new THREE.Color(c.pell); pell.setRGB(pell.r / pb.r, pell.g / pb.g, pell.b / pb.b);
   for (const m of mats.pell) m.color.copy(pell);
-  for (const m of mats.cabell) { m.color.set(c.cabell); if (m.map) m.color.multiplyScalar(1.15); }
+  for (const m of mats.cabell) { m.color.set(c.cabell); if (m.map) m.color.multiplyScalar(1.15); if (m.userData.to) m.color.multiplyScalar(m.userData.to); }
   if (M.cresta) root.traverse(o => { if (o.isSkinnedMesh && o.userData.rasat) o.material.color.copy(new THREE.Color(c.cabell).lerp(new THREE.Color(c.pell), .55)); });
   // accessoris en coordenades del món en postura de repòs, i després lligats a l'os del cap / de la mà
   root.updateMatrixWorld(true);
@@ -244,8 +244,9 @@ function construeix(key, c) {
     const mc = mat(c.cabell, { roughness: .9 });
     const g = new THREE.Group();
     // camí de la trena: neix a la coroneta, ressegueix el clatell i baixa per l'esquena (y respecte del cim, z)
-    const cami = new THREE.CatmullRomCurve3([[-.06, H.cz - .085], [-.1, H.back + .018], [-.14, H.back - .004], [-.2, H.back + .02], [-.27, H.back + .02], [-.36, H.back - .01], [-.44, H.back - .04]]
-      .map(([y, z]) => new THREE.Vector3(H.cx, H.top + y, z)));
+    // (z de l'esquena del crani i del cos a cada alçada, menys el gruix de la trena: queda enganxada)
+    const cami = new THREE.CatmullRomCurve3([-.045, -.08, -.12, -.16, -.2, -.25, -.31, -.38, -.45]
+      .map(y => new THREE.Vector3(H.cx, H.top + y, H.perfil(H.top + y) - .014)));
     // un cordó de base i, a sobre, les baules inclinades a banda i banda (com una trena de tres)
     mesh(new THREE.TubeGeometry(cami, 40, .012, 8), mc, g);
     const N = 24, tg = new THREE.Vector3(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
@@ -258,6 +259,25 @@ function construeix(key, c) {
     const fi = cami.getPointAt(1);
     mesh(new THREE.CylinderGeometry(.01, .01, .016, 10), mat('#5a3a22'), g, [fi.x, fi.y - .02, fi.z]);
     mesh(new THREE.ConeGeometry(.014, .055, 10), mc, g, [fi.x, fi.y - .055, fi.z], [PI, 0, 0]);
+    root.add(g); cap.attach(g);
+  }
+  // barba llarga (~20 cm): sota la barba del paquet, flocs que neixen de la mandíbula i la barbeta i
+  // baixen fins al pit, cada un amb el seu gruix, llargada i una mica de gir (volum i textura de pèl)
+  if (M.barba === 'llarga') {
+    const g = new THREE.Group(), base = new THREE.Color(c.cabell);
+    const flocs = [[-.062, .14, .025, 1.0], [-.042, .19, .028, 1.1], [-.02, .215, .03, .95], [0, .2, .032, 1.05], [.022, .22, .03, .9], [.043, .18, .028, 1.08], [.063, .13, .024, .97],
+      [-.03, .16, .026, 1.03], [.03, .165, .026, .93], [0, .14, .03, 1.12]];
+    flocs.forEach(([x0, llarg, r0, to], i) => {
+      const y0 = 1.6 - Math.abs(x0) * .5, z0 = .062 + (i > 6 ? .012 : 0) - Math.abs(x0) * .35;
+      const cami = new THREE.CatmullRomCurve3([new THREE.Vector3(x0, y0 + .02, z0 - .01), new THREE.Vector3(x0 * .9, y0 - .03, z0 + .02),
+        new THREE.Vector3(x0 * .6, y0 - llarg * .55, z0 + .05), new THREE.Vector3(x0 * .25 + (i % 3 - 1) * .006, y0 - llarg, z0 + .06)]);
+      const tub = new THREE.TubeGeometry(cami, 24, 1, 8), pp = tub.attributes.position, q = new THREE.Vector3(), d = new THREE.Vector3();
+      for (let k = 0; k < pp.count; k++) { const t = Math.floor(k / 9) / 24, cc = cami.getPointAt(t); d.fromBufferAttribute(pp, k).sub(cc).normalize();
+        const r = r0 * (t < .15 ? .7 + 2 * t : 1 - .85 * ((t - .15) / .85) ** 1.3); q.copy(cc).addScaledVector(d, r); pp.setXYZ(k, q.x, q.y, q.z * 1 - d.z * r * .35); }
+      tub.computeVertexNormals();
+      const m = mat(base.clone().multiplyScalar(to), { roughness: .95 }); mats.cabell.push(m); m.userData.to = to;
+      mesh(tub, m, g);
+    });
     root.add(g); cap.attach(g);
   }
   // cues de la faixa, penjant al costat esquerre
@@ -460,21 +480,15 @@ window.__visor = { pas, S, PJ, cam, ctl, tria };
   { const G = cos.geometry, P = G.attributes.position, V = new THREE.Vector3(), a = new Float32Array(P.count * 3);
     for (let i = 0; i < P.count; i++) { cos.getVertexPosition(i, V); V.applyMatrix4(cos.matrixWorld); V.toArray(a, i * 3); }
     G.setAttribute('repos', new THREE.BufferAttribute(a, 3)); }
-  // barba llarga (~20 cm sota la barbeta): s'estira cap avall la barba del paquet, s'estreny i es decanta cap endavant
-  const barbaLlarga = { scene: cloneSk(barba.scene) };
-  barbaLlarga.scene.traverse(o => {
-    if (!o.isSkinnedMesh) return; const G = o.geometry.clone(), P = G.attributes.position, y0 = 1.625, k = 2.9;
-    for (let i = 0; i < P.count; i++) {
-      const y = P.getY(i); if (y >= y0) continue;
-      const y2 = y0 - (y0 - y) * k, s = (y0 - y2) / .2;
-      P.setXYZ(i, P.getX(i) * (1 - .4 * s * s), y2, P.getZ(i) + .045 * s);
-    }
-    G.computeVertexNormals(); o.geometry = G;
-  });
   // franja de dalt per al model B: closca del crani, del front fins on neix la trena, pentinada enrere
   let crani; cap.scene.updateMatrixWorld(true); cap.scene.traverse(o => { if (o.isSkinnedMesh && /Superhero/.test(o.material.name)) crani = o; });
-  const geoCresta = closca(crani, v => Math.abs(v.x) < .042 - Math.max(0, capBox.cz - v.z) * .1 && (v.y > capBox.top - .065 || (v.z < capBox.cz - .03 && v.y > capBox.top - .15)), .013);
-  BASE = { crani, geoCresta, roba, cap, barba, barbaLlarga, llarg, rapat, curt, capBox, cos, geoFaixa };
+  const geoCresta = closca(crani, v => Math.abs(v.x) < .042 - Math.max(0, capBox.cz - v.z) * .1 && (v.y > capBox.top - .065 || (v.z < capBox.cz - .03 && v.y > capBox.top - .15)), .006);
+  // perfil de l'esquena (crani i cos) a la línia del mig: z mínima per franges d'alçada
+  { const fr = {}, V = new THREE.Vector3(), pas = .02;
+    for (const m of [crani, cos]) { const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i++) { m.getVertexPosition(i, V); V.applyMatrix4(m.matrixWorld);
+      if (Math.abs(V.x) > .06) continue; const k = Math.round(V.y / pas); fr[k] = Math.min(fr[k] ?? 9, V.z); } }
+    capBox.perfil = y => { const k = Math.round(y / pas); for (let d = 0; d < 4; d++) { const v = Math.min(fr[k - d] ?? 9, fr[k + d] ?? 9); if (v < 9) return v; } return capBox.back; }; }
+  BASE = { crani, geoCresta, roba, cap, barba, llarg, rapat, curt, capBox, cos, geoFaixa };
   { const r = cloneSk(roba.scene); let s2; r.traverse(o => { if (o.isSkinnedMesh) s2 = o.skeleton; }); calculaPuny(r, s2, CLIPS.TreeChopping_Loop); }
   window.__visor.capBox = capBox; window.__visor.BASE = BASE;
   $('carrega').remove();
