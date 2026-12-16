@@ -46,7 +46,9 @@ els escenaris de `test/escenaris/` funcionen.
 ---
 
 ## Fase 3 · Mestres d'Aixa (MVP)
-Llegeix abans `disseny/mestres-daixa.md`. **Abans de T6, l'Oriol ha de respondre les preguntes obertes del §10.**
+Llegeix abans `disseny/mestres-daixa.md`. Les preguntes del §10 ja tenen resposta (esborrany 0.4).
+**Atenció:** el disseny 0.4 converteix el joc en un arc d'illes (§14) i l'MVP en **dues illes** (§9): la «costa» de la T6 és la illa 1,
+la T10 és el viatge d'una illa a la següent, i cal afegir la illa 2 (bot de rems). Revisar T6–T10 abans de començar-les.
 
 ### T6 · Món: bosc, platja i drassana
 > A partir de `games/buit/`, crea `games/mestres-daixa/`: un tros de costa amb bosc, platja i una drassana
