@@ -15,9 +15,9 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:var(--fs)/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit}
 /* ===== Estructura ===== */
-#app{display:grid;grid-template-rows:auto 1fr;height:100%}
+#app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);height:100%}
 header{display:flex;align-items:center;gap:.5rem;padding:.4rem .5rem .4rem 1rem;background:var(--pa);border-bottom:1px solid var(--vo)}
-header h1{font-size:1.1em;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1{font-size:1.1em;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header h1 small{color:var(--tx2);font-weight:400}
 .ico{min-width:48px;min-height:48px;border:0;background:none;border-radius:50%;font-size:1.5em;cursor:pointer}
 .ico:active{background:var(--es)}
@@ -26,7 +26,7 @@ main{display:grid;grid-template-columns:1fr minmax(340px,400px);min-height:0}
 #vista canvas{display:block;width:100%;height:100%}
 #panell{overflow:auto;padding:.8rem 1rem 2rem;background:var(--pa);border-left:1px solid var(--vo)}
 @media (max-width:820px){
-  main{grid-template-columns:1fr;grid-template-rows:52vh auto;overflow:auto}
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:52vh auto;overflow:auto}
   #panell{border-left:0;border-top:1px solid var(--vo);overflow:visible}
 }
 /* ===== Sobre el visor ===== */
