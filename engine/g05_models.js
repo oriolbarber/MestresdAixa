@@ -1,6 +1,6 @@
 /* ==========================================================================
    g05 · MODELS 3D ARTICULATS (peces fusionades per articulació → poques crides de dibuix)
-   Motor: Rig, registre MB, humanoide, capa, objectes a la mà i cofres. Models de GRYMBEL: games/grymbel/g05_models.js;
+   Motor: Rig, registre MB, humanoide, capa, objectes a la mà i cofres. Models del joc: games/<joc>/g05_models.js;
    armadura: modules/combat/g05_armor.js.
    ========================================================================== */
 class Rig {

@@ -1,6 +1,8 @@
 // Munta un joc en un sol HTML (sense connexió) a partir de engine/, modules/<m>/ i games/<joc>/
 // Ús: npm install && node build.js grymbel   (sense paràmetre: grymbel)
 // games/<joc>/game.json diu quins mòduls carrega ("modules") i l'ordre exacte dels fitxers ("load").
+// Les dades del joc (taules de contingut) són a games/<joc>/data/. A la plantilla, {{title}}, {{htmlTitle}} i {{description}}
+// es substitueixen pels camps del mateix nom de game.json.
 const fs=require('fs'),path=require('path');
 const joc=process.argv[2]||'grymbel';
 const gdir='games/'+joc;
@@ -11,7 +13,7 @@ if(!fs.existsSync(gdir+'/game.json')){
 const G=JSON.parse(fs.readFileSync(gdir+'/game.json','utf8'));
 const out=G.out||joc, mods=G.modules||[];
 // carpetes permeses: el motor, els mòduls declarats i el joc
-const dirs=['engine',...mods.map(m=>'modules/'+m),gdir];
+const dirs=['engine',...mods.map(m=>'modules/'+m),gdir,...(fs.existsSync(gdir+'/data')?[gdir+'/data']:[])];
 for(const m of mods) if(!fs.existsSync('modules/'+m)) throw new Error('Mòdul desconegut a '+gdir+'/game.json: '+m);
 const load=G.load||[];
 for(const f of load){
@@ -21,7 +23,8 @@ for(const f of load){
 // cap .js de codi oblidat: tot el que hi ha a les carpetes ha de sortir a "load"
 const oblidats=dirs.flatMap(d=>fs.readdirSync(d).filter(f=>f.endsWith('.js')&&f!=='vendor.js').map(f=>d+'/'+f)).filter(f=>!load.includes(f));
 if(oblidats.length) throw new Error('Fitxers que no surten a "load" de '+gdir+'/game.json: '+oblidats.join(', '));
-const t=fs.readFileSync(G.template||'engine/template.html','utf8');
+const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const t=fs.readFileSync(G.template||'engine/template.html','utf8').replace(/\{\{(\w+)\}\}/g,(m,k)=>{ if(G[k]==null) throw new Error('Falta "'+k+'" a '+gdir+'/game.json (plantilla)'); return esc(G[k]); });
 const F='node_modules/@fontsource/';
 const ff=(fam,file,w,st='normal')=>`@font-face{font-family:'${fam}';font-style:${st};font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(F+file).toString('base64')}) format('woff2')}`;
 const fonts=(G.fonts||[]).map(a=>ff(...a)).join('\n')+(G.fontsNote?'\n/* '+G.fontsNote+' */':'');

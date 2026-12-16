@@ -1,6 +1,6 @@
 /* ==========================================================================
    g06 · MOTOR: estat global, efectes genèrics, jugador base, animació, XP i objectes a terra
-   (el combat és a modules/combat/g06_combat.js i els talents i punts d'aparició a games/grymbel/g06_game.js)
+   (el combat és a modules/combat/g06_combat.js i els talents i punts d'aparició són del joc: games/<joc>/)
    ========================================================================== */
 let mode = 'load', time = 0, P = null, Q = null, PM = null;
 let E = [], PR = [], LOOT = [], CH = [], FXL = [], TELE = [], SPAWNS = [], NPCS = [];
