@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Protagonistes · Mestres d'Aixa</title>
+<style>
+/* ===== Colors (tema clar / fosc) ===== */
+:root{--bg:#f4efe6;--pa:#fffaf2;--tx:#241c14;--tx2:#6b5d4f;--vo:#d8ccbb;--ac:#8a4b1f;--act:#fff;--es:#e9dfd0;--esc:#dfeee6;
+  --fs:17px;color-scheme:light}
+:root[data-tema=fosc]{--bg:#16130f;--pa:#221d17;--tx:#f2eadf;--tx2:#b3a594;--vo:#3d342a;--ac:#e09a5b;--act:#1a120a;--es:#2d261e;--esc:#1f3a2c;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root[data-tema=auto]{--bg:#16130f;--pa:#221d17;--tx:#f2eadf;--tx2:#b3a594;--vo:#3d342a;--ac:#e09a5b;--act:#1a120a;--es:#2d261e;--esc:#1f3a2c;color-scheme:dark}}
+:root[data-lletra=gran]{--fs:20px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:var(--fs)/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit}
+/* ===== Estructura ===== */
+#app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);height:100%}
+header{display:flex;align-items:center;gap:.5rem;padding:.4rem .5rem .4rem 1rem;background:var(--pa);border-bottom:1px solid var(--vo)}
+header h1{font-size:1.1em;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{color:var(--tx2);font-weight:400}
+.ico{min-width:48px;min-height:48px;border:0;background:none;border-radius:50%;font-size:1.5em;cursor:pointer}
+.ico:active{background:var(--es)}
+main{display:grid;grid-template-columns:1fr minmax(340px,400px);min-height:0}
+#vista{position:relative;min-height:0;overflow:hidden;touch-action:none}
+#vista canvas{display:block;width:100%;height:100%}
+#panell{overflow:auto;padding:.8rem 1rem 2rem;background:var(--pa);border-left:1px solid var(--vo)}
+@media (max-width:820px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:52vh auto;overflow:auto}
+  #panell{border-left:0;border-top:1px solid var(--vo);overflow:visible}
+}
+/* ===== Sobre el visor ===== */
+.etiq{font-size:.85em;position:absolute;transform:translate(-50%,-100%);padding:.15rem .55rem;border-radius:1rem;background:var(--pa);border:2px solid var(--vo);font-weight:700;pointer-events:none;white-space:nowrap}
+.etiq.sel{border-color:var(--ac);color:var(--ac)}
+#pista{position:absolute;left:.6rem;bottom:.6rem;font-size:.8em;color:var(--tx2);background:var(--pa);padding:.2rem .6rem;border-radius:1rem;opacity:.9}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translate(-50%,150%);background:var(--tx);color:var(--bg);padding:.6rem 1.1rem;border-radius:2rem;transition:transform .25s,opacity .25s;z-index:30;font-weight:600;opacity:0;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}
+/* ===== Controls ===== */
+h2{font-size:.85em;text-transform:uppercase;letter-spacing:.06em;color:var(--tx2);margin:1.1rem 0 .45rem}
+h2:first-child{margin-top:.2rem}
+.models{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.mod{min-height:72px;border:2px solid var(--vo);background:var(--bg);border-radius:.8rem;cursor:pointer;padding:.3rem;line-height:1.1}
+.mod b{display:block;font-size:1.5em}
+.mod span{font-size:.72em;color:var(--tx2)}
+.mod[aria-pressed=true]{border-color:var(--ac);background:var(--es)}
+.mod[aria-pressed=true] b{color:var(--ac)}
+.seg{display:flex;gap:.3rem;flex-wrap:wrap}
+.seg button{flex:1;min-height:48px;border:2px solid var(--vo);background:var(--bg);border-radius:.7rem;cursor:pointer;padding:0 .6rem}
+.seg button[aria-pressed=true]{border-color:var(--ac);background:var(--ac);color:var(--act);font-weight:700}
+.fila{display:flex;align-items:center;gap:.5rem;margin:.35rem 0}
+.fila>label:first-child{width:7.2em;flex:none;font-size:.92em}
+#colors .fila{flex-wrap:wrap;gap:.15rem .5rem;margin:.2rem 0 .55rem}
+#colors .fila>label:first-child{width:100%;font-size:.85em;color:var(--tx2)}
+.mostres{display:flex;gap:.3rem;flex-wrap:wrap;align-items:center}
+.mo{width:42px;height:42px;border-radius:50%;border:2px solid var(--vo);cursor:pointer;display:grid;place-items:center;font-weight:900;font-size:1.05em;padding:0}
+.mo[aria-pressed=true]{outline:3px solid var(--ac);outline-offset:2px}
+.mo input{opacity:0;position:absolute;width:1px;height:1px}
+.mo.lliure{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative}
+input[type=range]{flex:1;min-height:44px;accent-color:var(--ac)}
+.val{width:3.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--tx2)}
+.interr{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.sw{width:58px;height:34px;border-radius:20px;border:0;background:var(--vo);position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true]{background:var(--ac)}
+.sw[aria-checked=true]::after{left:28px}
+/* Confirmació lliscant */
+.llisca{position:relative;height:56px;border-radius:28px;background:var(--es);margin-top:.4rem;overflow:hidden}
+.llisca span{position:absolute;inset:0;display:grid;place-items:center;color:var(--tx2);pointer-events:none;font-size:.92em}
+.llisca input{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;-webkit-appearance:none;background:none}
+.llisca input::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:52px;border-radius:50%;background:var(--ac);cursor:grab}
+.llisca input::-moz-range-thumb{width:52px;height:52px;border-radius:50%;background:var(--ac);border:0;cursor:grab}
+/* ===== Menú ⋮ (estil WhatsApp) ===== */
+.pag{position:fixed;inset:0;background:var(--pa);z-index:20;transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column}
+.pag.on{transform:none}
+.pag .barra{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;border-bottom:1px solid var(--vo);min-height:56px}
+.pag .barra b{text-align:center;font-size:1.1em}
+.pag .cos{padding:1rem;overflow:auto;max-width:640px;width:100%;margin:0 auto}
+.item{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:60px;border:0;border-bottom:1px solid var(--vo);background:none;text-align:left;cursor:pointer;padding:0 .3rem}
+.item small{display:block;color:var(--tx2)}
+.btn{min-height:52px;padding:0 1.2rem;border-radius:.8rem;border:2px solid var(--ac);background:var(--ac);color:var(--act);font-weight:700;cursor:pointer;width:100%;margin:.3rem 0}
+.btn.sec{background:none;color:var(--ac)}
+.cos p{margin:.4rem 0 .9rem}
+.cos ul{padding-left:1.2rem}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Protagonistes <small>· Mestres d'Aixa</small></h1>
+    <button class="ico" id="bMenu" aria-label="Menú">⋮</button>
+  </header>
+  <main>
+    <div id="vista"><div id="pista">Arrossega per girar · pessiga o roda per apropar</div></div>
+    <div id="panell">
+      <h2>Model</h2>
+      <div class="models" id="models"></div>
+      <h2>Postura</h2>
+      <div class="seg" id="postura"></div>
+      <h2>Vista</h2>
+      <div class="seg" id="vistaSel"></div>
+      <h2>Colors del model <span id="nomSel"></span></h2>
+      <div id="colors"></div>
+      <h2>Cos</h2>
+      <div class="fila"><label for="rAlc">Alçada</label><input type="range" id="rAlc" min="0.9" max="1.1" step="0.01"><span class="val" id="vAlc"></span></div>
+      <div class="fila"><label for="rCos">Corpulència</label><input type="range" id="rCos" min="0.8" max="1.4" step="0.01"><span class="val" id="vCos"></span></div>
+      <div class="interr"><span>Armilla</span><button class="sw" id="swArm" role="switch" aria-label="Armilla"></button></div>
+      <h2>Restablir</h2>
+      <div class="llisca"><input type="range" id="slRes" min="0" max="100" value="0" aria-label="Llisca per restablir"><span id="txRes">Llisca per restablir el model</span></div>
+    </div>
+  </main>
+</div>
+
+<!-- Menú i subpàgines -->
+<section class="pag" id="pMenu"><div class="barra"><button class="ico" data-tanca>←</button><b>Menú</b><span></span></div>
+  <div class="cos">
+    <button class="item" data-obre="pAsp"><span>Aspecte<small>Tema i mida de lletra</small></span>›</button>
+    <button class="item" data-obre="pCop"><span>Còpia de seguretat<small>Exporta o importa els 4 models</small></span>›</button>
+    <button class="item" data-obre="pAju"><span>Ajuda<small>Com es fa servir</small></span>›</button>
+  </div></section>
+<section class="pag" id="pAsp"><div class="barra"><button class="ico" data-tanca>←</button><b>Aspecte</b><span></span></div>
+  <div class="cos"><h2>Tema</h2><div class="seg" id="tema"></div><h2>Mida de lletra</h2><div class="seg" id="lletra"></div></div></section>
+<section class="pag" id="pCop"><div class="barra"><button class="ico" data-tanca>←</button><b>Còpia de seguretat</b><span></span></div>
+  <div class="cos"><p>Els canvis es desen sols en aquest navegador. Per passar-los a un altre ordinador o al joc, exporta'ls en un fitxer.</p>
+    <button class="btn" id="bExp">Exporta (JSON)</button>
+    <button class="btn sec" id="bImp">Importa un fitxer</button><input type="file" id="fImp" accept=".json,application/json" hidden></div></section>
+<section class="pag" id="pAju"><div class="barra"><button class="ico" data-tanca>←</button><b>Ajuda</b><span></span></div>
+  <div class="cos"><ul>
+    <li><b>Girar:</b> arrossega sobre el personatge. <b>Apropar:</b> pessiga amb dos dits o fes servir la roda.</li>
+    <li><b>Tots 4:</b> mostra els quatre models junts; toca'n un per triar-lo.</li>
+    <li><b>Colors:</b> toca una mostra o el cercle de colors per triar-ne un de lliure. La marca ✓ indica el triat.</li>
+    <li>Tot es desa sol. <b>Restablir</b> torna el model triat als valors inicials.</li>
+    <li>És un prototip de disseny: el que triïs aquí servirà de base per als models del joc (T6).</li>
+  </ul></div></section>
+<div id="toast"></div>
+<script>/*JS*/</script>
+</body>
+</html>
