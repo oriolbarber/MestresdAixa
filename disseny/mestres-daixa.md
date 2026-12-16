@@ -98,9 +98,9 @@ Estadístiques del vaixell: **velocitat**, **estabilitat**, **estanqueïtat**, *
 
 ## 9. Abast del primer prototip (MVP) · decidit 0.4
 **Dues illes**, i ben fetes (la resta d'illes, en versions posteriors):
-- **Illa 1** (sense electricitat, eines manuals): bosc amb **pi i roure**, talar → serrar → taulons i peces,
+- **Illa 1 · Sant Biel** (sense electricitat, eines manuals): bosc amb **pi i roure**, talar → serrar → taulons i peces,
   reparar alguna barca per guanyar diners, construir el **rai** per fases i arribar-hi a la illa 2.
-- **Illa 2** (primeres eines electroportàtils ⚑): fusta nova, construir el **bot de rems** per fases i sortir-ne
+- **Illa 2 · Santa Emi** (primeres eines electroportàtils ⚑): fusta nova, construir el **bot de rems** per fases i sortir-ne
   (el viatge és la prova al mar: flota / fa aigua / va recte).
 - Cada illa, **collint i replantant**, dona tota la fusta que cal per al seu vaixell.
 - Protagonista (4 models), només el mestre d'aixa, diners i botiga, sense rellotge.
@@ -248,9 +248,9 @@ Idea de l'Oriol: **el vaixell és la clau per passar d'illa**. Cada illa és un 
 
 | Illa | Què hi trobes | Vaixell per marxar | Grau en arribar a la següent |
 |---|---|---|---|
-| 1 · Illa d'inici | Bosc petit (pi i roure), eines manuals bàsiques, el mestre d'aixa, barques per reparar | Rai | Aprenent |
-| 2 | Fusta: **alzina i om** (decidit), botiga més gran, primeres electroportàtils ⚑ | Bot de rems | Oficial |
-| 3 | Calafat i ferrer, fusta per a quadernes corbes, més electroportàtils ⚑ | Llagut a rems | Mestre d'aixa |
+| 1 · **Sant Biel** (illa d'inici) | Bosc petit (pi i roure), eines manuals bàsiques, el mestre d'aixa, barques per reparar | Rai | Aprenent |
+| 2 · **Santa Emi** | Fusta: **alzina i om** (decidit), botiga més gran, primeres electroportàtils ⚑ | Bot de rems | Oficial |
+| 3 · **Xifre** | Calafat i ferrer, fusta per a quadernes corbes, més electroportàtils ⚑ | Llagut a rems | Mestre d'aixa |
 | 4 | Veler, fusta importada, primeres màquines estacionàries ⚑ | Llaüt de vela llatina | — |
 | Final · **Arenys de Mar** (la més llunyana) | Terreny per muntar el taller propi, **Els Tres Turons**; vaixells propis | — | **Gran mestre d'aixa** (final) |
 
@@ -263,7 +263,7 @@ Regles:
 
 ### 14.1 Coses que xoquen amb decisions anteriors (cal que l'Oriol triï)
 - ✅ **Època** (preg. 21): illa 1 sense electricitat (només manuals), illes del mig amb electroportàtils, i al final estacionàries.
-- ~~Lloc real (preg. 4)~~ ✅ resolt a la preg. 19: illes inventades; noms de les illes 1–4 per decidir ⚑.
+- ~~Lloc real (preg. 4)~~ ✅ resolt a la preg. 19: illes inventades; noms decidits per l'Oriol: 1 Sant Biel, 2 Santa Emi, 3 Xifre; la 4 i la final, pendents (vegeu sota) ⚑.
 - **D'on surt l'electricitat** a partir de la illa 2 (generador, poble amb corrent…) ⚑ — es pot decidir més endavant.
 - ✅ **MVP** (preg. 23): dues illes (§9).
 

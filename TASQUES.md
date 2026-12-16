@@ -59,10 +59,10 @@ les funcions mixtes i les taules de `g01`, `g02` i `g09` (vegeu `PROJECTE.md` §
 
 ## Fase 3 · Mestres d'Aixa (MVP: dues illes)
 Llegeix abans `disseny/mestres-daixa.md` (esborrany 0.4: §9 MVP, §11 personatges, §12 com es juga, §14 arc d'illes).
-L'MVP són **dues illes**: de la illa 1 se surt amb el **rai** i de la illa 2 amb el **bot de rems**. Tot sense combat i sense rellotge.
+L'MVP són **dues illes**: de la illa 1 (**Sant Biel**) se surt amb el **rai** i de la illa 2 (**Santa Emi**) amb el **bot de rems**. Tot sense combat i sense rellotge.
 Les dades de fusteria noves (receptes, valors de les fustes) les ha de validar l'Oriol abans de la PR.
 
-### T6 · Illa 1: món i personatges
+### T6 · Illa 1 (Sant Biel): món i personatges
 > A partir de `games/buit/`, crea `games/mestres-daixa/` amb la **illa 1**: bosc, platja i una drassana sense electricitat
 > (cobert, grada d'avarar, banc de treball). Arbres de 2 espècies (pi i roure) que es distingeixen a simple vista.
 > Protagonista en tercera persona amb nom i **4 models** a triar (§11.1). El **mestre d'aixa** és a la drassana i parla.
@@ -89,14 +89,14 @@ i es parla amb el mestre.
 
 **Fet quan:** es pot fer una reparació, cobrar-la i comprar una eina; el mestre explica per què una peça està malament.
 
-### T10 · El rai i el viatge a la illa 2
+### T10 · El rai i el viatge a Santa Emi
 > A la grada, muntar el **rai per fases** (§10, preg. 3). La fusta i la feina fan les estadístiques. Avarar-lo i fer el
 > viatge a la illa 2: és la prova al mar. Si fa aigua o no va recte, es torna a la platja sense perdre res.
 > (Es pot reaprofitar la física del simulador de patí de vela.)
 
 **Fet quan:** un rai ben fet arriba a la illa 2; un de mal fet torna a la platja i el mestre diu què ha fallat.
 
-### T11 · Illa 2: món nou i primeres electroportàtils
+### T11 · Illa 2 (Santa Emi): món nou i primeres electroportàtils
 > Segona illa amb **alzina i om** (decidit per l'Oriol), electricitat i primeres eines **electroportàtils** (§5, §14).
 > Amb el rai es pot tornar a la illa 1. Cada illa, collint i replantant, dona tota la fusta del seu vaixell.
 
