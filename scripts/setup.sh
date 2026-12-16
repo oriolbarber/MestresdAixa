@@ -5,5 +5,5 @@ cd "$(dirname "$0")/.."
 npm ci
 python3 -m pip install --quiet playwright
 python3 -m playwright install --with-deps chromium || python3 -m playwright install chromium
-node build.js
+node build.js grymbel
 echo "Entorn a punt. Prova ràpida: python3 test/load.py"

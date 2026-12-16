@@ -22,7 +22,7 @@ Marca amb `[x]` en acabar.
 **Fet quan:** el document existeix i l'Oriol l'ha revisat.
 → **Fet** (15/12/2026): `disseny/fase2-inventari.md`, revisat per l'Oriol.
 
-### T3 · Estructura de carpetes i build per joc
+### [x] T3 · Estructura de carpetes i build per joc
 > Segons `disseny/fase2-inventari.md`, reorganitza en `engine/`, `modules/combat/` i `games/grymbel/`
 > (mou fitxers, no reescriguis la lògica). Adapta `build.js` perquè funcioni com `node build.js grymbel`
 > i generi `dist/grymbel.html` i `docs/grymbel/index.html` com ara. Cada joc té un `game.json` que diu quins
@@ -30,6 +30,14 @@ Marca amb `[x]` en acabar.
 
 **Fet quan:** `node build.js grymbel` produeix un joc **idèntic en comportament**; `python3 test/load.py` passa;
 els escenaris de `test/escenaris/` funcionen.
+
+### T3b · Partir els fitxers mixtos *(proposada a la T3)*
+> La T3 només ha mogut fitxers sencers (pas a de `disseny/fase2-inventari.md` §3). Ara parteix els fitxers mixtos
+> seguint l'inventari: `g06` → `engine/` + `modules/combat/`; parts de GRYMBEL de `g03`, `g04`, `g05`, `g07`, `g08`, `g10`
+> → `games/grymbel/`. Mou blocs sencers de codi, no reescriguis la lògica. Mantén l'ordre de càrrega a `game.json`.
+
+**Fet quan:** `modules/combat/` només té combat, `games/grymbel/` té tots els llocs, models i història de GRYMBEL;
+a `dist/grymbel.js` només canvien l'ordre dels blocs i les capçaleres, no el contingut; `test/load.py` i els escenaris passen.
 
 ### T4 · Treure dades del codi
 > Mou les taules de contingut de GRYMBEL (`IT`, `CL`, `EN`, `ZONES`, `LORE`, `BEST`, `TAL`, missions) a fitxers

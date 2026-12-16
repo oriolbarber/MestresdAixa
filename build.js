@@ -1,22 +1,39 @@
-// GRYMBEL · munta dist/grymbel.html (un sol fitxer, sense connexió) a partir de src/
-// Ús: npm install && node build.js
-const fs=require('fs');
-const t=fs.readFileSync('src/template.html','utf8');
+// Munta un joc en un sol HTML (sense connexió) a partir de engine/, modules/<m>/ i games/<joc>/
+// Ús: npm install && node build.js grymbel   (sense paràmetre: grymbel)
+// games/<joc>/game.json diu quins mòduls carrega ("modules") i l'ordre exacte dels fitxers ("load").
+const fs=require('fs'),path=require('path');
+const joc=process.argv[2]||'grymbel';
+const gdir='games/'+joc;
+if(!fs.existsSync(gdir+'/game.json')){
+  const jocs=fs.existsSync('games')?fs.readdirSync('games').filter(d=>fs.existsSync('games/'+d+'/game.json')):[];
+  throw new Error('No existeix '+gdir+'/game.json. Jocs disponibles: '+jocs.join(', '));
+}
+const G=JSON.parse(fs.readFileSync(gdir+'/game.json','utf8'));
+const out=G.out||joc, mods=G.modules||[];
+// carpetes permeses: el motor, els mòduls declarats i el joc
+const dirs=['engine',...mods.map(m=>'modules/'+m),gdir];
+for(const m of mods) if(!fs.existsSync('modules/'+m)) throw new Error('Mòdul desconegut a '+gdir+'/game.json: '+m);
+const load=G.load||[];
+for(const f of load){
+  if(!fs.existsSync(f)) throw new Error('Falta el fitxer '+f+' (game.json)');
+  if(!dirs.includes(path.dirname(f))) throw new Error(f+' no és ni del motor, ni d\'un mòdul declarat, ni de '+gdir);
+}
+// cap .js de codi oblidat: tot el que hi ha a les carpetes ha de sortir a "load"
+const oblidats=dirs.flatMap(d=>fs.readdirSync(d).filter(f=>f.endsWith('.js')&&f!=='vendor.js').map(f=>d+'/'+f)).filter(f=>!load.includes(f));
+if(oblidats.length) throw new Error('Fitxers que no surten a "load" de '+gdir+'/game.json: '+oblidats.join(', '));
+const t=fs.readFileSync(G.template||'engine/template.html','utf8');
 const F='node_modules/@fontsource/';
 const ff=(fam,file,w,st='normal')=>`@font-face{font-family:'${fam}';font-style:${st};font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(F+file).toString('base64')}) format('woff2')}`;
-const fonts=[ff('Cinzel','cinzel/files/cinzel-latin-500-normal.woff2',500),ff('Cinzel','cinzel/files/cinzel-latin-700-normal.woff2',600),ff('Cinzel','cinzel/files/cinzel-latin-700-normal.woff2',700),
- ff('Cinzel Decorative','cinzel-decorative/files/cinzel-decorative-latin-900-normal.woff2',900),ff('EB Garamond','eb-garamond/files/eb-garamond-latin-400-normal.woff2',400),
- ff('EB Garamond','eb-garamond/files/eb-garamond-latin-400-italic.woff2',400,'italic'),ff('EB Garamond','eb-garamond/files/eb-garamond-latin-600-normal.woff2',600)].join('\n')+'\n/* Tipografies Cinzel, Cinzel Decorative i EB Garamond: SIL Open Font License 1.1 */';
-const css=fs.readFileSync('src/style.css','utf8').replace('/*FONTS*/',()=>fonts);
+const fonts=(G.fonts||[]).map(a=>ff(...a)).join('\n')+(G.fontsNote?'\n/* '+G.fontsNote+' */':'');
+const css=fs.readFileSync(G.style||'engine/style.css','utf8').replace('/*FONTS*/',()=>fonts);
 if(!fs.existsSync('dist'))fs.mkdirSync('dist');
-if(!fs.existsSync('dist/vendor.min.js')) require('esbuild').buildSync({entryPoints:['src/vendor.js'],bundle:true,minify:true,format:'iife',outfile:'dist/vendor.min.js',legalComments:'none'});
+if(!fs.existsSync('dist/vendor.min.js')) require('esbuild').buildSync({entryPoints:['engine/vendor.js'],bundle:true,minify:true,format:'iife',outfile:'dist/vendor.min.js',legalComments:'none'});
 const vendor=fs.readFileSync('dist/vendor.min.js','utf8');
-const files=fs.readdirSync('src').filter(f=>/^g\d\d_.*\.js$/.test(f)).sort();
-const game="(()=>{'use strict';\n"+files.map(f=>'/* ===== '+f+' ===== */\n'+fs.readFileSync('src/'+f,'utf8')).join('\n')+"\n})();";
+const game="(()=>{'use strict';\n"+load.map(f=>'/* ===== '+f+' ===== */\n'+fs.readFileSync(f,'utf8')).join('\n')+"\n})();";
 for(const [n,s] of [['vendor',vendor],['game',game]]) if(/<\/script/i.test(s)) throw new Error('</script in '+n);
-const out=t.replace('/*CSS*/',()=>css).replace('/*VENDOR*/',()=>vendor).replace('/*GAME*/',()=>game);
-fs.writeFileSync('dist/grymbel.html',out);
+const html=t.replace('/*CSS*/',()=>css).replace('/*VENDOR*/',()=>vendor).replace('/*GAME*/',()=>game);
+fs.writeFileSync('dist/'+out+'.html',html);
 // còpia per a GitHub Pages (carpeta docs/)
-fs.mkdirSync('docs/grymbel',{recursive:true}); fs.writeFileSync('docs/grymbel/index.html',out);
-fs.writeFileSync('dist/game.js',game);
-console.log('ok',(out.length/1024|0)+'KB',files.join(','));
+fs.mkdirSync('docs/'+out,{recursive:true}); fs.writeFileSync('docs/'+out+'/index.html',html);
+fs.writeFileSync('dist/'+out+'.js',game);
+console.log('ok',joc,(html.length/1024|0)+'KB',load.join(','));

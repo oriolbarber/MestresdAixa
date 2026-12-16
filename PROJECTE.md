@@ -17,14 +17,23 @@ Neix del *Vhal-Morn 3D* d'un alumne de l'Institut Els Tres Turons (Arenys de Mar
 
 ```bash
 ./scripts/setup.sh   # una sola vegada: dependències, Playwright i primera compilació
-node build.js        # munta dist/grymbel.html i docs/grymbel/index.html a partir de src/
+node build.js grymbel   # munta dist/grymbel.html i docs/grymbel/index.html (sense paràmetre també fa grymbel)
 ```
 
-- **No editis mai `dist/`**: es regenera sencer. Edita només `src/`.
-- `build.js` concatena **tots els fitxers `src/gNN_*.js` per ordre numèric** dins d'un sol bloc
+- **No editis mai `dist/`**: es regenera sencer. El codi és a `engine/`, `modules/` i `games/`.
+- El codi està repartit en tres carpetes (fase 2, T3):
+  - `engine/` · **motor** (`template.html`, `style.css`, `vendor.js` i els `gNN_*.js` del nucli).
+  - `modules/combat/` · **mòdul de combat** (avui `g06_game.js`).
+  - `games/grymbel/` · **contingut de GRYMBEL** (`g11`–`g13`) i el seu `game.json`.
+- `games/<joc>/game.json` diu quins mòduls carrega (`modules`), la plantilla, l'estil, les tipografies i
+  **l'ordre exacte de càrrega** (`load`). `build.js` els concatena per aquest ordre dins d'un sol bloc
   `(() => { 'use strict'; … })()`. Tots comparteixen el mateix àmbit: una constant de `g03` es veu des de `g13`.
-- Per afegir un mòdul nou n'hi ha prou de crear `src/g15_nom.js`. L'ordre del número és l'ordre de càrrega.
-- `src/template.html` té l'HTML (menús, HUD, panells). `src/style.css` té tot l'estil. `/*FONTS*/` s'hi substitueix per les tipografies incrustades.
+- Per afegir un fitxer nou: crea'l a la carpeta que toqui i afegeix-lo a `load` del `game.json`.
+  `build.js` s'atura si un `.js` del motor, d'un mòdul carregat o del joc no surt a `load`.
+- **Atenció:** a la T3 només s'han *mogut* fitxers sencers. Alguns fitxers d'`engine/` encara contenen coses de
+  GRYMBEL i de combat (`g01`, `g03`, `g04`, `g05`, `g07`, `g08`, `g10`) i `g06` barreja motor i combat. Vegeu
+  `disseny/fase2-inventari.md` per saber què és cada cosa; es partiran a les tasques següents.
+- `engine/template.html` té l'HTML (menús, HUD, panells). `engine/style.css` té tot l'estil. `/*FONTS*/` s'hi substitueix per les tipografies que diu `game.json`.
 - La primera compilació genera `dist/vendor.min.js` (Three.js r160 + postprocessat) amb esbuild.
 
 ### Regles d'or
@@ -36,7 +45,10 @@ node build.js        # munta dist/grymbel.html i docs/grymbel/index.html a parti
 
 ---
 
-## 2. Mapa dels mòduls (`src/`)
+## 2. Mapa dels mòduls (`engine/`, `modules/combat/`, `games/grymbel/`)
+
+On és cada fitxer: `g06` a `modules/combat/`; `g11`, `g12` i `g13` a `games/grymbel/`; la resta a `engine/`.
+
 
 | Fitxer | Línies | Què hi ha |
 |---|---|---|
@@ -126,9 +138,9 @@ Comprovació mínima abans de lliurar:
 
 ### Fase 2 · Separar motor i contingut
 Objectiu: que el mateix motor serveixi per a altres jocs.
-- [ ] `engine/` (render, terreny, models, entrada, UI base, desar, ajustos, àudio) vs `games/grymbel/` (dades, zones, història)
+- [ ] `engine/` (render, terreny, models, entrada, UI base, desar, ajustos, àudio) vs `games/grymbel/` (dades, zones, història) · *carpetes fetes (T3); falta partir els fitxers mixtos*
 - [ ] Les taules `IT`, `CL`, `EN`, `ZONES`, `LORE`, missions → fitxers de dades per joc
-- [ ] `build.js` rep el joc com a paràmetre: `node build.js grymbel`
+- [x] `build.js` rep el joc com a paràmetre: `node build.js grymbel` (T3)
 - [ ] El combat passa a ser un mòdul opcional
 
 ### Fase 3 · Joc de fusteria de ribera (nom provisional: *Drassana*)
