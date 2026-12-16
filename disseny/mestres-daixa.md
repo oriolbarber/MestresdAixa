@@ -77,7 +77,7 @@ timó · pal · antena · vela llatina · calafat. ⚑ (afegir-ne o treure'n seg
 |---|---|---|---|---|
 | 1 | **Rai** | Flotabilitat, lligar troncs | 6 troncs + corda | Illa 2 (molt a prop) |
 | 2 | **Bot de rems** | Quilla, roda, codast, folre senzill | ~20 peces | Illa 3 |
-| 3 | **Llagut** | Quadernes corbes, calafat | ~40 peces | Illa 4 |
+| 3 | **Llagut a rems** | Quadernes corbes, calafat | ~40 peces | Illa 4 |
 | 4 | **Llaüt amb vela llatina** | Pal, antena, vela, timó | ~60 peces | Illa final |
 | 5 | Vaixells propis al taller final | Tot el procés, amb màquines | — | Final del joc |
 
@@ -248,7 +248,7 @@ Idea de l'Oriol: **el vaixell és la clau per passar d'illa**. Cada illa és un 
 |---|---|---|---|
 | 1 · Illa d'inici | Bosc petit (pi, roure, om), eines manuals bàsiques, el mestre d'aixa, barques per reparar | Rai | Aprenent |
 | 2 | Més espècies (alzina, freixe), botiga més gran, primeres electroportàtils ⚑ | Bot de rems | Oficial |
-| 3 | Calafat i ferrer, fusta per a quadernes corbes, més electroportàtils ⚑ | Llagut | Mestre d'aixa |
+| 3 | Calafat i ferrer, fusta per a quadernes corbes, més electroportàtils ⚑ | Llagut a rems | Mestre d'aixa |
 | 4 | Veler, fusta importada, primeres màquines estacionàries ⚑ | Llaüt de vela llatina | — |
 | Final · Illa més llunyana | Terreny per muntar el **taller propi**; vaixells propis | — | **Gran mestre d'aixa** (final) |
 
@@ -268,7 +268,7 @@ Regles:
 
 ### 14.2 Preguntes noves (per a l'Oriol)
 19. Illes **inventades** d'aire mediterrani o **reals**? (Xoca amb la resposta 4.)
-20. **Quantes illes**: 5 com a la taula (una per vaixell) o més?
+20. **Quantes illes**: 5 com a la taula (una per vaixell) o més? → ✅ **5**: rai, bot, llagut a rems, llaüt amb vela llatina i taller final.
 21. Època: d'acord que **comenci tradicional i acabi amb màquines** modernes?
 22. Amb un vaixell ja fet, es pot **tornar a illes anteriors** (per exemple, a buscar fusta)?
 23. MVP = **illa 1 completa fins a arribar a la 2 amb el rai**: d'acord?
