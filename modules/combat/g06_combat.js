@@ -336,3 +336,20 @@ function bossDown(e) {
   if (e.t === 'rey') kingDown(e);
   autosave();
 }
+
+/* ===== Equipament (ganxo 'gear' de engine/g06_actor.js), velocitat i experiència ===== */
+hook('gear', PM => {
+  const w = IT[P.eq.w], bow = w && (w.k === 'bow' || w.k === 'tome');
+  for (const h of ['hR', 'hL']) { const pv = PM.pv[h]; if (!pv) continue; for (const c of [...pv.children]) if (c.userData.weap) pv.remove(c); }
+  if (w) { const g = weapon(P.eq.w); (bow ? PM.pv.hL : PM.pv.hR).add(g); g.position.set(0, 0, 0); }
+  if (PM.pv.shield) PM.pv.shield.visible = !bow && !(w && (w.k === 'great' || w.k === 'hammer' || w.k === 'staff' || w.k === 'spear'));
+  if (PM.pv.off) PM.pv.off.visible = !bow && w && w.k === 'dagger';
+  if (PM.armor) PM.armor.parent.remove(PM.armor); PM.armor = null;
+  if (P.eq.a && PM.pv.torso && PM.kind === 'bi' && !['troll', 'duende', 'bruja', 'caballero_ardiente'].includes(PM.key)) { PM.armor = armorPiece(P.eq.a); if (PM.armor) PM.pv.torso.add(PM.armor); }
+});
+hook('speed', () => (P.blk ? .5 : 1) * (P.fury > 0 ? 1.25 : 1));
+function gainXP(n) {
+  P.xp += n; ft(P.x, P.y + 3.2, P.z, '+' + n + ' XP', '#e6c86a');
+  while (P.xp >= need(P.lvl)) { P.xp -= need(P.lvl); P.lvl++; P.tp++; P.hp = mx('hp'); P.mp = mx('mp'); P.sp = mx('sp');
+    banner(_('lvlUp') + ' ' + P.lvl, P.lvl === 5 ? tr(CLS().ul.n) + ' · R' : _('newTal'), 3); ringFX(P.x, P.z, 6, 0xffe27a, .8); burst(P.x, P.y + 1, P.z, 0xffe27a, 60, 6, .5, 1.2, -1); beamFX(P.x, P.z, 0xffe27a, 18, 1.4); AU.p('lvl'); }
+}

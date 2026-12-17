@@ -55,3 +55,5 @@ const NEWIT = {
   anell_vesper: { n: ['Anell de Vèsper', 'Anillo de Vésper'], t: 'an', q: 5, cd: .2, mp: .25, cr: .05, v: 1500 },
 };
 const MYTH_BOSS = ['cor_ignarok', 'anell_vesper', 'martell_ignarok', 'basto_vesper'], HERO_W = ['cetro_arcont', 'martell_cabdill', 'basto_refugi', 'grimori', 'fulla_eclipsi'];
+const LEG_LOOT = ['hoja_lunar', 'arco_espectral', 'armadura_lunar', 'llama_eterna']; // botí dels cofres llegendaris
+const SHOP = ['pan', 'carne', 'queso', 'estofado', 'hidromiel', 'pocion_vida', 'pocion_mana', 'antorcha', 'antorcha_larga', 'farol', 'cota', 'espada', 'arco', 'lanza']; // el que es ven a la botiga

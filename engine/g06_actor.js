@@ -29,33 +29,25 @@ function updFX(dt) {
 }
 /* ===== JUGADOR ===== */
 const tl = k => P.tal[k] || 0, CLS = () => CL[P.cls];
-function mx(k) { const C = CLS(), l = P.lvl - 1; return k === 'hp' ? Math.round((C.hp + 14 * l) * (1 + .12 * tl('vigor') + ACC('hp'))) : k === 'mp' ? Math.round((C.mp + 6 * l) * (1 + .15 * tl('mente') + ACC('mp'))) : Math.round((C.sp + 4 * l) * (1 + .15 * tl('aguante'))); }
+// màxim de vida (hp), manà (mp) i energia (sp): el joc el pot calcular amb el ganxo 'mx' (talents, joies…)
+function mx(k) { const r = askHook('mx', k); if (r != null) return r; const C = CLS(), l = P.lvl - 1; return Math.round(k === 'hp' ? C.hp + 14 * l : k === 'mp' ? C.mp + 6 * l : C.sp + 4 * l); }
 const need = l => Math.round(40 * Math.pow(l, 1.55));
-const speed = () => CLS().v * (P.eq.a ? IT[P.eq.a].sp : 1) * (P.blk ? .5 : 1) * (P.fury > 0 ? 1.25 : 1);
+const speed = () => CLS().v * (P.eq.a ? IT[P.eq.a].sp : 1) * mulHook('speed'); // ganxo 'speed': multiplicadors (bloquejar, fúria…)
 
+// Jugador nou. Tots els camps es desen (autosave); el joc n'hi afegeix de propis amb el ganxo 'newPlayer' (p, C)
 function newPlayer(cls) {
-  const C = CL[cls]; const p = { cls, skin: SEL.skin, x: 0, z: 10, lvl: 1, xp: 0, gold: 25, tp: 0, tal: {}, inv: { pan: 2, manzana: 2, antorcha: 2 }, eq: { w: C.w, a: C.a || null, t: null, am: null, an: null }, fuel: 0, upg: {}, frag: [0, 0, 0], bonf: ['camp'], last: 'camp', bossDead: {}, gate: 0, dawn: 0, kills: 0, playT: 0, chests: [], lore: [], seen: {}, killsBy: {} };
-  p.inv[C.w] = 1; if (C.a) p.inv[C.a] = 1; return p;
+  const C = CL[cls]; const p = { cls, skin: 'clase', x: 0, z: 10, lvl: 1, xp: 0, gold: 0, tal: {}, inv: {}, eq: { w: C.w || null, a: C.a || null, t: null, am: null, an: null }, fuel: 0, playT: 0, chests: [] };
+  runHook('newPlayer', p, C); if (C.w) p.inv[C.w] = 1; if (C.a) p.inv[C.a] = 1; return p;
 }
 function rt(p) { Object.assign(p, { a: -PI / 2, y: 0, atk: 0, atkDur: 0, atkK: '', combo: 0, queue: 0, hitDone: 1, comboT: 0, dodge: 0, dx: 0, dz: 0, iv: 0, skcd: 0, ulcd: 0, blk: 0, blkT: 0, spR: 0, mv: 0, ph: 0, hurtT: 0, fury: 0, aegis: 0, shadow: null, cast: 0, hp: 1, mp: 0, sp: 0 }); return p; }
 
 function buildPlayerModel() {
   if (PM) sc.remove(PM.root);
-  const k = P.skin && P.skin !== 'clase' && MB[P.skin] ? P.skin : P.cls; PM = inst(k); sc.add(PM.root); PM.root.scale.setScalar(k === 'troll' ? .85 : k === 'duende' ? 1.15 : .9);
+  const k = P.skin && P.skin !== 'clase' && MB[P.skin] ? P.skin : P.cls; PM = inst(k); sc.add(PM.root); PM.root.scale.setScalar(askHook('playerScale', k) || .9);
   setGear();
 }
-function setGear() {
-  if (!PM) return; const w = IT[P.eq.w], bow = w && (w.k === 'bow' || w.k === 'tome');
-  for (const h of ['hR', 'hL']) { const pv = PM.pv[h]; if (!pv) continue; for (const c of [...pv.children]) if (c.userData.weap) pv.remove(c); }
-  if (w) { const g = weapon(P.eq.w); (bow ? PM.pv.hL : PM.pv.hR).add(g); g.position.set(0, 0, 0); }
-  if (PM.pv.shield) PM.pv.shield.visible = !bow && !(w && (w.k === 'great' || w.k === 'hammer' || w.k === 'staff' || w.k === 'spear'));
-  if (PM.pv.off) PM.pv.off.visible = !bow && w && w.k === 'dagger';
-  if (PM.armor) PM.armor.parent.remove(PM.armor); PM.armor = null;
-  if (P.eq.a && PM.pv.torso && PM.kind === 'bi' && !['troll', 'duende', 'bruja', 'caballero_ardiente'].includes(PM.key)) { PM.armor = armorPiece(P.eq.a); if (PM.armor) PM.pv.torso.add(PM.armor); }
-  PM.torch = PM.torch || (() => { const g = new THREE.Group(); const b = new GB(); b.add('m', G.cyl(.04, .05, .7, 5), 0x5a3a1a, [0, .1, 0]); b.toScene(g, false); const f = flame(0, .45, 0, .28, g); g.position.set(0, 0, .05); return g; })();
-  (bow ? PM.pv.hR : PM.pv.hL).add(PM.torch); PM.torch.visible = !!P.eq.t && !(PM.pv.shield && PM.pv.shield.visible && !bow);
-  if (PM.torch.visible && PM.pv.shield && PM.pv.shield.visible) PM.torch.visible = false;
-}
+// Equipament visible (armes, armadura, llum): el posen els ganxos 'gear' del joc i dels mòduls
+function setGear() { if (PM) runHook('gear', PM); }
 
 /* ===== ANIMACIÓ PROCEDURAL ===== */
 const ease = x => x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
@@ -107,14 +99,10 @@ function poseSpider(I, s) {
   pv.body.position.y = pv.body.userData.y0 + Math.sin(t * 2) * .03 - (s.crouch || 0) + (s.jump || 0);
   if (s.atk) { pv.l0L.rotation.z = .9; pv.l0R.rotation.z = -.9; pv.body.rotation.x = -.25; } else pv.body.rotation.x = 0;
 }
+const POSEX = {}; // animacions d'esquelets propis del joc: POSEX[kind](I, s)
 function pose(I, s) { (POSEX[I.kind] || (I.kind === 'quad' ? poseQuad : I.kind === 'spider' ? poseSpider : I.kind === 'chest' ? () => {} : poseBi))(I, s); }
 
-/* ===== XP, OR I BOTÍ ===== */
-function gainXP(n) {
-  P.xp += n; ft(P.x, P.y + 3.2, P.z, '+' + n + ' XP', '#e6c86a');
-  while (P.xp >= need(P.lvl)) { P.xp -= need(P.lvl); P.lvl++; P.tp++; P.hp = mx('hp'); P.mp = mx('mp'); P.sp = mx('sp');
-    banner(_('lvlUp') + ' ' + P.lvl, P.lvl === 5 ? tr(CLS().ul.n) + ' · R' : _('newTal'), 3); ringFX(P.x, P.z, 6, 0xffe27a, .8); burst(P.x, P.y + 1, P.z, 0xffe27a, 60, 6, .5, 1.2, -1); beamFX(P.x, P.z, 0xffe27a, 18, 1.4); AU.p('lvl'); }
-}
+/* ===== OR I OBJECTES A TERRA (l'experiència, gainXP, és del combat) ===== */
 const COIN_G = new THREE.CylinderGeometry(.13, .13, .04, 8), COIN_M = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.9, .4) }); COIN_M.shared = true;
 function dropGold(x, z, n) {
   if (n <= 0) return; const k = Math.min(8, 2 + n / 6 | 0);
@@ -129,14 +117,13 @@ function drop(x, z, id, o = {}) {
 function give(id, n = 1, quiet) { P.inv[id] = (P.inv[id] || 0) + n; const i = IT[id]; if (!quiet) { say('+ ' + tr(i.n) + (n > 1 ? ' ×' + n : '') + '  (' + tr(RAR[i.q][0]) + ')', 2.5); AU.p(i.q >= 3 ? 'epic' : 'pick'); } }
 function updLoot(dt) {
   for (let i = LOOT.length - 1; i >= 0; i--) {
-    const L = LOOT[i]; L.t += dt; const d = hyp(L.x - P.x, L.z - P.z); L.m.visible = d < (L.frag ? 400 : 70);
+    const L = LOOT[i]; L.t += dt; const d = hyp(L.x - P.x, L.z - P.z); L.m.visible = d < (L.vis || 70);
     if (L.gold) { if (L.t < 1.2) { L.vy -= 18 * dt; L.x += L.vx * dt; L.z += L.vz * dt; L.y += L.vy * dt; const gy = H(L.x, L.z) + .1; if (L.y < gy) { L.y = gy; L.vy *= -.4; L.vx *= .6; L.vz *= .6; } } else if (d < 7) { const k = Math.min(1, dt * 9); L.x += (P.x - L.x) * k; L.z += (P.z - L.z) * k; L.y += (P.y + 1 - L.y) * k; }
       L.m.position.set(L.x, L.y, L.z); L.m.rotation.set(time * 3, time * 5, 0); if (d < .9 && L.t > .5) { P.gold += L.gold; AU.p('coin'); sc.remove(L.m); LOOT.splice(i, 1); } continue; }
     if (L.vy || L.vx) { L.vy -= 18 * dt; L.x += L.vx * dt; L.z += L.vz * dt; L.y += L.vy * dt; const gy = GY(L.x, L.z); if (L.y < gy) { L.y = gy; L.vy = 0; L.vx = L.vz = 0; } L.m.position.set(L.x, L.y, L.z); }
-    if (L.m.children[0]) { L.m.children[0].rotation.y += dt * 2; L.m.children[0].position.y = (L.frag ? 0 : .9) + Math.sin(time * 3 + L.x) * .15; }
-    if (d < (L.frag ? 2 : 1.7) && L.t > .4) {
-      if (L.frag) { P.frag[L.frag - 1] = 1; banner(_('fragGot'), (OPT.lang === 'es' ? 'Fragmentos: ' : 'Fragments: ') + P.frag.filter(Boolean).length + '/3', 4); AU.p('frag'); flashScreen(.4); beamFX(L.x, L.z, 0x9fd0ff, 30, 2); if (P.frag.every(Boolean) && Q.m < 5) { Q.m = 5; setTimeout(() => banner(_('questNew'), OPT.lang === 'es' ? 'Lleva los fragmentos a la puerta del castillo' : 'Porta els fragments a la porta del castell', 4), 4200); } autosave(); }
-      else give(L.id);
+    if (L.m.children[0]) { L.m.children[0].rotation.y += dt * 2; L.m.children[0].position.y = (L.hy ?? .9) + Math.sin(time * 3 + L.x) * .15; }
+    if (d < (L.pr || 1.7) && L.t > .4) {
+      if (L.pick) L.pick(L); else give(L.id); // L.pick: objecte especial del joc (vis: distància de visió, hy: alçada, pr: radi per agafar-lo)
       sc.remove(L.m); LOOT.splice(i, 1);
     }
   }

@@ -15,6 +15,14 @@ const hyp = Math.hypot;
 const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const R = mulberry(1977);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* ===== GANXOS: el joc i els mòduls hi registren funcions; el motor les crida sense saber de qui són =====
+   hook(k, fn) afegeix; runHook les crida totes; askHook torna la primera resposta no nul·la; mulHook multiplica; txtHook concatena */
+const HOOK = {};
+const hook = (k, f) => { (HOOK[k] = HOOK[k] || []).push(f); };
+const runHook = (k, ...a) => { const l = HOOK[k]; if (l) for (const f of l) f(...a); };
+const askHook = (k, ...a) => { const l = HOOK[k]; if (l) for (const f of l) { const r = f(...a); if (r != null && r !== false) return r; } return null; };
+const mulHook = (k, ...a) => { let m = 1; const l = HOOK[k]; if (l) for (const f of l) m *= f(...a); return m; };
+const txtHook = (k, ...a) => { let t = ''; const l = HOOK[k]; if (l) for (const f of l) t += f(...a) || ''; return t; };
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 
 /* ===== OPCIONS (es guarden) ===== */

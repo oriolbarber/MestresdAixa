@@ -91,9 +91,9 @@ MB.vesper = () => { const r = new Rig(), rb = 0x151220, bn = 0xe0dac8, vi = 0x9a
   staffIn(r, 'hR', vi, 2.6); r.a('hR', 'm', G.sph(.12, 7, 5), bn, [0, 1.95, 0]);
   r.piv('halo', 'torso', 0, .5, 0); for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283; r.a('halo', 'g', G.oct(.08), vi, [Math.cos(a) * 1.1, 0, Math.sin(a) * 1.1], 0, 1, 2.8); }
   return r.build('float'); };
-const POSEX = {
+Object.assign(POSEX, {
   bat(I, s) { const pv = I.pv, f = s.atk ? .2 : Math.sin(s.t * 16) * .95; pv.wR.rotation.z = -f; pv.wL.rotation.z = f; pv.body.rotation.x = s.atk ? .7 : .15; pv.body.position.y = Math.sin(s.t * 16) * .06; if (s.hurt) pv.body.rotation.z = Math.sin(s.t * 40) * .3 * s.hurt; },
-};
+});
 
 /* ----- IA nova ----- */
 const EAN = { gslam: 'slam', rock: 'raise', swoop: 'lunge', blinkB: 'cast', summon2: 'raise', dark: 'cast', vbolts: 'raise', graves: 'raise', drain: 'raise', erupt: 'raise', rockfan: 'raise', vblink: 'cast' };
@@ -309,3 +309,11 @@ function buildContent() { buildLore(); addSecretChest();
   for (let i = 0; i < 18; i++) { const a = rn() * 6.28, r = 6 + rn() * 16, x = CRYPT.x + Math.cos(a) * r, z = CRYPT.z + Math.sin(a) * r; if (blocked(x, z, 1)) continue; const y = H(x, z); g.add('m', G.box(.7, 1 + rn() * .5, .2), 0x5a5860, [x, y + .5, z], [rn() * .2 - .1, rn() * 6, rn() * .2 - .1]); if (rn() < .3) g.add('m', G.box(.15, 1.4, .15), 0x4a4850, [x + .8, y + .7, z]); }
   g.toScene();
 }
+
+/* ----- So d'ambient (ganxo 'ambient' de engine/g09_audio.js): cruixit de les fogueres, vent i pluja ----- */
+hook('ambient', (A, now) => {
+  let bd = 99; for (const b of BONF) if (b.lit) bd = Math.min(bd, hyp(b.x - P.x, b.z - P.z)); if (bd < 14 && Math.random() < .5) A.noise(now + Math.random() * .08, .02, .12 * (1 - bd / 14), 'highpass', 2500);
+  A.wind.gain.value += WTH.r * .07;
+  if (WTH.r > .05) for (let i = 0; i < 3; i++) A.noise(now + Math.random() * .09, .03, .05 * WTH.r, 'highpass', 3500 + Math.random() * 3000);
+});
+hook('vm', () => ({ SEL, LOC, BONF, travel, applyDawn, lightBonfire, openGate, openSelect, SELS, selPick, renderSelect, LORES, readLore, WTH, ASH, CRYPT, get ALLY() { return ALLY; }, get FIELDS() { return FIELDS; }, ECL, LAVA, onLava, updWeather, renderCodex }));

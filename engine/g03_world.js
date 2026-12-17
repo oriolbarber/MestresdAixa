@@ -32,7 +32,9 @@ function H(x, z) {
   const h00 = HG[o], h10 = HG[o + 1], h01 = HG[o + GV], h11 = HG[o + GV + 1];
   return fx + fz <= 1 ? h00 + (h10 - h00) * fx + (h01 - h00) * fz : h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fz);
 }
-const inWater = (x, z) => hyp(x - LOC.lake.x, z - LOC.lake.z) < 70 || hyp(x - LOC.swamp.x, z - LOC.swamp.z) < 100;
+// aigües del joc (WATERS: [{ x, z, r, c, op, dy, map }]): cercles on el terreny per sota de WL és aigua
+const waterAt = (x, z) => { for (const w of WATERS) if (hyp(x - w.x, z - w.z) < w.r) return w; return null; };
+const inWater = (x, z) => !!waterAt(x, z);
 const GY = (x, z) => { const h = H(x, z); return h < WL && inWater(x, z) ? WL : h; }, wet = (x, z) => H(x, z) < WL + .1 && inWater(x, z);
 const bioAt = (x, z) => BIO[clamp(Math.round((z + W) / CELL), 0, GN) * GV + clamp(Math.round((x + W) / CELL), 0, GN)];
 function zoneAt(x, z) { for (const Z of ZONES) if (hyp(x - Z.x, z - Z.z) < Z.r) return Z; return edgeE(x, z) > 240 ? ZONE_MOUNT : ZONE_FOREST; }
@@ -51,13 +53,7 @@ const blocked = (x, z, r) => { const cx = Math.floor(x / 16), cz = Math.floor(z 
 function genHeight() {
   for (let j = 0; j < GV; j++) for (let i = 0; i < GV; i++) {
     const x = -W + i * CELL, z = -W + j * CELL, h = rawH(x, z), o = j * GV + i; HG[o] = h;
-    const pd = pathDist(x, z), dc = hyp(x - LOC.castle.x, z - LOC.castle.z), dl = hyp(x - LOC.lake.x, z - LOC.lake.z), ds = hyp(x - LOC.swamp.x, z - LOC.swamp.z);
-    let b = 0;
-    if (h > 33) b = 6; else if (edgeE(x, z) > 262) b = 5;
-    else if (dc < 46) b = 7; else if (dl < 66 && h < WL - .6) b = 10; else if (dl < 66 && h < WL + 1.2) b = 4;
-    else if (hyp(x - ASH.x, z - ASH.z) < 56) b = 11; else if (ds < 80) b = 3; else if (pd < 3.2) b = 2; else if (hyp(x - LOC.ruins.x, z - LOC.ruins.z) < 24) b = 8; else if (hyp(x - LOC.den.x, z - LOC.den.z) < 44) b = 9;
-    else if (hyp(x, z) < 34 || hyp(x - LOC.village.x, z - LOC.village.z) < 52) b = 1;
-    BIO[o] = b;
+    BIO[o] = rawB(x, z, h);
   }
 }
 const VISCH = []; // objectes que s'amaguen per distància {o, x, z, r}
@@ -119,8 +115,7 @@ void main(){
   WATER.push(m); return m;
 }
 function buildWater() {
-  const lake = new THREE.Mesh(new THREE.CircleGeometry(70, 64), waterMat(0x081830, 0)); lake.rotation.x = -Math.PI / 2; lake.position.set(LOC.lake.x, WL, LOC.lake.z); sc.add(lake);
-  const sw = new THREE.Mesh(new THREE.CircleGeometry(100, 64), waterMat(0x14281a, .5)); sw.rotation.x = -Math.PI / 2; sw.position.set(LOC.swamp.x, WL + .05, LOC.swamp.z); sc.add(sw);
+  for (const w of WATERS) { const m = new THREE.Mesh(new THREE.CircleGeometry(w.r, 64), waterMat(w.c, w.op)); m.rotation.x = -Math.PI / 2; m.position.set(w.x, WL + (w.dy || 0), w.z); sc.add(m); }
 }
 
 /* ----- Materials amb vent (arbres i herba) ----- */
@@ -198,44 +193,6 @@ function instChunks(geo, mat, list, shadow, recv = true) {
   return meshes;
 }
 const isClear = (x, z) => !CLEAR.some(c => hyp(x - c[0], z - c[1]) < c[2]);
-let TREE_N = 0;
-function buildVegetation() {
-  const rnd = mulberry(99), L = { pine: [], oak: [], dead: [], willow: [], rock: [], bush: [], fern: [], reed: [], stem: [], cap: [], lily: [] }, col = (h, s, l) => new THREE.Color().setHSL(h, s, l);
-  const S = 5.2;
-  for (let gz = -W + 10; gz < W - 10; gz += S) for (let gx = -W + 10; gx < W - 10; gx += S) {
-    const x = gx + (rnd() - .5) * S * .9, z = gz + (rnd() - .5) * S * .9, b = bioAt(x, z), h = H(x, z), pd = pathDist(x, z), r = rnd();
-    if (pd < 5 || !isClear(x, z)) continue;
-    const forestN = fbm(x * .012 + 5, z * .012, 3);
-    let kind = null;
-    if (b === 0) { if (r < .62 + forestN * .5) kind = rnd() < .66 ? 'pine' : rnd() < .8 ? 'oak' : 'dead'; }
-    else if (b === 1) { if (r < .07) kind = rnd() < .5 ? 'oak' : 'pine'; }
-    else if (b === 3) { if (h > WL + .25 && r < .32) kind = rnd() < .55 ? 'willow' : 'dead'; }
-    else if (b === 5) { if (r < .22 && h < 40) kind = 'pine'; }
-    else if (b === 7) { if (r < .05 && hyp(x - LOC.castle.x, z - LOC.castle.z) > 46) kind = 'dead'; }
-    else if (b === 11) { if (r < .05) kind = 'dead'; }
-    else if (b === 9 || b === 8) { if (r < .14) kind = rnd() < .5 ? 'dead' : 'pine'; }
-    if (kind) {
-      const s = kind === 'pine' ? .8 + rnd() * .8 : .75 + rnd() * .6;
-      L[kind].push({ x, y: h - .15, z, s, ry: rnd() * 6.3, c: col(kind === 'dead' ? .08 : .3 + rnd() * .08, .2, .4 + rnd() * .25).multiplyScalar(1.8) });
-      obst(x, z, (kind === 'willow' ? .6 : .45) * s + .25, 't'); continue;
-    }
-    // sotabosc
-    const r2 = rnd();
-    if ((b === 0 || b === 5 || b === 9 || b === 8 || b === 7 || b === 11) && r2 < .09) { const s = .5 + rnd() ** 2 * 2.2; L.rock.push({ x, y: h - .2, z, s, ry: rnd() * 6, c: col(.6, .05, .45 + rnd() * .3).multiplyScalar(1.6) }); if (s > 1.1) obst(x, z, s * .85, 'r'); }
-    else if ((b === 0 || b === 1) && r2 < .3) L[rnd() < .5 ? 'bush' : 'fern'].push({ x, y: h, z, s: .6 + rnd() * .7, ry: rnd() * 6, c: col(.28 + rnd() * .08, .3, .45 + rnd() * .2).multiplyScalar(1.6) });
-    else if (b === 3 && h < WL + .4 && h > WL - 1.2 && r2 < .45) L.reed.push({ x, y: h, z, s: .8 + rnd() * .5, ry: rnd() * 6 });
-    else if (b === 3 && h < WL - .3 && r2 < .55) L.lily.push({ x, y: WL + .07, z, s: .5 + rnd() * .8, ry: rnd() * 6 });
-    if ((b === 0 || b === 3) && rnd() < (b === 3 ? .12 : .035)) { const n = 1 + ri(4); for (let i = 0; i < n; i++) { const mx = x + (rnd() - .5) * 2, mz = z + (rnd() - .5) * 2, my = H(mx, mz); if (wet(mx, mz)) continue; const s = .6 + rnd() * .9, hue = pick([.5, .55, .75, .8]); L.stem.push({ x: mx, y: my, z: mz, s }); L.cap.push({ x: mx, y: my, z: mz, s, c: new THREE.Color().setHSL(hue, .9, .55).multiplyScalar(2.6) }); } }
-  }
-  // roques grans del cau
-  for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, rd = 20 + rnd() * 6; if (Math.abs(angd(a, 1.6)) < .45) continue; const x = LOC.den.x + Math.cos(a) * rd, z = LOC.den.z + Math.sin(a) * rd, s = 3 + rnd() * 3.5; L.rock.push({ x, y: H(x, z) - .6, z, s, ry: rnd() * 6, c: col(.6, .05, .5).multiplyScalar(1.5) }); obst(x, z, s * .8); }
-  const sway = { pine: .02, oak: .03, dead: .008, willow: .035 };
-  for (const k of ['pine', 'oak', 'dead', 'willow']) { instChunks(vegGeo(k, rnd), swayMat(sway[k]), L[k], true); TREE_N += L[k].length; }
-  instChunks(vegGeo('rock', rnd), MAT.L, L.rock, true);
-  for (const k of ['bush', 'fern', 'reed', 'lily']) instChunks(vegGeo(k, rnd), k === 'lily' ? MAT.L : swayMat(.05), L[k], false);
-  instChunks(vegGeo('stem', rnd), MAT.L, L.stem, false); instChunks(vegGeo('cap', rnd), new THREE.MeshBasicMaterial({ vertexColors: true }), L.cap, false, false);
-  MUSH = L.cap;
-}
 
 /* ----- Herba que segueix el jugador (rajoles de 12 m), amb vent i trepitjada ----- */
 const GRASS = { T: 12, R: 4, per: 230, mesh: null, keys: [] };
@@ -267,10 +224,4 @@ function updGrass(px, pz) {
   }
   if (ch) { GRASS.mesh.instanceMatrix.needsUpdate = true; GRASS.mesh.instanceColor.needsUpdate = true; }
 }
-const MIST = [];
-function buildMist() {
-  const mat = new THREE.SpriteMaterial({ map: GLOW, color: 0x6f8a6a, transparent: true, opacity: .1, depthWrite: false, fog: true });
-  for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(mat), a = Math.random() * 6.28, r = Math.random() * 80; s.position.set(LOC.swamp.x + Math.cos(a) * r, WL + 1.5 + Math.random() * 2, LOC.swamp.z + Math.sin(a) * r); s.scale.set(26, 9, 1); sc.add(s); MIST.push({ s, ph: Math.random() * 9, x: s.position.x, z: s.position.z }); }
-  const mat2 = new THREE.SpriteMaterial({ map: GLOW, color: 0x4a5878, transparent: true, opacity: .07, depthWrite: false, fog: true });
-  for (let i = 0; i < 30; i++) { const s = new THREE.Sprite(mat2), x = rr(-250, 250), z = rr(-250, 250); s.position.set(x, H(x, z) + 2, z); s.scale.set(40, 8, 1); sc.add(s); MIST.push({ s, ph: Math.random() * 9, x, z }); }
-}
+const MIST = []; // boira baixa: sprites {s, ph, x, z} que el joc hi posa i que es mouen sols (updWorldVis)
