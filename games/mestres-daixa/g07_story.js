@@ -10,11 +10,13 @@ POSEX.qt = (I, s) => {
   const Q = I.Q; if (!Q) return;
   const dt = I.lt == null ? 0 : clamp(s.t - I.lt, 0, .1); I.lt = s.t;
   // I.lent: arrossega un tronc (no corre) · I.cop: torna a començar l'acció (un altre cop de destral)
-  const mv = s.mv || 0, want = mv > .55 && !I.lent ? 'corre' : mv > .05 ? 'caminar' : (I.act || 'quiet'), a = Q.acc[want];
+  // I.esprint: corre amb Maj (g10_main.js); arrossegant, només camina més de pressa
+  const mv = s.mv || 0, want = mv > .55 && !I.lent ? (I.esprint ? 'esprint' : 'corre') : mv > .05 ? 'caminar' : (I.act || 'quiet'), a = Q.acc[want];
   if (Q.cur !== a) { a.reset().play(); if (Q.cur) Q.cur.crossFadeTo(a, .2, false); Q.cur = a; } else if (I.cop) a.reset().play();
   I.cop = 0;
-  if (want === 'corre') a.timeScale = clamp(mv * 1.15, .8, 1.3); else if (want === 'caminar') a.timeScale = clamp(mv * 2.2, .6, 1.2); else a.timeScale = 1;
+  if (want === 'corre') a.timeScale = clamp(mv * 1.15, .8, 1.3); else if (want === 'caminar') a.timeScale = clamp(mv * 2.2, .6, 1.2) * (I.esprint ? 1.3 : 1); else a.timeScale = 1;
   Q.mixer.update(dt);
+  if (I.ik) I.ik(I); // postures fetes amb codi sobre el clip (serrar, aixa: g08_serrar.js)
 };
 hook('playerScale', k => k === 'aprenent' ? 1 : null);
 // el jugador: es vesteix amb el model triat cada cop que el motor en refà el model
@@ -36,6 +38,7 @@ const DIALEG_MESTRE = {
     [['El roure és dur i pesant. Per a les peces que han d\'aguantar, com els travessers, va de primera.', 'El roble es duro y pesado. Para las piezas que tienen que aguantar, como los travesaños, va de primera.']],
     [['Un arbre que talem, un plançó que plantem. Si no, d\'aquí a quatre dies no hi haurà bosc.', 'Un árbol que talamos, un plantón que plantamos. Si no, dentro de cuatro días no habrá bosque.']],
     [['La fusta tallada verda es torça en assecar-se. Paciència: primer cal deixar-la assecar.', 'La madera cortada verde se tuerce al secarse. Paciencia: primero hay que dejarla secar.']],
+    [['L\'aixa sempre a favor de veta. Si vas a contraveta, la fusta s\'esberla i la peça queda plena d\'estelles.', 'La azuela siempre a favor de veta. Si vas a contraveta, la madera se astilla y la pieza queda llena de astillas.']],
   ],
   // T7: l'encàrrec de la fusta del rai (quan ja distingeixes els arbres) i quan la fusta ja és a la pila
   encarrec: [
@@ -49,6 +52,18 @@ const DIALEG_MESTRE = {
     ['Mira quina pila! Sis de pi i dos de roure: ja tenim la fusta del rai.', '¡Mira qué pila! Seis de pino y dos de roble: ya tenemos la madera de la balsa.'],
     ['Ara és verda. La deixarem assecar mentre fem altres feines, i després la serrarem amb la serra de dos.', 'Ahora está verde. La dejaremos secar mientras hacemos otros trabajos, y después la serraremos con la sierra de dos.'],
   ],
+  // T8: serrar les peces del rai als cavallets i, quan són fetes, el mestre les dona per bones
+  serrar: [
+    ['Mira la pila, {nom}: els troncs que van arribar primer ja són secs. Els últims encara són verds.', 'Mira la pila, {nom}: los troncos que llegaron primero ya están secos. Los últimos todavía están verdes.'],
+    ['Ara toca serrar. Posarem cada tronc als cavallets, aquí davant, i l\'escapçarem amb la serra de dos. Jo agafaré l\'altra punta.', 'Ahora toca serrar. Pondremos cada tronco en los caballetes, aquí delante, y lo despuntaremos con la sierra de dos. Yo cogeré la otra punta.'],
+    ['Amb la serra de dos, cadascú només estira: quan la serra arriba a la meva punta, estires tu; quan arriba a la teva, la deixes anar i estiro jo. Si portem el ritme, el tall surt recte.', 'Con la sierra de dos, cada uno solo tira: cuando la sierra llega a mi punta, tiras tú; cuando llega a la tuya, la sueltas y tiro yo. Si llevamos el ritmo, el corte sale recto.'],
+    ['Del pi en farem sis troncs de quatre metres, escapçats pels dos caps. Del roure, dos travessers de tres metres; la cara que toca els troncs, l\'escairaràs amb l\'aixa.', 'Del pino haremos seis troncos de cuatro metros, despuntados por los dos extremos. Del roble, dos travesaños de tres metros; la cara que toca los troncos la escuadrarás con la azuela.'],
+    ['Serra primer els secs. Si treballes fusta verda, la peça es torçarà. I mira el Còdex (C): t\'hi he apuntat les eines de la paret i els mots de l\'ofici.', 'Sierra primero los secos. Si trabajas madera verde, la pieza se torcerá. Y mira el Códex (C): te he apuntado las herramientas de la pared y las palabras del oficio.'],
+  ],
+  peces: [
+    ['A veure aquestes peces... Sis troncs de quatre metres i dos travessers ben escairats. Bona feina, {nom}!', 'A ver estas piezas... Seis troncos de cuatro metros y dos travesaños bien escuadrados. ¡Buen trabajo, {nom}!'],
+    ['Les deixarem al costat de la grada. Per lligar-les ens caldrà corda bona: d\'això en parlarem aviat.', 'Las dejaremos al lado de la grada. Para atarlas nos hará falta cuerda buena: de eso hablaremos pronto.'],
+  ],
 };
 const ambNom = L => L.map(l => [l[0].replace('{nom}', P.nom || 'aprenent'), l[1].replace('{nom}', P.nom || 'aprendiz')]);
 function parlaMestre() {
@@ -57,6 +72,8 @@ function parlaMestre() {
   if (!P.parlat) startDlg(ambNom(DIALEG_MESTRE.primer), MESTRE_N, () => { fi(); P.parlat = 1; autosave(); questBanner(); });
   else if (!P.encarrec && P.vistos.length >= 2) startDlg(ambNom(DIALEG_MESTRE.encarrec), MESTRE_N, () => { fi(); P.encarrec = 1; autosave(); questBanner(); });
   else if (P.encarrec === 1 && raiFet()) startDlg(ambNom(DIALEG_MESTRE.prou), MESTRE_N, () => { fi(); P.encarrec = 2; autosave(); questBanner(); });
+  else if (P.encarrec === 2 && algunSec()) startDlg(ambNom(DIALEG_MESTRE.serrar), MESTRE_N, () => { fi(); P.encarrec = 3; autosave(); questBanner(); setTimeout(() => say(tr(['Còdex: entrades noves de fustes, eines i mots (C)', 'Códex: entradas nuevas de maderas, herramientas y palabras (C)']), 5), 3600); });
+  else if (P.encarrec === 3 && pecesFetes()) startDlg(ambNom(DIALEG_MESTRE.peces), MESTRE_N, () => { fi(); P.encarrec = 4; autosave(); questBanner(); });
   else { n.k = ((n.k || 0) + 1) % DIALEG_MESTRE.despres.length; startDlg(DIALEG_MESTRE.despres[n.k], MESTRE_N, fi); }
 }
 hook('build', () => {

@@ -97,11 +97,25 @@ de la drassana. A cada soca s'hi pot **plantar un plançó**, que creix amb la f
 Inventari propi (tecla I): eines, fusta per espècie (verda/seca, qualitat), troncs a terra i arbres que queden. Ajust «Precisió dels minijocs».
 Dades a `data/fusta.js`; codi a `g08_tala.js`. Prova: `JOC=mestres-daixa python3 test/multi.py test/escenaris/t7-tala.json`.
 
-### T8 · Serrar, peces i Còdex
+### [x] T8 · Serrar, peces i Còdex
 > Al banc: tronc → taulons o peces, amb la serra de dos (el mestre fa l'altra punta) i eines manuals (§5).
 > Receptes com a dades. La fusta verda s'asseca mentre es fan altres tasques. Còdex amb fitxa de cada fusta i eina.
 
 **Fet quan:** es poden fer les peces del rai; el Còdex mostra el pi, el roure i les eines manuals de la illa 1.
+→ **Fet** (17/12/2026): la fusta de la pila **s'asseca amb la feina** (3 feines des que arriba: cada tronc portat i cada peça feta).
+Quan hi ha algun tronc sec, el mestre dona l'encàrrec de serrar. Als **cavallets** (davant de la pila de taulons) es tria la peça:
+**6 troncs del rai** (pi, 4 m, escapçats pels dos caps) i **2 travessers** (roure, 3 m, un tall i escairats amb l'aixa). Receptes a
+`data/serrar.js`. Minijoc de la **serra de dos**: el mestre agafa l'altra punta; cadascú només estira (a la seva punta estires tu, ←/A;
+a la teva, la deixes anar, →/D; E, espai o clic fan el que toca). Fer-ho a temps = tall recte; si no, el tall es torça. Minijoc de
+l'**aixa**: seguir la línia (←→); cap a la contraveta la fusta s'esberla. Es pot serrar fusta verda, però la peça perd qualitat.
+Qualitat de la peça = tronc + feina − fusta verda, i el joc diu què ha fallat. **Animacions de serrar i d'aixa fetes amb codi** (IK del braç
+sobre el clip de repòs: els models de Quaternius no en porten). **Còdex** (tecla C): fustes (pi, roure: valors del §4, com reconèixer-les,
+usos), 9 eines manuals de l'illa 1 i 13 mots de l'ofici (`data/codex.js`). Les peces acabades queden apilades al costat de la grada.
+Codi a `g08_serrar.js`. Prova: `JOC=mestres-daixa python3 test/multi.py test/escenaris/t8-serrar.json`.
+Ajustos després de provar-ho l'Oriol: el tronc arrossegat no travessa la pila; **córrer amb Maj** amb barra d'energia (arrossegant, només
+una mica més ràpid); la guia (llum) només marca el primer cop de cada pas; **pendents**: arrossegar costa més pujant, va més de pressa
+baixant, la cua se'n va cap avall i un tronc deixat de través en un vessant **rodola** (`PENDENT` a `data/fusta.js`, `CORRE` a `data/joc.js`).
+Clip nou `Sprint_Loop` a `anim1.glb`. Prova: `test/escenaris/t8-ajustos.json`.
 
 ### T9 · Tasques del mestre, diners i botiga
 > El mestre dona la feina següent i revisa la peça (✔ / ~ / ✘ amb explicació, §12.1). Reparar barques de pescadors

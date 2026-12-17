@@ -1,0 +1,42 @@
+[
+[
+"xgo",
+"(async()=>{ await VM.QT.ready; document.getElementById('sel').hidden=true; VM.startGame(null,{model:'D',nom:'Oriol'}); const P=VM.P; P.parlat=1; P.vistos=['pi','roure']; P.encarrec=1; for(let k=0;k<5;k++) P.fusta.push({sp:'pi',q:70,l:5.8,v:1,f:k+1}); P.feina=5; VM.toTitle(); VM.tick(.05); VM.startGame(JSON.parse(JSON.stringify(P))); for(let i=0;i<5;i++) VM.tick(.05); return {box:VM.PILA.box, guia:VM.target()} })()"
+],
+[
+"xarr",
+"(()=>{ const P=VM.P; P.troncs.push({sp:'pi',q:70,l:5.8,x:VM.PILA.x+9,z:VM.PILA.z+.2,a:0}); VM.toTitle(); VM.tick(.05); VM.startGame(JSON.parse(JSON.stringify(P))); for(let i=0;i<5;i++) VM.tick(.05); const t=VM.P.troncs[0]; VM.P.x=t.x+3.1; VM.P.z=t.z; for(let i=0;i<3;i++) VM.tick(.05); VM.interact(); const r=[]; for(let s=0;s<120;s++){ const a=Math.atan2(VM.PILA.z-VM.P.z, VM.PILA.x-VM.P.x)+(s>60?1.4:0); VM.P.x+=Math.cos(a)*.06; VM.P.z+=Math.sin(a)*.06; VM.P.a=a; VM.tick(.05); } const A=VM.BOSC.arr, B=VM.PILA.box; const dins=k=>{ const x=A.fx+(A.rx-A.fx)*k, z=A.fz+(A.rz-A.fz)*k; return x>B.x0&&x<B.x1&&z>B.z0&&z<B.z1 }; VM.setCam(VM.PILA.x+4,VM.H(VM.PILA.x,VM.PILA.z)+7,VM.PILA.z+8,VM.PILA.x,VM.H(VM.PILA.x,VM.PILA.z),VM.PILA.z); VM.renderFrame(); return {P:[VM.P.x,VM.P.z], rear:[A.rx,A.rz], dins:[.25,.5,.75,1].map(dins), guia:VM.target()} })()"
+],
+[
+"t8_pila_arr",
+"1"
+],
+[
+"xcorre",
+"(()=>{ VM.interact(); for(let i=0;i<3;i++) VM.tick(.05); VM.P.x=VM.DRP.grada.x-8; VM.P.z=VM.DRP.grada.z0+2; VM.P.a=Math.PI; window.dispatchEvent(new KeyboardEvent('keydown',{code:'ShiftLeft'})); VM.setYaw(Math.PI); window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'})); const x0=VM.P.x; for(let i=0;i<20;i++) VM.tick(.05); const v=Math.abs(VM.P.x-x0); const sp1=VM.P.sp; for(let i=0;i<140;i++) VM.tick(.05); const sp2=VM.P.sp, c=VM.CORRENT.cansat; VM.renderFrame(); return {arr:VM.P.arr, v, sp1, sp2, cansat:c, anim:VM.PM.Q.cur && VM.PM.Q.cur.getClip().name} })()"
+],
+[
+"t8_cansat",
+"1"
+],
+[
+"xrecupera",
+"(()=>{ window.dispatchEvent(new KeyboardEvent('keyup',{code:'ShiftLeft'})); window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'})); for(let i=0;i<60;i++) VM.tick(.05); return {sp:VM.P.sp, cansat:VM.CORRENT.cansat} })()"
+],
+[
+"xpendents",
+"(()=>{ const m=VM.ARBRES.filter(a=>a.madur); const g=m.map(a=>{ const [x,z]=VM.pend(a.x,a.z); return Math.hypot(x,z) }); return {n:m.length, mitja:+(g.reduce((s,x)=>s+x,0)/g.length).toFixed(3), mes02:g.filter(x=>x>.2).length, max:+Math.max(...g).toFixed(2)} })()"
+],
+[
+"xrodola",
+"(()=>{ let best=null,bg=0; for(let i=0;i<4000;i++){ const x=(Math.random()-.5)*600, z=(Math.random()-.5)*600; if(VM.H(x,z)<1) continue; const [gx,gz]=VM.pend(x,z), g=Math.hypot(gx,gz); if(g>.3&&g<.5&&g>bg){bg=g;best=[x,z,gx,gz];} } if(!best) return 'cap'; const [x,z,gx,gz]=best; const a=Math.atan2(gz,gx)+Math.PI/2; VM.P.troncs.push({sp:'pi',q:70,l:5,x,z,a}); const P=VM.P; VM.toTitle(); VM.tick(.05); VM.startGame(JSON.parse(JSON.stringify(P))); const t=VM.P.troncs[VM.P.troncs.length-1]; VM.P.x=x+8; VM.P.z=z+8; for(let i=0;i<80;i++) VM.tick(.05); VM.setCam(t.x+7,VM.H(t.x,t.z)+4,t.z+7,t.x,VM.H(t.x,t.z),t.z); VM.renderFrame(); return {g:bg, de:[x,z], a:[t.x,t.z], mogut:Math.hypot(t.x-x,t.z-z), v:t.v} })()"
+],
+[
+"t8_rodola",
+"1"
+],
+[
+"xpuja",
+"(()=>{ let best=null,bg=0; for(let i=0;i<4000;i++){ const x=(Math.random()-.5)*600, z=(Math.random()-.5)*600; if(VM.H(x,z)<1) continue; const [gx,gz]=VM.pend(x,z), g=Math.hypot(gx,gz); if(g>.25&&g<.4&&g>bg){bg=g;best=[x,z,gx,gz];} } const [x,z,gx,gz]=best; VM.P.troncs.length=0; VM.P.troncs.push({sp:'pi',q:70,l:4,x,z,a:Math.atan2(gz,gx)}); const P=VM.P; VM.toTitle(); VM.tick(.05); VM.startGame(JSON.parse(JSON.stringify(P))); VM.P.x=x+Math.cos(Math.atan2(gz,gx))*2.6; VM.P.z=z+Math.sin(Math.atan2(gz,gx))*2.6; VM.tick(.05); VM.interact(); const up=Math.atan2(gz,gx); VM.setYaw(up); window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'})); let x0=VM.P.x,z0=VM.P.z; for(let i=0;i<20;i++) VM.tick(.05); const vUp=Math.hypot(VM.P.x-x0,VM.P.z-z0); VM.setYaw(up+Math.PI); for(let i=0;i<10;i++) VM.tick(.05); x0=VM.P.x;z0=VM.P.z; for(let i=0;i<20;i++) VM.tick(.05); const vDn=Math.hypot(VM.P.x-x0,VM.P.z-z0); window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'})); return {g:bg, arr:!!VM.P.arr, vUp, vDn} })()"
+]
+]

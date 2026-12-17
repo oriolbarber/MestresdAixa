@@ -55,6 +55,11 @@ node build.js grymbel   # munta dist/grymbel.html i docs/grymbel/index.html (sen
   `MADUR`, `CREIX`). Els arbres són instàncies: `instChunks` (motor) deixa a cada element `it.m`/`it.i` per poder-ne amagar un; `ARBRES[k]`
   porta `it`, `o` (obstacle) i `mk` (anella). Estat desat a `P`: `encarrec`, `talats`, `troncs`, `arr`, `fusta`, `feina`; `aplicaBosc()` el
   posa al món en començar (`startGame`). Clips nous: `destral` i `planta` (una vegada per `I.cop`), `I.lent` quan s'arrossega.
+  **Serrar i Còdex (T8):** `g08_serrar.js` (després de `g08_tala.js`), `data/serrar.js` (`RECEPTES`, `SERRA`, `AIXA`, `ASSECA`) i `data/codex.js`
+  (`CX_FUSTA`, `CX_EINES`, `CX_MOTS`; `obre` = encàrrec a partir del qual surt l'entrada). Estat a `P`: `peces`, `banc` (peça a mig fer
+  als cavallets) i `fusta[].f` (feina en què va arribar a la pila; `asseca()` la passa a seca). Postures fetes amb codi: `POSEX.qt` crida
+  `I.ik(I)` després del mesclador; `postura()` fa IK de dos ossos per a cada braç (`ik2`) i orienta la mà perquè l'eina quedi ben agafada.
+  `PANELS.codex` (C) i `PANELS.serrar` (els cavallets). Durant un minijoc, `NEAR` té primer l'acció del minijoc (el mestre és a tocar).
 - `engine/template.html` té l'HTML (menús, HUD, panells). `engine/style.css` té tot l'estil. `/*FONTS*/` s'hi substitueix per les tipografies que diu `game.json`.
 - La primera compilació genera `dist/vendor.min.js` (Three.js r160 + postprocessat) amb esbuild.
 
@@ -210,12 +215,12 @@ Objectiu: que el mateix motor serveixi per a altres jocs.
 Joc **sense combat**: recol·lectar, transformar, construir i navegar. Vinculat a l'MP07.
 - [x] **Illa 1 i personatges** (T6): Sant Biel, drassana, 4 protagonistes de Quaternius, mestre d'aixa que parla
 - [x] **Tala** (T7): pi i roure a l'illa 1, minijoc de destral, arrossegar troncs, replantar (les altres espècies, a les illes següents)
-- [ ] **Transformació:** tronc → serrat → assecat → peces (taulons, costelles)
+- [x] **Transformació** (T8, illa 1): tronc → assecat → serrat → peces del rai (taulons i costelles, amb el bot)
 - [ ] **Eines:** destral, serra, aixa, ribot, barrina… Es milloren i obren receptes noves
 - [ ] **Taller / drassana:** muntatge per peces (quilla, roda, codast, quadernes, folre, coberta). Les fustes ben triades fan un vaixell millor
 - [ ] **Navegació:** provar el vaixell a l'aigua (es pot aprofitar la física del simulador de patí de vela)
 - [ ] **Progressió de vaixells:** rai → bot → llagut → embarcació de vela llatina
-- [ ] **Còdex → glossari de fusteria de ribera**, amb vocabulari real
+- [x] **Còdex → glossari de fusteria de ribera** (T8): fustes, eines manuals i mots de l'ofici de l'illa 1
 
 ### Idees pendents per a GRYMBEL
 - Casc, guants i botes · més missions secundàries · editor de mapes · mode cooperatiu local · traduccions noves

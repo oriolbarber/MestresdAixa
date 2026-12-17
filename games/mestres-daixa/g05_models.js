@@ -7,7 +7,7 @@
    ========================================================================== */
 const { GLTFLoader, cloneSk } = window.TX;
 const QT = { B: null, CLIPS: {}, PUNY: null };
-const QT_ANIM = { quiet: 'Idle_Loop', caminar: 'Walk_Loop', corre: 'Jog_Fwd_Loop', parla: 'Idle_Talking_Loop', bracos: 'Idle_FoldArms_Loop', destral: 'TreeChopping_Loop', agenollat: 'Fixing_Kneeling', planta: 'Farm_PlantSeed' };
+const QT_ANIM = { quiet: 'Idle_Loop', caminar: 'Walk_Loop', corre: 'Jog_Fwd_Loop', parla: 'Idle_Talking_Loop', bracos: 'Idle_FoldArms_Loop', esprint: 'Sprint_Loop', destral: 'TreeChopping_Loop', agenollat: 'Fixing_Kneeling', planta: 'Farm_PlantSeed' };
 const PELL_BASE = '#c68f6a'; // to mitjà de la textura de la pell (la tenyim multiplicant-ne el color)
 const qmat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, ...o });
 function qmesh(geo, m, par, p, r, s) { const o = new THREE.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; if (p) o.position.set(...p); if (r) o.rotation.set(...r); if (s) o.scale.set(...s); par.add(o); return o; }
