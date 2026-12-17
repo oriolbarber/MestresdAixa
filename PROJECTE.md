@@ -60,6 +60,11 @@ node build.js grymbel   # munta dist/grymbel.html i docs/grymbel/index.html (sen
   als cavallets) i `fusta[].f` (feina en què va arribar a la pila; `asseca()` la passa a seca). Postures fetes amb codi: `POSEX.qt` crida
   `I.ik(I)` després del mesclador; `postura()` fa IK de dos ossos per a cada braç (`ik2`) i orienta la mà perquè l'eina quedi ben agafada.
   `PANELS.codex` (C) i `PANELS.serrar` (els cavallets). Durant un minijoc, `NEAR` té primer l'acció del minijoc (el mestre és a tocar).
+  **Barques, diners i botiga (T9):** `g08_repara.js` (després de `g08_serrar.js`) i `data/botiga.js` (`BOTIGA`, `MILLORA`, `FEINES`, `REPARA`,
+  `RASPAR`, `CALAFAT`, `CLAVAR`, `REVISA`). Les barques són `BARQUES` (`g04_places.js`, el buc és una malla a part per veure-la bruta, la post
+  podrida o nova, o amagar-la quan és a pescar). Estat a `P`: `gold` (pessetes), `mat`, `eines`, `compres`, `rep[id]` (`f` fase, `qs`, `n` cops cobrada,
+  `tf` feina). Minijocs dins `PANELS.repara` (canvas propi i bucle `updRep`, que en mode de prova es crida a mà). El mestre revisa amb `nota(q)`
+  (✔ / ~ / ✘) a `revisaRep` i `revisaPeca`. Encàrrecs: 4 = peces fetes, 5 = barques i corda, 6 = a punt per muntar el rai (T10).
 - `engine/template.html` té l'HTML (menús, HUD, panells). `engine/style.css` té tot l'estil. `/*FONTS*/` s'hi substitueix per les tipografies que diu `game.json`.
 - La primera compilació genera `dist/vendor.min.js` (Three.js r160 + postprocessat) amb esbuild.
 
@@ -217,6 +222,7 @@ Joc **sense combat**: recol·lectar, transformar, construir i navegar. Vinculat 
 - [x] **Tala** (T7): pi i roure a l'illa 1, minijoc de destral, arrossegar troncs, replantar (les altres espècies, a les illes següents)
 - [x] **Transformació** (T8, illa 1): tronc → assecat → serrat → peces del rai (taulons i costelles, amb el bot)
 - [ ] **Eines:** destral, serra, aixa, ribot, barrina… Es milloren i obren receptes noves
+- [x] **Diners i botiga** (T9): reparar barques dels pescadors (raspar, canviar una post, calafatar), el mestre revisa i paga; botiga amb materials i eines manuals
 - [ ] **Taller / drassana:** muntatge per peces (quilla, roda, codast, quadernes, folre, coberta). Les fustes ben triades fan un vaixell millor
 - [ ] **Navegació:** provar el vaixell a l'aigua (es pot aprofitar la física del simulador de patí de vela)
 - [ ] **Progressió de vaixells:** rai → bot → llagut → embarcació de vela llatina

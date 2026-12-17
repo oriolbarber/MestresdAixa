@@ -1,7 +1,7 @@
 /* ==========================================================================
    MESTRES D'AIXA · DADES: el Còdex (glossari de fusteria de ribera, disseny §8)
    Fustes (les dades de joc són a FUSTA; aquí, la fitxa), eines i mots de l'ofici.
-   obre: quan apareix l'entrada · 0 = després de parlar amb el mestre · n = des de l'encàrrec n (1 talar, 2 assecar, 3 serrar)
+   obre: quan apareix l'entrada · 0 = després de parlar amb el mestre · n = des de l'encàrrec n (1 talar, 2 assecar, 3 serrar, 5 adobar barques)
    Les fustes s'obren quan les mires de prop al bosc (P.vistos).
    ========================================================================== */
 // valors de 0 a 5 (disseny §4): duresa, flexibilitat, resistència a l'aigua, pes
@@ -24,6 +24,10 @@ const CX_EINES = {
   maceta: { n: ['Maceta', 'Maceta'], obre: 3, d: ['Mall petit de fusta dura per picar l\'enformador sense esberlar-ne el mànec.', 'Mazo pequeño de madera dura para golpear el formón sin rajar el mango.'], us: ['Més endavant, amb l\'enformador.', 'Más adelante, con el formón.'] },
   barrina: { n: ['Barrina', 'Barrena'], obre: 3, d: ['Broca de mà amb mànec en creu. Fa els forats on van les clavilles.', 'Broca de mano con mango en cruz. Hace los agujeros donde van las clavijas.'], us: ['Més endavant: foradar per clavillar.', 'Más adelante: agujerear para enclavijar.'] },
   garlopa: { n: ['Garlopa', 'Garlopa'], obre: 3, d: ['Ribot llarg que deixa una cara plana i recta.', 'Cepillo largo que deja una cara plana y recta.'], us: ['Més endavant: allisar posts.', 'Más adelante: alisar tablas.'] },
+  rascador: { n: ['Rascador', 'Rascador'], obre: 5, d: ['Fulla d\'acer amb mànec per treure pintura vella, algues i brutícia del buc. Es passa de llarg, seguint la fusta.', 'Hoja de acero con mango para quitar pintura vieja, algas y suciedad del casco. Se pasa a lo largo, siguiendo la madera.'], us: ['Raspar el buc de les barques dels pescadors.', 'Raspar el casco de las barcas de los pescadores.'] },
+  ferro_calafat: { n: ['Ferro de calafat', 'Hierro de calafate'], obre: 5, d: ['Cisell de punta ampla i roma que fica l\'estopa dins la junta sense tallar-la.', 'Cincel de punta ancha y roma que mete la estopa en la junta sin cortarla.'], us: ['Calafatar les juntes, a cops de maceta.', 'Calafatear las juntas, a golpes de maceta.'] },
+  maceta: { n: ['Maceta', 'Maceta'], obre: 5, d: ['Mall petit de fusta dura. La de calafat té el cap allargat.', 'Mazo pequeño de madera dura. La de calafate tiene la cabeza alargada.'], us: ['Picar el ferro de calafat.', 'Golpear el hierro de calafate.'] },
+  martell: { n: ['Martell i claus', 'Martillo y clavos'], obre: 5, d: ['A la ribera es fan servir claus galvanitzats o de coure, que la sal no rovella tan de pressa.', 'En la ribera se usan clavos galvanizados o de cobre, que la sal no oxida tan deprisa.'], us: ['Clavar una post nova al folre.', 'Clavar una tabla nueva en el forro.'] },
   sargent: { n: ['Sargent', 'Sargento'], obre: 3, d: ['Premsa de ferro que subjecta les peces mentre s\'encolen o es claven.', 'Prensa de hierro que sujeta las piezas mientras se encolan o se clavan.'], us: ['Més endavant: muntar peces.', 'Más adelante: montar piezas.'] },
 };
 const CX_MOTS = {
@@ -39,5 +43,12 @@ const CX_MOTS = {
   travesser: { n: ['Travesser', 'Travesaño'], obre: 3, d: ['Peça que va de través i lliga les altres. Al rai, aguanta els troncs junts.', 'Pieza que va de través y une las otras. En la balsa, mantiene los troncos juntos.'] },
   cavallet: { n: ['Cavallet', 'Caballete'], obre: 3, d: ['Suport de quatre potes on es posen els troncs per serrar-los a bona alçada.', 'Soporte de cuatro patas donde se ponen los troncos para serrarlos a buena altura.'] },
   veta: { n: ['Veta i contraveta', 'Veta y contraveta'], obre: 3, d: ['La veta és la direcció de les fibres. Si l\'aixa entra a contraveta, la fusta s\'esberla en lloc de tallar-se net.', 'La veta es la dirección de las fibras. Si la azuela entra a contraveta, la madera se astilla en lugar de cortarse limpia.'] },
+  buc: { n: ['Buc', 'Casco'], obre: 5, d: ['El cos de l\'embarcació, sense el pal ni la vela.', 'El cuerpo de la embarcación, sin el palo ni la vela.'] },
+  folre: { n: ['Folre', 'Forro'], obre: 5, d: ['Les posts que tanquen el buc per fora, clavades a les quadernes.', 'Las tablas que cierran el casco por fuera, clavadas a las cuadernas.'] },
+  post: { n: ['Post i traca', 'Tabla y traca'], obre: 5, d: ['Una post és una taula llarga i prima. Al folre, cada filera de posts de proa a popa és una traca.', 'Una tabla larga y delgada. En el forro, cada hilera de tablas de proa a popa es una traca.'] },
+  junta: { n: ['Junta', 'Junta'], obre: 5, d: ['L\'escletxa entre dues posts del folre. S\'omple d\'estopa perquè no hi entri l\'aigua.', 'La rendija entre dos tablas del forro. Se llena de estopa para que no entre el agua.'] },
+  calafatar: { n: ['Calafatar', 'Calafatear'], obre: 5, d: ['Ficar estopa a les juntes a cops de maceta i tapar-la amb quitrà. Ho fa el calafat.', 'Meter estopa en las juntas a golpes de maceta y taparla con alquitrán. Lo hace el calafate.'] },
+  estopa: { n: ['Estopa i quitrà', 'Estopa y alquitrán'], obre: 5, d: ['L\'estopa és fibra de cànem o de lli; el quitrà, una pasta negra de resina de pi que la protegeix de l\'aigua.', 'La estopa es fibra de cáñamo o de lino; el alquitrán, una pasta negra de resina de pino que la protege del agua.'] },
+  adobar: { n: ['Adobar', 'Arreglar'], obre: 5, d: ['Reparar una barca: raspar-la, canviar-li posts, calafatar-la. A la drassana és la feina de cada dia.', 'Reparar una barca: rasparla, cambiarle tablas, calafatearla. En el astillero es el trabajo de cada día.'] },
   serradures: { n: ['Serradures i estelles', 'Serrín y astillas'], obre: 3, d: ['El que cau quan es serra (serradures) i quan es pica amb l\'aixa (estelles).', 'Lo que cae al serrar (serrín) y al golpear con la azuela (astillas).'] },
 };

@@ -131,7 +131,8 @@ function textTala(msg, cls) {
     : tr(['Prem E, espai o clic quan l\'agulla sigui a la zona verda · moure\'s per plegar', 'Pulsa E, espacio o clic cuando la aguja esté en la zona verde · moverse para parar']));
   tUI.ts.className = 'ts ' + (cls || '');
 }
-function novaZona() { const F = FUSTA[TALA.a.sp]; TALA.hw = F.zona * MINI_ZONA[OPT.mini ?? 1] / 2; TALA.c = rr(.18 + TALA.hw, .82 - TALA.hw); tUI.zona.style.left = (TALA.c - TALA.hw) * 100 + '%'; tUI.zona.style.width = TALA.hw * 200 + '%'; }
+function novaZona() { const F = FUSTA[TALA.a.sp]; TALA.hw = F.zona * MINI_ZONA[OPT.mini ?? 1] * millora('destral') / 2; // destral nova (botiga, T9)
+  TALA.c = rr(.18 + TALA.hw, .82 - TALA.hw); tUI.zona.style.left = (TALA.c - TALA.hw) * 100 + '%'; tUI.zona.style.width = TALA.hw * 200 + '%'; }
 function comencaTala(a) {
   // el jugador es posa de cara a l'arbre, a l'abast de la destral
   const d = (a.sp === 'pi' ? .3 : .5) * a.s + .62, ang = Math.atan2(P.z - a.z, P.x - a.x);
@@ -157,6 +158,7 @@ function so(k) {
   else if (k === 'cruix') { for (let i = 0; i < 6; i++) AU.noise(t + i * .07 + Math.random() * .04, .05, .25, 'bandpass', 1400 + Math.random() * 1500, { q: 3 }); }
   else if (k === 'cau') { AU.tone(70, 'sine', t, .005, .7, .7, { f2: 35 }); AU.noise(t, .6, .5, 'lowpass', 700, { f2: 150 }); AU.noise(t, .9, .25, 'bandpass', 2500, { f2: 600 }); }
   else if (k === 'terra') { AU.noise(t, .35, .3, 'lowpass', 500); }
+  else if (k === 'rasca') { AU.noise(t, .14, .18, 'bandpass', 3200, { f2: 2200, q: 1.2 }); } // raspar un buc (T9)
 }
 function impacte() {
   const a = TALA.a, F = FUSTA[a.sp], h = H(a.x, a.z) + .9, ang = Math.atan2(P.z - a.z, P.x - a.x);
