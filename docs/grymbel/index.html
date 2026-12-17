@@ -4867,13 +4867,14 @@ function vegGeo(kind, rnd) {
   const k = b.b.m ? 'm' : 'g'; return b.merged(k);
 }
 // Instàncies agrupades per trossos de 80 m per poder-les amagar per distància
+// cada element de list rep it.m (la malla) i it.i (l'índex): així el joc pot amagar-ne un (p. ex. un arbre talat)
 function instChunks(geo, mat, list, shadow, recv = true) {
   const by = new Map();
   for (const it of list) { const k = (Math.floor((it.x + W) / 80)) * 10 + Math.floor((it.z + W) / 80); (by.get(k) || by.set(k, []).get(k)).push(it); }
   const meshes = [];
   for (const [, arr] of by) {
     const m = new THREE.InstancedMesh(geo, mat, arr.length), d = new THREE.Object3D(); let cx = 0, cz = 0;
-    arr.forEach((it, i) => { d.position.set(it.x, it.y, it.z); d.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0); d.scale.set(it.sx || it.s, it.sy || it.s, it.sz || it.s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); if (it.c) m.setColorAt(i, it.c); cx += it.x; cz += it.z; });
+    arr.forEach((it, i) => { d.position.set(it.x, it.y, it.z); d.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0); d.scale.set(it.sx || it.s, it.sy || it.s, it.sz || it.s); d.updateMatrix(); m.setMatrixAt(i, d.matrix); if (it.c) m.setColorAt(i, it.c); it.m = m; it.i = i; cx += it.x; cz += it.z; });
     m.castShadow = shadow; m.receiveShadow = recv; m.computeBoundingSphere(); sc.add(m); meshes.push(m);
     VISCH.push({ o: m, x: m.boundingSphere.center.x, z: m.boundingSphere.center.z, r: m.boundingSphere.radius });
   }

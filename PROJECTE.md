@@ -51,6 +51,10 @@ node build.js grymbel   # munta dist/grymbel.html i docs/grymbel/index.html (sen
   el **vendor propi del joc** (`"vendor": "games/mestres-daixa/vendor.js"` a `game.json`: Three.js + `GLTFLoader` + models com a bytes).
   El visor `prototips/protagonistes-3d/` fa servir els mateixos `.glb`. Proves: `JOC=mestres-daixa python3 test/load.py`
   i `JOC=mestres-daixa python3 test/multi.py test/escenaris/t6-mestres.json`.
+  **Tala (T7):** `g08_tala.js` (carregat després de `engine/g08_ui.js` perquè substitueix `PANELS.inv`) i `data/fusta.js` (`FUSTA`, `RAI_FUSTA`,
+  `MADUR`, `CREIX`). Els arbres són instàncies: `instChunks` (motor) deixa a cada element `it.m`/`it.i` per poder-ne amagar un; `ARBRES[k]`
+  porta `it`, `o` (obstacle) i `mk` (anella). Estat desat a `P`: `encarrec`, `talats`, `troncs`, `arr`, `fusta`, `feina`; `aplicaBosc()` el
+  posa al món en començar (`startGame`). Clips nous: `destral` i `planta` (una vegada per `I.cop`), `I.lent` quan s'arrossega.
 - `engine/template.html` té l'HTML (menús, HUD, panells). `engine/style.css` té tot l'estil. `/*FONTS*/` s'hi substitueix per les tipografies que diu `game.json`.
 - La primera compilació genera `dist/vendor.min.js` (Three.js r160 + postprocessat) amb esbuild.
 
@@ -205,7 +209,7 @@ Objectiu: que el mateix motor serveixi per a altres jocs.
 ### Fase 3 · Joc de fusteria de ribera (nom provisional: *Drassana*)
 Joc **sense combat**: recol·lectar, transformar, construir i navegar. Vinculat a l'MP07.
 - [x] **Illa 1 i personatges** (T6): Sant Biel, drassana, 4 protagonistes de Quaternius, mestre d'aixa que parla
-- [ ] **Tala:** arbres amb espècie real (pi, roure, alzina, om, faig…), cada una amb propietats (duresa, flexibilitat, resistència a l'aigua)
+- [x] **Tala** (T7): pi i roure a l'illa 1, minijoc de destral, arrossegar troncs, replantar (les altres espècies, a les illes següents)
 - [ ] **Transformació:** tronc → serrat → assecat → peces (taulons, costelles)
 - [ ] **Eines:** destral, serra, aixa, ribot, barrina… Es milloren i obren receptes noves
 - [ ] **Taller / drassana:** muntatge per peces (quilla, roda, codast, quadernes, folre, coberta). Les fustes ben triades fan un vaixell millor

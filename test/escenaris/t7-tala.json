@@ -1,0 +1,106 @@
+[
+[
+"xload",
+"(async()=>{ await VM.QT.ready; for(let i=0;i<10;i++) VM.tick(.05); return {madurs:{pi:VM.ARBRES.filter(a=>a.madur&&a.sp==='pi').length, roure:VM.ARBRES.filter(a=>a.madur&&a.sp==='roure').length}} })()"
+],
+[
+"xgo",
+"(()=>{ document.getElementById('sel').hidden=true; VM.startGame(null,{model:'B',nom:'Oriol'}); VM.P.parlat=1; VM.P.vistos=['pi','roure']; for(let i=0;i<10;i++) VM.tick(.05); const n=VM.npc('mestre'); VM.P.x=n.x+.4; VM.P.z=n.z+2.4; for(let i=0;i<5;i++) VM.tick(.05); VM.interact(); for(let i=0;i<30;i++) VM.tick(.05); return {dlg:VM.DLG.on, obj:VM.objLines()} })()"
+],
+[
+"t7_encarrec",
+"1"
+],
+[
+"xfidlg",
+"(()=>{ for(let i=0;i<14;i++){ VM.advDlg(); VM.advDlg(); } for(let i=0;i<4;i++) VM.tick(.05); return {dlg:VM.DLG.on, encarrec:VM.P.encarrec, obj:VM.objLines()} })()"
+],
+[
+"ximpacte",
+"(()=>{ const PM=VM.PM, Q=PM.Q, v=new VM.cam.position.constructor(); PM.act='destral'; PM.cop=1; const r=[]; for(let i=0;i<50;i++){ VM.tick(.02); Q.ax.getWorldPosition(v); r.push(+(v.y-VM.P.y).toFixed(2)); } PM.act=null; let mi=0; r.forEach((y,i)=>{ if(y<r[mi]) mi=i; }); return {min_t:(mi+1)*.02, r:r.join(' ')} })()"
+],
+[
+"xarbre",
+"(()=>{ const a=VM.ARBRES.filter(a=>a.madur&&a.sp==='pi').sort((a,b)=>Math.hypot(a.x-10,a.z-120)-Math.hypot(b.x-10,b.z-120))[0]; VM.P.x=a.x+1.6; VM.P.z=a.z+1.2; for(let i=0;i<5;i++) VM.tick(.05); VM.interact(); VM.setYaw(Math.atan2(a.z-VM.P.z,a.x-VM.P.x)-.6); VM.setPitch(.25); for(let i=0;i<13;i++) VM.tick(.05); window._a=a; return {on:VM.TALA.on, P:[VM.P.x,VM.P.z], a:[a.x,a.z,a.s]} })()"
+],
+[
+"t7_minijoc",
+"1"
+],
+[
+"xcop1",
+"(()=>{ VM.TALA.x=VM.TALA.c; VM.TALA.dir=0; VM.cop(); for(let i=0;i<5;i++) VM.tick(.05); return {cops:window._a.cops, qs:window._a.qs} })()"
+],
+[
+"t7_cop",
+"1"
+],
+[
+"xcops",
+"(()=>{ const r=[]; for(let k=0;k<6&&VM.TALA.on;k++){ VM.TALA.x=VM.TALA.c+(k==1?.5:.02); VM.cop(); for(let i=0;i<22;i++) VM.tick(.05); r.push(window._a.cops); } for(let i=0;i<8;i++) VM.tick(.05); return {r, caient:VM.BOSC.caient.length, talats:VM.P.talats} })()"
+],
+[
+"t7_cau",
+"1"
+],
+[
+"xterra",
+"(()=>{ for(let i=0;i<40;i++) VM.tick(.05); const t=VM.P.troncs[0]; VM.setYaw(Math.atan2(t.z-VM.P.z,t.x-VM.P.x)); VM.setPitch(.5); for(let i=0;i<10;i++) VM.tick(.05); return {troncs:VM.P.troncs, caient:VM.BOSC.caient.length} })()"
+],
+[
+"t7_tronc",
+"1"
+],
+[
+"xarr",
+"(()=>{ const t=VM.P.troncs[0]; VM.P.x=t.x+.8; VM.P.z=t.z+.3; for(let i=0;i<3;i++) VM.tick(.05); const l=VM.interact(); window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW'})); VM.setYaw(Math.atan2(VM.PILA.z-VM.P.z,VM.PILA.x-VM.P.x)); for(let i=0;i<40;i++) VM.tick(.05); return {arr:VM.P.arr, P:[VM.P.x,VM.P.z], mv:VM.P.mv} })()"
+],
+[
+"t7_arrossega",
+"1"
+],
+[
+"xpila",
+"(()=>{ window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW'})); VM.P.x=VM.PILA.x+2.5; VM.P.z=VM.PILA.z+1; for(let i=0;i<10;i++) VM.tick(.05); VM.interact(); for(let i=0;i<5;i++) VM.tick(.05); return {fusta:VM.P.fusta, feina:VM.P.feina, arr:VM.P.arr} })()"
+],
+[
+"xsoca",
+"(()=>{ const a=window._a; VM.P.x=a.x+1.3; VM.P.z=a.z-.6; for(let i=0;i<3;i++) VM.tick(.05); VM.interact(); VM.setYaw(Math.atan2(a.z-VM.P.z,a.x-VM.P.x)-.9); VM.setPitch(.3); for(let i=0;i<24;i++) VM.tick(.05); return {act:VM.PM.act} })()"
+],
+[
+"t7_planta",
+"1"
+],
+[
+"xplantat",
+"(()=>{ for(let i=0;i<40;i++) VM.tick(.05); return {talats:VM.P.talats, plancons:VM.BOSC.plancons.size} })()"
+],
+[
+"xmolts",
+"(()=>{ for(let k=0;k<7;k++) VM.P.fusta.push({sp:k<5?'pi':'roure',q:70+k,l:4.5,v:1}); VM.P.feina+=7; for(let i=0;i<5;i++) VM.tick(.05); return {c:VM.comptaFusta(), rai:VM.raiFet(), obj:VM.objLines()} })()"
+],
+[
+"xdesa",
+"(()=>{ const s=VM.autosave(); VM.toTitle(); for(let i=0;i<5;i++) VM.tick(.05); VM.startGame(VM.loadSave()); for(let i=0;i<10;i++) VM.tick(.05); const a=window._a; const m=new VM.cam.matrix.constructor(); a.it.m.getMatrixAt(a.it.i,m); return {fusta:VM.P.fusta.length, talats:VM.P.talats, soques:VM.BOSC.soques.size, plancons:VM.BOSC.plancons.size, amagat:m.elements[0]===0, fet:a.fet, encarrec:VM.P.encarrec} })()"
+],
+[
+"xpilavista",
+"(()=>{ VM.P.x=VM.PILA.x+5; VM.P.z=VM.PILA.z+3; VM.setYaw(Math.atan2(VM.PILA.z-VM.P.z,VM.PILA.x-VM.P.x)); VM.setPitch(.45); for(let i=0;i<20;i++) VM.tick(.05); return 1 })()"
+],
+[
+"t7_pila",
+"1"
+],
+[
+"xinv",
+"(()=>{ VM.openPanel('inv'); VM.renderFrame(); return 1 })()"
+],
+[
+"t7_inventari",
+"1"
+],
+[
+"xprou",
+"(()=>{ VM.closePanel(); const n=VM.npc('mestre'); VM.P.x=n.x+.4; VM.P.z=n.z+2.4; for(let i=0;i<5;i++) VM.tick(.05); VM.interact(); for(let i=0;i<10;i++){ VM.advDlg(); VM.advDlg(); } for(let i=0;i<3;i++) VM.tick(.05); return {encarrec:VM.P.encarrec, obj:VM.objLines()} })()"
+]
+]

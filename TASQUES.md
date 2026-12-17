@@ -83,12 +83,19 @@ troncs, taulons i barques). Es tria un dels 4 protagonistes de Quaternius (els d
 (barretina, barba blanca) parla i dona el primer objectiu. Amb `E` es miren de prop els arbres i les peces de la drassana.
 Els models són a `games/mestres-daixa/models/` i el joc té el seu propi vendor (`"vendor"` a `game.json`) amb el carregador GLTF.
 
-### T7 · Tala, troncs i replantar
+### [x] T7 · Tala, troncs i replantar
 > Talar amb la destral (minijoc d'un gest, la precisió compta, §12.3): l'arbre cau i queda un tronc de la seva espècie
 > que es porta a la drassana. Inventari de fustes (espècie, quantitat, verda/seca). El **bosc s'esgota**: es pot plantar
 > un plançó, que creix mentre es fan altres tasques (sense rellotge).
 
 **Fet quan:** es pot talar, recollir i replantar; la illa 1 dona prou fusta per al rai; la partida desa i carrega l'inventari.
+→ **Fet** (17/12/2026): quan ja distingeixes pins i roures, el mestre et dona la **destral** i l'encàrrec: 6 troncs de pi i 2 de roure
+per al rai. Només es talen els arbres **madurs**, marcats amb una anella blanca (41 pins i 22 roures). Minijoc d'un gest: una agulla va i ve
+i cal picar a la zona verda (4 cops nets per a un pi, 6 per a un roure, que té la zona més estreta); la precisió decideix la qualitat del
+tronc i cap on cau l'arbre (lluny teu o de través). El tronc es lliga amb una corda i **s'arrossega** (més a poc a poc) fins a la pila
+de la drassana. A cada soca s'hi pot **plantar un plançó**, que creix amb la feina feta (cada tronc a la pila; 10 per ser madur), sense rellotge.
+Inventari propi (tecla I): eines, fusta per espècie (verda/seca, qualitat), troncs a terra i arbres que queden. Ajust «Precisió dels minijocs».
+Dades a `data/fusta.js`; codi a `g08_tala.js`. Prova: `JOC=mestres-daixa python3 test/multi.py test/escenaris/t7-tala.json`.
 
 ### T8 · Serrar, peces i Còdex
 > Al banc: tronc → taulons o peces, amb la serra de dos (el mestre fa l'altra punta) i eines manuals (§5).

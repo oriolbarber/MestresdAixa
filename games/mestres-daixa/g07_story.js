@@ -9,8 +9,10 @@ hook('newPlayer', p => Object.assign(p, { model: 'A', nom: '', parlat: 0, vistos
 POSEX.qt = (I, s) => {
   const Q = I.Q; if (!Q) return;
   const dt = I.lt == null ? 0 : clamp(s.t - I.lt, 0, .1); I.lt = s.t;
-  const mv = s.mv || 0, want = mv > .55 ? 'corre' : mv > .05 ? 'caminar' : (I.act || 'quiet'), a = Q.acc[want];
-  if (Q.cur !== a) { a.reset().play(); if (Q.cur) Q.cur.crossFadeTo(a, .25, false); Q.cur = a; }
+  // I.lent: arrossega un tronc (no corre) · I.cop: torna a començar l'acció (un altre cop de destral)
+  const mv = s.mv || 0, want = mv > .55 && !I.lent ? 'corre' : mv > .05 ? 'caminar' : (I.act || 'quiet'), a = Q.acc[want];
+  if (Q.cur !== a) { a.reset().play(); if (Q.cur) Q.cur.crossFadeTo(a, .2, false); Q.cur = a; } else if (I.cop) a.reset().play();
+  I.cop = 0;
   if (want === 'corre') a.timeScale = clamp(mv * 1.15, .8, 1.3); else if (want === 'caminar') a.timeScale = clamp(mv * 2.2, .6, 1.2); else a.timeScale = 1;
   Q.mixer.update(dt);
 };
@@ -35,12 +37,26 @@ const DIALEG_MESTRE = {
     [['Un arbre que talem, un plançó que plantem. Si no, d\'aquí a quatre dies no hi haurà bosc.', 'Un árbol que talamos, un plantón que plantamos. Si no, dentro de cuatro días no habrá bosque.']],
     [['La fusta tallada verda es torça en assecar-se. Paciència: primer cal deixar-la assecar.', 'La madera cortada verde se tuerce al secarse. Paciencia: primero hay que dejarla secar.']],
   ],
+  // T7: l'encàrrec de la fusta del rai (quan ja distingeixes els arbres) i quan la fusta ja és a la pila
+  encarrec: [
+    ['Ja saps distingir el pi del roure, {nom}. Ara toca fer fusta per al rai.', 'Ya sabes distinguir el pino del roble, {nom}. Ahora toca hacer madera para la balsa.'],
+    ['Té, la destral. He marcat amb una anella blanca els arbres prou grans per talar. Els altres, deixa\'ls créixer.', 'Toma, el hacha. He marcado con un anillo blanco los árboles bastante grandes para talar. Los otros, déjalos crecer.'],
+    ['Per al rai ens calen sis troncs de pi, que suren bé, i dos de roure per als travessers.', 'Para la balsa nos hacen falta seis troncos de pino, que flotan bien, y dos de roble para los travesaños.'],
+    ['Pica sempre al lloc bo: un cop net val més que deu de mal donats. Si piques bé, l\'arbre cau lluny de tu i el tronc surt sencer.', 'Golpea siempre en el sitio bueno: un golpe limpio vale más que diez mal dados. Si golpeas bien, el árbol cae lejos de ti y el tronco sale entero.'],
+    ['Després lliga\'l amb la corda i arrossega\'l fins a la pila, aquí al costat del cobert. I a cada soca, planta-hi un plançó.', 'Después átalo con la cuerda y arrástralo hasta la pila, aquí al lado del cobertizo. Y en cada tocón, planta un plantón.'],
+  ],
+  prou: [
+    ['Mira quina pila! Sis de pi i dos de roure: ja tenim la fusta del rai.', '¡Mira qué pila! Seis de pino y dos de roble: ya tenemos la madera de la balsa.'],
+    ['Ara és verda. La deixarem assecar mentre fem altres feines, i després la serrarem amb la serra de dos.', 'Ahora está verde. La dejaremos secar mientras hacemos otros trabajos, y después la serraremos con la sierra de dos.'],
+  ],
 };
 const ambNom = L => L.map(l => [l[0].replace('{nom}', P.nom || 'aprenent'), l[1].replace('{nom}', P.nom || 'aprendiz')]);
 function parlaMestre() {
   const n = npc('mestre'); n.I.act = 'parla';
   const fi = () => { n.I.act = 'bracos'; };
   if (!P.parlat) startDlg(ambNom(DIALEG_MESTRE.primer), MESTRE_N, () => { fi(); P.parlat = 1; autosave(); questBanner(); });
+  else if (!P.encarrec && P.vistos.length >= 2) startDlg(ambNom(DIALEG_MESTRE.encarrec), MESTRE_N, () => { fi(); P.encarrec = 1; autosave(); questBanner(); });
+  else if (P.encarrec === 1 && raiFet()) startDlg(ambNom(DIALEG_MESTRE.prou), MESTRE_N, () => { fi(); P.encarrec = 2; autosave(); questBanner(); });
   else { n.k = ((n.k || 0) + 1) % DIALEG_MESTRE.despres.length; startDlg(DIALEG_MESTRE.despres[n.k], MESTRE_N, fi); }
 }
 hook('build', () => {

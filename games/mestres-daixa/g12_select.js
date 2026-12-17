@@ -72,4 +72,4 @@ MODES.select = dt => {
   pose(I, { t: SELM.t, mv: 0, ph: 0 });
 };
 // proves (?test): el que és propi d'aquest joc
-hook('vm', () => ({ QT, SELM, ARBRES, openSelect, selMPick, DRP, LOC, npc, PROTA }));
+hook('vm', () => ({ QT, SELM, ARBRES, openSelect, selMPick, DRP, LOC, npc, PROTA, TALA, BOSC, PILA, cop, comptaFusta, raiFet, loadSave, objLines, get PM() { return PM; } }));

@@ -1,7 +1,7 @@
 {
   "title": "MESTRES D'AIXA",
   "htmlTitle": "Mestres d'Aixa",
-  "description": "Mestres d'Aixa: un joc de fusteria de ribera. Tria el teu aprenent, camina per l'illa de Sant Biel i coneix el mestre d'aixa de la drassana.",
+  "description": "Mestres d'Aixa: un joc de fusteria de ribera. Tria el teu aprenent, camina per l'illa de Sant Biel, coneix el mestre d'aixa i talla fusta per al rai.",
   "out": "mestres-daixa",
   "modules": [],
   "vendor": "games/mestres-daixa/vendor.js",
@@ -10,6 +10,7 @@
   "load": [
     "games/mestres-daixa/data/joc.js",
     "games/mestres-daixa/data/protagonistes.js",
+    "games/mestres-daixa/data/fusta.js",
     "engine/g01_core.js",
     "games/mestres-daixa/data/textos.js",
     "engine/g02_engine.js",
@@ -23,6 +24,7 @@
     "engine/g07_story.js",
     "games/mestres-daixa/g07_story.js",
     "engine/g08_ui.js",
+    "games/mestres-daixa/g08_tala.js",
     "engine/g09_audio.js",
     "engine/g10_main.js",
     "games/mestres-daixa/g10_main.js",

@@ -7,7 +7,7 @@
    ========================================================================== */
 const { GLTFLoader, cloneSk } = window.TX;
 const QT = { B: null, CLIPS: {}, PUNY: null };
-const QT_ANIM = { quiet: 'Idle_Loop', caminar: 'Walk_Loop', corre: 'Jog_Fwd_Loop', parla: 'Idle_Talking_Loop', bracos: 'Idle_FoldArms_Loop', destral: 'TreeChopping_Loop', agenollat: 'Fixing_Kneeling' };
+const QT_ANIM = { quiet: 'Idle_Loop', caminar: 'Walk_Loop', corre: 'Jog_Fwd_Loop', parla: 'Idle_Talking_Loop', bracos: 'Idle_FoldArms_Loop', destral: 'TreeChopping_Loop', agenollat: 'Fixing_Kneeling', planta: 'Farm_PlantSeed' };
 const PELL_BASE = '#c68f6a'; // to mitjà de la textura de la pell (la tenyim multiplicant-ne el color)
 const qmat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, ...o });
 function qmesh(geo, m, par, p, r, s) { const o = new THREE.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; if (p) o.position.set(...p); if (r) o.rotation.set(...r); if (s) o.scale.set(...s); par.add(o); return o; }
@@ -165,10 +165,11 @@ function construeix(M, c) {
     qmesh(new THREE.CylinderGeometry(.075, .075, .01, 20, 1, false, -PI / 2, PI), mg, g, [0, -.02, .09], [.15, 0, 0], [1, 1, .8]);
     g.position.set(Hc.cx, Hc.top - .05, Hc.cz + .005); g.rotation.x = -.08; root.add(g); cap.attach(g);
   }
-  const ax = agafa('destral', os('hand_r')); ax.visible = false; // la destral, a punt per a la T7
+  const ax = agafa('destral', os('hand_r')); ax.visible = false; // la destral: es veu mentre es tala (g07_tala.js)
   root.scale.set(c.alcada * c.cos, c.alcada, c.alcada * c.cos);
   const mixer = new THREE.AnimationMixer(root), acc = {};
   for (const k in QT_ANIM) acc[k] = mixer.clipAction(QT.CLIPS[QT_ANIM[k]]);
+  for (const k of ['destral', 'planta']) { acc[k].setLoop(THREE.LoopOnce); acc[k].clampWhenFinished = true; } // un cop de destral o una plantada per vegada (I.cop)
   return { root, mixer, acc, ax, cur: null };
 }
 
