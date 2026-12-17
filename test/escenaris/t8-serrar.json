@@ -1,0 +1,122 @@
+[
+[
+"xgo",
+"(async()=>{ await VM.QT.ready; document.getElementById('sel').hidden=true; VM.startGame(null,{model:'C',nom:'Oriol'}); const P=VM.P; P.parlat=1; P.vistos=['pi','roure']; P.encarrec=2; for(let k=0;k<8;k++) P.fusta.push({sp:k<6?'pi':'roure',q:60+k*4,l:k<6?5.6:4.3,v:1,f:k+1}); P.feina=8; VM.toTitle(); for(let i=0;i<3;i++) VM.tick(.05); VM.startGame(JSON.parse(JSON.stringify(P))); for(let i=0;i<10;i++) VM.tick(.05); return {secs:VM.P.fusta.filter(f=>!f.v).length, espera:VM.mestreEspera(), obj:VM.objLines()} })()"
+],
+[
+"xparla",
+"(()=>{ const n=VM.npc('mestre'); VM.P.x=n.x+.4; VM.P.z=n.z+2.4; for(let i=0;i<5;i++) VM.tick(.05); VM.interact(); for(let i=0;i<14;i++){ VM.advDlg(); VM.advDlg(); } for(let i=0;i<3;i++) VM.tick(.05); return {encarrec:VM.P.encarrec, obj:VM.objLines()} })()"
+],
+[
+"xcav",
+"(()=>{ VM.P.x=VM.CAV.x; VM.P.z=VM.CAV.z-1.6; for(let i=0;i<3;i++) VM.tick(.05); const l=VM.interact(); return {mode:VM.mode} })()"
+],
+[
+"t8_panell",
+"1"
+],
+[
+"xserra",
+"(()=>{ VM.closePanel(); VM.comencaPeca('tronc_rai', false); for(let i=0;i<6;i++) VM.tick(.05); return {on:VM.SR.on, banc:VM.P.banc, P:[VM.P.x,VM.P.z]} })()"
+],
+[
+"t8_serra",
+"1"
+],
+[
+"xcops",
+"(()=>{ const r=[]; for(let k=0;k<5;k++){ VM.estira(0); for(let i=0;i<14;i++) VM.tick(.05); r.push([VM.SR.x.toFixed(2), VM.SR.cops]); } VM.estira(0); for(let i=0;i<4;i++) VM.tick(.05); return {r, qs:VM.SR.qs.map(x=>+x.toFixed(2))} })()"
+],
+[
+"t8_serra_mig",
+"1"
+],
+[
+"xvista",
+"(()=>{ VM.setYaw(VM.P.a+1.3); VM.setPitch(.15); for(let i=0;i<3;i++) VM.tick(.05); return 1 })()"
+],
+[
+"t8_serra_costat",
+"1"
+],
+[
+"xtall",
+"(()=>{ let g=0; while(VM.SR.on && g++<40){ VM.estira(0); for(let i=0;i<14;i++) VM.tick(.05); } for(let i=0;i<30;i++) VM.tick(.05); return {banc:VM.P.banc, on:VM.SR.on, trossos:VM.BANC.trossos.length} })()"
+],
+[
+"xdesa",
+"(()=>{ VM.autosave(); VM.toTitle(); for(let i=0;i<3;i++) VM.tick(.05); VM.startGame(VM.loadSave()); for(let i=0;i<10;i++) VM.tick(.05); VM.P.x=VM.CAV.x; VM.P.z=VM.CAV.z-1.6; for(let i=0;i<3;i++) VM.tick(.05); VM.interact(); for(let i=0;i<3;i++) VM.tick(.05); return {banc:VM.P.banc, on:VM.SR.on, fusta:VM.P.fusta.length} })()"
+],
+[
+"xtall2",
+"(()=>{ let g=0; while(VM.SR.on && g++<40){ VM.estira(0); for(let i=0;i<14;i++) VM.tick(.05); } for(let i=0;i<30;i++) VM.tick(.05); return {banc:VM.P.banc, peces:VM.P.peces, feina:VM.P.feina, obj:VM.objLines()} })()"
+],
+[
+"t8_peca",
+"1"
+],
+[
+"xasseca",
+"(()=>{ const v0=VM.P.fusta.filter(f=>f.v).length; VM.P.feina+=3; VM.asseca(); return {verds_abans:v0, verds:VM.P.fusta.filter(f=>f.v).length} })()"
+],
+[
+"xtrav",
+"(()=>{ VM.P.fusta.forEach(f=>f.v=0); VM.comencaPeca('travesser', false); for(let i=0;i<6;i++) VM.tick(.05); let g=0; while(VM.SR.on && g++<40){ VM.estira(0); for(let i=0;i<16;i++) VM.tick(.05); } for(let i=0;i<24;i++) VM.tick(.05); return {aixa:VM.AX.on, banc:VM.P.banc} })()"
+],
+[
+"xaixa",
+"(()=>{ for(let i=0;i<14;i++){ VM.AX.cur=VM.AX.c; VM.tick(.05); } VM.setYaw(VM.P.a+1.2); VM.setPitch(.2); VM.tick(.05); return {t:VM.AX.t, ph:VM.AX.ph} })()"
+],
+[
+"t8_aixa",
+"1"
+],
+[
+"xaixa2",
+"(()=>{ for(let i=0;i<9;i++){ VM.AX.cur=VM.AX.c; VM.tick(.05); } return {ph:VM.AX.ph} })()"
+],
+[
+"t8_aixa_cop",
+"1"
+],
+[
+"xaixafi",
+"(()=>{ let g=0; while(VM.AX.on && g++<400){ VM.AX.cur=VM.AX.c; VM.tick(.05); } for(let i=0;i<20;i++) VM.tick(.05); return {peces:VM.P.peces, banc:VM.P.banc} })()"
+],
+[
+"xtotes",
+"(()=>{ const P=VM.P; while(P.peces.filter(p=>p.r==='tronc_rai').length<6) P.peces.push({r:'tronc_rai',sp:'pi',q:70,v:0}); while(P.peces.filter(p=>p.r==='travesser').length<2) P.peces.push({r:'travesser',sp:'roure',q:70,v:0}); VM.toTitle(); VM.tick(.05); VM.startGame(JSON.parse(JSON.stringify(P))); for(let i=0;i<10;i++) VM.tick(.05); VM.P.x=VM.DRP.grada.x-1; VM.P.z=VM.DRP.grada.z0+9; VM.setYaw(Math.atan2(-6,-4)); VM.setPitch(.4); for(let i=0;i<20;i++) VM.tick(.05); return {fetes:VM.pecesFetes(), espera:VM.mestreEspera()} })()"
+],
+[
+"t8_peces",
+"1"
+],
+[
+"xfi",
+"(()=>{ const n=VM.npc('mestre'); VM.P.x=n.x+.4; VM.P.z=n.z+2.4; for(let i=0;i<5;i++) VM.tick(.05); VM.interact(); for(let i=0;i<10;i++){ VM.advDlg(); VM.advDlg(); } for(let i=0;i<3;i++) VM.tick(.05); return {encarrec:VM.P.encarrec, obj:VM.objLines()} })()"
+],
+[
+"xcodex",
+"(()=>{ VM.openPanel('codex'); VM.renderFrame(); return 1 })()"
+],
+[
+"t8_codex",
+"1"
+],
+[
+"xcodex2",
+"(()=>{ document.querySelector('[data-tab=eina]').click(); document.querySelector('[data-id=serra_dos]').click(); return 1 })()"
+],
+[
+"t8_codex_eines",
+"1"
+],
+[
+"xinv",
+"(()=>{ VM.closePanel(); VM.openPanel('inv'); return 1 })()"
+],
+[
+"t8_inventari",
+"1"
+]
+]

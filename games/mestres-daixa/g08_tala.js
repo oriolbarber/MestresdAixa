@@ -17,10 +17,12 @@ const PILA_O = obst(PILA.x, PILA.z, 1.5); PILA_O[3] = 1; // la pila fa nosa nom�
 
 /* ----- Peces 3D: tronc (al llarg de l'eix X), soca i plançó ----- */
 const MATF = {}; const matF = c => MATF[c] || (MATF[c] = new THREE.MeshLambertMaterial({ color: c, flatShading: true }));
-function troncMesh(sp, l) {
+// fusta verda (T8): el cor del tronc és més pàl·lid i verdós
+const corF = (F, verda) => verda ? new THREE.Color(F.cor).lerp(new THREE.Color(0xa8b070), .4).getHex() : F.cor;
+function troncMesh(sp, l, verda) {
   const F = FUSTA[sp], g = new THREE.Group(), r = F.r;
   const c = new THREE.Mesh(new THREE.CylinderGeometry(r * .92, r, l, 9), matF(F.escorca)); c.rotation.z = PI / 2; g.add(c);
-  for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r * .9, 9), matF(F.cor)); d.position.x = s * (l / 2 + .005); d.rotation.y = s * PI / 2; g.add(d); }
+  for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r * .9, 9), matF(corF(F, verda))); d.position.x = s * (l / 2 + .005); d.rotation.y = s * PI / 2; g.add(d); }
   g.traverse(o => { o.castShadow = o.receiveShadow = true; }); return g;
 }
 function socaMesh(a) {
@@ -66,7 +68,7 @@ function aplicaBosc() {
   creixBosc(true);
   BOSC.troncs = P.troncs.map(trocATerra);
   if (P.arr) agafaTronc(P.arr, P.x - Math.cos(P.a) * (1 + P.arr.l / 2), P.z - Math.sin(P.a) * (1 + P.arr.l / 2), P.a);
-  fesPila();
+  fesPila(); aplicaBanc(); // T8: la peça dels cavallets, les peces fetes i la fusta que ja és seca
 }
 hook('reset', netejaBosc);
 
@@ -204,7 +206,7 @@ function updArr() {
 function deixaTronc(aPila) {
   const A = BOSC.arr, t = P.arr; sc.remove(A.corda); BOSC.arr = null; P.arr = null; PM.lent = 0;
   if (aPila) {
-    sc.remove(A.g); P.fusta.push({ sp: t.sp, q: t.q, l: t.l, v: 1 }); P.feina++; fesPila(); creixBosc(); AU.p('pick');
+    sc.remove(A.g); P.fusta.push({ sp: t.sp, q: t.q, l: t.l, v: 1, f: P.feina + 1 }); P.feina++; asseca(); fesPila(); creixBosc(); AU.p('pick');
     const c = comptaFusta(), ja = c.pi >= RAI_FUSTA.pi && c.roure >= RAI_FUSTA.roure;
     if (ja && P.encarrec === 1) { banner(tr(['Fusta per al rai', 'Madera para la balsa']), tr(['Ja n\'hi ha prou: digues-ho al mestre', 'Ya hay suficiente: díselo al maestro']), 4); AU.p('quest'); }
     else banner(tr(['Tronc a la pila', 'Tronco en la pila']), tr(['Pi ', 'Pino ']) + Math.min(c.pi, RAI_FUSTA.pi) + '/' + RAI_FUSTA.pi + ' · ' + tr(['Roure ', 'Roble ']) + Math.min(c.roure, RAI_FUSTA.roure) + '/' + RAI_FUSTA.roure, 3);
@@ -214,13 +216,14 @@ function deixaTronc(aPila) {
   }
   autosave();
 }
-const comptaFusta = () => { const c = { pi: 0, roure: 0 }; for (const f of (P && P.fusta) || []) c[f.sp] = (c[f.sp] || 0) + 1; return c; };
+// fusta del rai: troncs de la pila i peces que ja se n'han fet (T8)
+const comptaFusta = () => { const c = { pi: 0, roure: 0 }; for (const f of [...((P && P.fusta) || []), ...((P && P.peces) || [])]) c[f.sp] = (c[f.sp] || 0) + 1; return c; };
 const raiFet = () => { const c = comptaFusta(); return c.pi >= RAI_FUSTA.pi && c.roure >= RAI_FUSTA.roure; };
 // la pila de la drassana: troncs ajaguts de cinc en cinc, cada filera una mica més amunt
 function fesPila() {
   if (BOSC.pila) sc.remove(BOSC.pila); BOSC.pila = new THREE.Group(); sc.add(BOSC.pila);
   const y0 = H(PILA.x, PILA.z); (P.fusta || []).forEach((f, i) => {
-    const fil = Math.floor(i / 5), j = i % 5, r = FUSTA[f.sp].r, g = troncMesh(f.sp, f.l);
+    const fil = Math.floor(i / 5), j = i % 5, r = FUSTA[f.sp].r, g = troncMesh(f.sp, f.l, f.v);
     g.position.set(PILA.x + ((i * 7) % 3 - 1) * .15, y0 + .28 + fil * .46, PILA.z + (j - 2 + (fil % 2) * .5) * .58); BOSC.pila.add(g);
   });
   PILA_O[3] = P.fusta && P.fusta.length ? 0 : 1;
@@ -291,7 +294,7 @@ PANELS.inv.r = B => {
   };
   const plancons = Object.values(P.talats).filter(f => f >= 0).length, soques = Object.values(P.talats).filter(f => f < 0).length;
   B.innerHTML = `<div class="help" style="line-height:1.6">
-  <b>${es ? 'Herramientas' : 'Eines'}</b><br>${P.encarrec >= 1 ? (es ? 'Hacha (manual): para talar los árboles marcados.' : 'Destral (manual): per talar els arbres marcats.') : (es ? 'Todavía ninguna: el maestro te las dará.' : 'Encara cap: el mestre te les donarà.')}<br><br>
+  <b>${es ? 'Herramientas' : 'Eines'}</b><br>${P.encarrec >= 1 ? ['destral', 'serra_dos', 'aixa'].filter(k => obert(CX_EINES[k].obre)).map(k => tr(CX_EINES[k].n) + ' (manual): ' + tr(CX_EINES[k].us).toLowerCase()).join('<br>') : (es ? 'Todavía ninguna: el maestro te las dará.' : 'Encara cap: el mestre te les donarà.')}<br><br>
   <b>${es ? 'Madera en el astillero' : 'Fusta a la drassana'}</b>
   <table style="width:100%;border-collapse:collapse;margin:4px 0 2px;text-align:left"><tr style="opacity:.7"><td>${es ? 'Especie' : 'Espècie'}</td><td>${es ? 'Troncos' : 'Troncs'}</td><td>${es ? 'Estado' : 'Estat'}</td><td>${es ? 'Calidad' : 'Qualitat'}</td><td>${es ? 'Balsa' : 'Rai'}</td></tr>${fila('pi')}${fila('roure')}</table>
   <small>${es ? 'La madera recién talada está verde: se tiene que secar antes de serrarla.' : 'La fusta acabada de talar és verda: s\'ha d\'assecar abans de serrar-la.'}</small><br><br>

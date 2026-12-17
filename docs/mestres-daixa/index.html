@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#050507">
 <title>Mestres d'Aixa</title>
-<meta name="claude:search" content="Mestres d'Aixa: un joc de fusteria de ribera. Tria el teu aprenent, camina per l'illa de Sant Biel, coneix el mestre d'aixa i talla fusta per al rai.">
+<meta name="claude:search" content="Mestres d'Aixa: un joc de fusteria de ribera. Tria el teu aprenent, camina per l'illa de Sant Biel, coneix el mestre d'aixa talla fusta per al rai i serra'n les peces amb el mestre.">
 <style>/* ==========================================================================
    ESTILS DEL MOTOR
    Paleta: negre profund, carbó, vermell fosc, daurat envellit, violeta màgic, blau fred, foc i cendra
@@ -4146,9 +4146,9 @@ const SEGS = []; for (const p of PATHS) for (let i = 1; i < p.length; i++) SEGS.
 const WATERS = [{ x: 0, z: 0, r: 470, c: 0x0f4a5c, op: 0, dy: 0, map: 0x3a7fa0 }];
 const CLEAR = [[LOC.drassana.x, LOC.drassana.z, 40]];
 
-/* ----- Missions: conèixer el mestre i el bosc (T6), fer la fusta del rai (T7); T8–T10 hi afegiran feines ----- */
+/* ----- Missions: conèixer el mestre i el bosc (T6), fer la fusta del rai (T7), serrar-ne les peces (T8); T9–T10 hi afegiran feines ----- */
 // el mestre té alguna cosa a dir: la primera vegada, quan ja coneixes els arbres (encàrrec de la fusta) i quan la fusta és a punt
-const mestreEspera = () => P && (!P.parlat || (P.vistos.length >= 2 && !P.encarrec) || (P.encarrec === 1 && raiFet()));
+const mestreEspera = () => P && (!P.parlat || (P.vistos.length >= 2 && !P.encarrec) || (P.encarrec === 1 && raiFet()) || (P.encarrec === 2 && algunSec()) || (P.encarrec === 3 && pecesFetes()));
 const npcMark = n => n.id === 'mestre' && mestreEspera();
 const objLines = () => {
   if (!P) return [];
@@ -4158,12 +4158,19 @@ const objLines = () => {
   if (P.encarrec === 1 && raiFet()) return [tr(['Digues al mestre que ja tens la fusta del rai', 'Dile al maestro que ya tienes la madera de la balsa'])];
   const c = comptaFusta(), fusta = tr(['Pi ', 'Pino ']) + Math.min(c.pi, RAI_FUSTA.pi) + ' / ' + RAI_FUSTA.pi + ' · ' + tr(['Roure ', 'Roble ']) + Math.min(c.roure, RAI_FUSTA.roure) + ' / ' + RAI_FUSTA.roure;
   if (P.encarrec === 1) return [P.arr ? tr(['Arrossega el tronc fins a la pila de la drassana', 'Arrastra el tronco hasta la pila del astillero']) : tr(['Talla arbres marcats (anella blanca) i porta els troncs a la drassana', 'Tala árboles marcados (anillo blanco) y lleva los troncos al astillero']), fusta];
-  return [tr(['La fusta del rai s\'asseca a la pila. Mentrestant, replanta el bosc.', 'La madera de la balsa se seca en la pila. Mientras, replanta el bosque.'])];
+  if (P.encarrec === 2) return [algunSec() ? tr(['Ja hi ha troncs secs a la pila: torna al mestre', 'Ya hay troncos secos en la pila: vuelve al maestro']) : tr(['La fusta del rai s\'asseca a la pila. Mentrestant, replanta el bosc.', 'La madera de la balsa se seca en la pila. Mientras, replanta el bosque.'])];
+  if (P.encarrec === 3) {
+    if (pecesFetes()) return [tr(['Digues al mestre que les peces del rai són a punt', 'Dile al maestro que las piezas de la balsa están listas'])];
+    const pc = Object.keys(RECEPTES).map(r => tr(RECEPTES[r].n) + ' ' + Math.min(fetes(r), RECEPTES[r].cal) + ' / ' + RECEPTES[r].cal).join(' · ');
+    return [P.banc ? tr(['Acaba la peça que tens als cavallets', 'Acaba la pieza que tienes en los caballetes']) : tr(['Serra les peces del rai als cavallets de la drassana', 'Sierra las piezas de la balsa en los caballetes del astillero']), pc];
+  }
+  return [tr(['Les peces del rai són a punt. Aviat el mestre t\'ensenyarà a muntar-lo.', 'Las piezas de la balsa están listas. Pronto el maestro te enseñará a montarla.'])];
 };
 // guia: el mestre, la pila (si arrossegues un tronc), el tronc a terra més a prop o l'arbre marcat més a prop de l'espècie que falta
 const target = () => {
   if (!P) return null;
   if (mestreEspera()) return { x: LOC.drassana.x - 6, z: LOC.drassana.z - 6, t: tr(['Mestre d\'aixa', 'Carpintero de ribera']) };
+  if (P.encarrec === 3) return { x: CAV.x, z: CAV.z - 1, t: tr(['Cavallets', 'Caballetes']) };
   if (P.encarrec !== 1) return null;
   if (P.arr) return { x: PILA.x, z: PILA.z, t: tr(['Pila de troncs', 'Pila de troncos']) };
   if (P.troncs.length) { const t = mesAProp(P.troncs); return { x: t.x, z: t.z, t: tr(FUSTA[t.sp].tronc) }; }
@@ -4215,6 +4222,72 @@ const MADUR = 1.2;
 const CREIX = { jove: 4, madur: 10 };
 // minijoc: amplada de la zona bona segons l'opció «Precisió dels minijocs» (fàcil, normal, exigent)
 const MINI_ZONA = [1.7, 1, .7];
+
+/* ===== games/mestres-daixa/data/serrar.js ===== */
+/* ==========================================================================
+   MESTRES D'AIXA · DADES: serrar i fer peces (T8)
+   Una recepta diu de quina fusta surt la peça, a quina llargada es deixa, quants talls de serra de dos calen
+   i si després s'escaira amb l'aixa. Les peces del rai: 6 troncs de pi escapçats i 2 travessers de roure.
+   ========================================================================== */
+const RECEPTES = {
+  tronc_rai: { n: ['Tronc del rai', 'Tronco de la balsa'], sp: 'pi', llarg: 4, talls: 2, aixa: 0, cal: 6,
+    d: ['Un tronc de pi escapçat pels dos caps: tots han de fer quatre metres perquè el rai quedi quadrat.', 'Un tronco de pino despuntado por los dos extremos: todos tienen que medir cuatro metros para que la balsa quede cuadrada.'] },
+  travesser: { n: ['Travesser', 'Travesaño'], sp: 'roure', llarg: 3, talls: 1, aixa: 1, cal: 2,
+    d: ['Una peça de roure de tres metres que va de través i lliga els troncs. S\'escaira amb l\'aixa la cara que toca els troncs.', 'Una pieza de roble de tres metros que va de través y une los troncos. Se escuadra con la azuela la cara que toca los troncos.'] },
+};
+// serra de dos (disseny §12.3): cops per tall, temps d'una passada (s) i marge per estirar a temps (s, × «Precisió dels minijocs»)
+const SERRA = { pi: { cops: 8, temps: .55, marge: .42 }, roure: { cops: 11, temps: .7, marge: .36 } };
+// aixa: durada d'una passada al llarg de la peça (s), amplada de la línia que cal seguir (0–1) i com es belluga
+const AIXA = { temps: 9, zona: .2, ona: .28, vel: .45 };
+// la fusta verda s'asseca amb la feina feta (sense rellotge): feines que cal fer des que el tronc arriba a la pila
+const ASSECA = 3;
+// qualitat que es perd si es treballa fusta verda (es torça en assecar-se) i pes de cada part en la qualitat de la peça
+const VERDA_Q = 25, PES_Q = { tronc: .4, feina: .6 };
+
+/* ===== games/mestres-daixa/data/codex.js ===== */
+/* ==========================================================================
+   MESTRES D'AIXA · DADES: el Còdex (glossari de fusteria de ribera, disseny §8)
+   Fustes (les dades de joc són a FUSTA; aquí, la fitxa), eines i mots de l'ofici.
+   obre: quan apareix l'entrada · 0 = després de parlar amb el mestre · n = des de l'encàrrec n (1 talar, 2 assecar, 3 serrar)
+   Les fustes s'obren quan les mires de prop al bosc (P.vistos).
+   ========================================================================== */
+// valors de 0 a 5 (disseny §4): duresa, flexibilitat, resistència a l'aigua, pes
+const CX_FUSTA = {
+  pi: { lati: 'Pinus pinea', v: [2, 3, 3, 2],
+    rec: ['Pi pinyer: copa ampla i plana com un para-sol, escorça rogenca a plaques i pinyes grosses.', 'Pino piñonero: copa ancha y plana como un parasol, corteza rojiza en placas y piñas grandes.'],
+    us: ['Fusta lleugera i amb resina: sura bé i no es podreix de seguida. Folre, coberta, pals i, a Sant Biel, els troncs del rai.', 'Madera ligera y con resina: flota bien y no se pudre enseguida. Forro, cubierta, palos y, en Sant Biel, los troncos de la balsa.'] },
+  roure: { lati: 'Quercus pubescens', v: [5, 2, 4, 5],
+    rec: ['Roure martinenc: copa rodona de fulla clara i lobulada, escorça grisa i clivellada.', 'Roble pubescente: copa redonda de hoja clara y lobulada, corteza gris y agrietada.'],
+    us: ['Fusta dura i pesant, que aguanta l\'aigua: quilla, roda, codast i quadernes. Al rai, els travessers.', 'Madera dura y pesada, que aguanta el agua: quilla, roda, codaste y cuadernas. En la balsa, los travesaños.'] },
+};
+const CX_VALORS = [['Duresa', 'Dureza'], ['Flexibilitat', 'Flexibilidad'], ['Resistència a l\'aigua', 'Resistencia al agua'], ['Pes', 'Peso']];
+// eines manuals de l'illa 1 (disseny §5); us: com es fa servir al joc (o «més endavant»)
+const CX_EINES = {
+  destral: { n: ['Destral', 'Hacha'], obre: 1, d: ['Fulla de tall paral·lela al mànec. Per tombar arbres i desbrancar-los.', 'Hoja de corte paralela al mango. Para tumbar árboles y desramarlos.'], us: ['Talar els arbres marcats amb l\'anella blanca.', 'Talar los árboles marcados con el anillo blanco.'] },
+  serra_dos: { n: ['Serra de dos', 'Sierra de dos'], obre: 3, d: ['Fulla llarga amb un mànec a cada punta. Dues persones l\'estiren per torns: cadascú només estira, mai no empeny.', 'Hoja larga con un mango en cada punta. Dos personas tiran por turnos: cada uno solo tira, nunca empuja.'], us: ['Escapçar troncs als cavallets, amb el mestre a l\'altra punta.', 'Despuntar troncos en los caballetes, con el maestro en la otra punta.'] },
+  aixa: { n: ['Aixa', 'Azuela'], obre: 3, d: ['L\'eina que dona nom a l\'ofici: fulla corbada i travessera al mànec. Es pica de dalt a baix per desbastar i escairar.', 'La herramienta que da nombre al oficio: hoja curvada y transversal al mango. Se golpea de arriba abajo para desbastar y escuadrar.'], us: ['Escairar la cara del travesser que toca els troncs.', 'Escuadrar la cara del travesaño que toca los troncos.'] },
+  serra_ma: { n: ['Serra de mà', 'Serrucho'], obre: 3, d: ['Serra d\'una sola persona, per a talls curts i peces petites.', 'Sierra de una sola persona, para cortes cortos y piezas pequeñas.'], us: ['Més endavant: peces petites del bot.', 'Más adelante: piezas pequeñas del bote.'] },
+  enformador: { n: ['Enformador', 'Formón'], obre: 3, d: ['Fulla plana d\'acer amb mànec. Es pica amb la maceta per obrir caixes i encaixos.', 'Hoja plana de acero con mango. Se golpea con la maceta para abrir cajas y encajes.'], us: ['Més endavant: encaixos de les peces.', 'Más adelante: encajes de las piezas.'] },
+  maceta: { n: ['Maceta', 'Maceta'], obre: 3, d: ['Mall petit de fusta dura per picar l\'enformador sense esberlar-ne el mànec.', 'Mazo pequeño de madera dura para golpear el formón sin rajar el mango.'], us: ['Més endavant, amb l\'enformador.', 'Más adelante, con el formón.'] },
+  barrina: { n: ['Barrina', 'Barrena'], obre: 3, d: ['Broca de mà amb mànec en creu. Fa els forats on van les clavilles.', 'Broca de mano con mango en cruz. Hace los agujeros donde van las clavijas.'], us: ['Més endavant: foradar per clavillar.', 'Más adelante: agujerear para enclavijar.'] },
+  garlopa: { n: ['Garlopa', 'Garlopa'], obre: 3, d: ['Ribot llarg que deixa una cara plana i recta.', 'Cepillo largo que deja una cara plana y recta.'], us: ['Més endavant: allisar posts.', 'Más adelante: alisar tablas.'] },
+  sargent: { n: ['Sargent', 'Sargento'], obre: 3, d: ['Premsa de ferro que subjecta les peces mentre s\'encolen o es claven.', 'Prensa de hierro que sujeta las piezas mientras se encolan o se clavan.'], us: ['Més endavant: muntar peces.', 'Más adelante: montar piezas.'] },
+};
+const CX_MOTS = {
+  mestre: { n: ['Mestre d\'aixa', 'Carpintero de ribera'], obre: 0, d: ['L\'artesà que fa i adoba vaixells de fusta. L\'ofici pren el nom de l\'aixa.', 'El artesano que hace y repara barcos de madera. En catalán, el oficio toma el nombre de la azuela (aixa).'] },
+  drassana: { n: ['Drassana', 'Astillero'], obre: 0, d: ['El lloc, vora el mar, on es construeixen i es reparen les embarcacions.', 'El lugar, junto al mar, donde se construyen y reparan las embarcaciones.'] },
+  grada: { n: ['Grada d\'avarar', 'Grada de varar'], obre: 0, d: ['Rampa amb carrils que baixa a l\'aigua. S\'hi munta el vaixell i, acabat, s\'hi fa lliscar fins al mar (avarar).', 'Rampa con carriles que baja al agua. Se monta el barco encima y, acabado, se desliza hasta el mar (varar).'] },
+  rai: { n: ['Rai', 'Balsa'], obre: 0, d: ['Embarcació plana feta de troncs lligats l\'un al costat de l\'altre.', 'Embarcación plana hecha de troncos atados uno al lado del otro.'] },
+  soca: { n: ['Soca', 'Tocón'], obre: 1, d: ['La part del tronc que queda a terra, amb les arrels, quan es tala un arbre.', 'La parte del tronco que queda en el suelo, con las raíces, cuando se tala un árbol.'] },
+  planco: { n: ['Plançó', 'Plantón'], obre: 1, d: ['Arbre petit que es planta perquè el bosc no s\'acabi.', 'Árbol pequeño que se planta para que el bosque no se acabe.'] },
+  verda: { n: ['Fusta verda', 'Madera verde'], obre: 2, d: ['Fusta acabada de tallar, encara plena de saba. Si es treballa així, es torça i s\'obre en assecar-se.', 'Madera recién cortada, todavía llena de savia. Si se trabaja así, se tuerce y se abre al secarse.'] },
+  escapcar: { n: ['Escapçar', 'Despuntar'], obre: 3, d: ['Tallar el cap d\'un tronc o d\'una peça per deixar-la a la mida.', 'Cortar la punta de un tronco o de una pieza para dejarla a medida.'] },
+  escairar: { n: ['Escairar', 'Escuadrar'], obre: 3, d: ['Fer cares planes i en angle recte a una peça rodona.', 'Hacer caras planas y en ángulo recto a una pieza redonda.'] },
+  travesser: { n: ['Travesser', 'Travesaño'], obre: 3, d: ['Peça que va de través i lliga les altres. Al rai, aguanta els troncs junts.', 'Pieza que va de través y une las otras. En la balsa, mantiene los troncos juntos.'] },
+  cavallet: { n: ['Cavallet', 'Caballete'], obre: 3, d: ['Suport de quatre potes on es posen els troncs per serrar-los a bona alçada.', 'Soporte de cuatro patas donde se ponen los troncos para serrarlos a buena altura.'] },
+  veta: { n: ['Veta i contraveta', 'Veta y contraveta'], obre: 3, d: ['La veta és la direcció de les fibres. Si l\'aixa entra a contraveta, la fusta s\'esberla en lloc de tallar-se net.', 'La veta es la dirección de las fibras. Si la azuela entra a contraveta, la madera se astilla en lugar de cortarse limpia.'] },
+  serradures: { n: ['Serradures i estelles', 'Serrín y astillas'], obre: 3, d: ['El que cau quan es serra (serradures) i quan es pica amb l\'aixa (estelles).', 'Lo que cae al serrar (serrín) y al golpear con la azuela (astillas).'] },
+};
 
 /* ===== engine/g01_core.js ===== */
 /* ==========================================================================
@@ -5582,6 +5655,7 @@ POSEX.qt = (I, s) => {
   I.cop = 0;
   if (want === 'corre') a.timeScale = clamp(mv * 1.15, .8, 1.3); else if (want === 'caminar') a.timeScale = clamp(mv * 2.2, .6, 1.2); else a.timeScale = 1;
   Q.mixer.update(dt);
+  if (I.ik) I.ik(I); // postures fetes amb codi sobre el clip (serrar, aixa: g08_serrar.js)
 };
 hook('playerScale', k => k === 'aprenent' ? 1 : null);
 // el jugador: es vesteix amb el model triat cada cop que el motor en refà el model
@@ -5603,6 +5677,7 @@ const DIALEG_MESTRE = {
     [['El roure és dur i pesant. Per a les peces que han d\'aguantar, com els travessers, va de primera.', 'El roble es duro y pesado. Para las piezas que tienen que aguantar, como los travesaños, va de primera.']],
     [['Un arbre que talem, un plançó que plantem. Si no, d\'aquí a quatre dies no hi haurà bosc.', 'Un árbol que talamos, un plantón que plantamos. Si no, dentro de cuatro días no habrá bosque.']],
     [['La fusta tallada verda es torça en assecar-se. Paciència: primer cal deixar-la assecar.', 'La madera cortada verde se tuerce al secarse. Paciencia: primero hay que dejarla secar.']],
+    [['L\'aixa sempre a favor de veta. Si vas a contraveta, la fusta s\'esberla i la peça queda plena d\'estelles.', 'La azuela siempre a favor de veta. Si vas a contraveta, la madera se astilla y la pieza queda llena de astillas.']],
   ],
   // T7: l'encàrrec de la fusta del rai (quan ja distingeixes els arbres) i quan la fusta ja és a la pila
   encarrec: [
@@ -5616,6 +5691,18 @@ const DIALEG_MESTRE = {
     ['Mira quina pila! Sis de pi i dos de roure: ja tenim la fusta del rai.', '¡Mira qué pila! Seis de pino y dos de roble: ya tenemos la madera de la balsa.'],
     ['Ara és verda. La deixarem assecar mentre fem altres feines, i després la serrarem amb la serra de dos.', 'Ahora está verde. La dejaremos secar mientras hacemos otros trabajos, y después la serraremos con la sierra de dos.'],
   ],
+  // T8: serrar les peces del rai als cavallets i, quan són fetes, el mestre les dona per bones
+  serrar: [
+    ['Mira la pila, {nom}: els troncs que van arribar primer ja són secs. Els últims encara són verds.', 'Mira la pila, {nom}: los troncos que llegaron primero ya están secos. Los últimos todavía están verdes.'],
+    ['Ara toca serrar. Posarem cada tronc als cavallets, aquí davant, i l\'escapçarem amb la serra de dos. Jo agafaré l\'altra punta.', 'Ahora toca serrar. Pondremos cada tronco en los caballetes, aquí delante, y lo despuntaremos con la sierra de dos. Yo cogeré la otra punta.'],
+    ['Amb la serra de dos, cadascú només estira: quan la serra arriba a la meva punta, estires tu; quan arriba a la teva, la deixes anar i estiro jo. Si portem el ritme, el tall surt recte.', 'Con la sierra de dos, cada uno solo tira: cuando la sierra llega a mi punta, tiras tú; cuando llega a la tuya, la sueltas y tiro yo. Si llevamos el ritmo, el corte sale recto.'],
+    ['Del pi en farem sis troncs de quatre metres, escapçats pels dos caps. Del roure, dos travessers de tres metres; la cara que toca els troncs, l\'escairaràs amb l\'aixa.', 'Del pino haremos seis troncos de cuatro metros, despuntados por los dos extremos. Del roble, dos travesaños de tres metros; la cara que toca los troncos la escuadrarás con la azuela.'],
+    ['Serra primer els secs. Si treballes fusta verda, la peça es torçarà. I mira el Còdex (C): t\'hi he apuntat les eines de la paret i els mots de l\'ofici.', 'Sierra primero los secos. Si trabajas madera verde, la pieza se torcerá. Y mira el Códex (C): te he apuntado las herramientas de la pared y las palabras del oficio.'],
+  ],
+  peces: [
+    ['A veure aquestes peces... Sis troncs de quatre metres i dos travessers ben escairats. Bona feina, {nom}!', 'A ver estas piezas... Seis troncos de cuatro metros y dos travesaños bien escuadrados. ¡Buen trabajo, {nom}!'],
+    ['Les deixarem al costat de la grada. Per lligar-les ens caldrà corda bona: d\'això en parlarem aviat.', 'Las dejaremos al lado de la grada. Para atarlas nos hará falta cuerda buena: de eso hablaremos pronto.'],
+  ],
 };
 const ambNom = L => L.map(l => [l[0].replace('{nom}', P.nom || 'aprenent'), l[1].replace('{nom}', P.nom || 'aprendiz')]);
 function parlaMestre() {
@@ -5624,6 +5711,8 @@ function parlaMestre() {
   if (!P.parlat) startDlg(ambNom(DIALEG_MESTRE.primer), MESTRE_N, () => { fi(); P.parlat = 1; autosave(); questBanner(); });
   else if (!P.encarrec && P.vistos.length >= 2) startDlg(ambNom(DIALEG_MESTRE.encarrec), MESTRE_N, () => { fi(); P.encarrec = 1; autosave(); questBanner(); });
   else if (P.encarrec === 1 && raiFet()) startDlg(ambNom(DIALEG_MESTRE.prou), MESTRE_N, () => { fi(); P.encarrec = 2; autosave(); questBanner(); });
+  else if (P.encarrec === 2 && algunSec()) startDlg(ambNom(DIALEG_MESTRE.serrar), MESTRE_N, () => { fi(); P.encarrec = 3; autosave(); questBanner(); setTimeout(() => say(tr(['Còdex: entrades noves de fustes, eines i mots (C)', 'Códex: entradas nuevas de maderas, herramientas y palabras (C)']), 5), 3600); });
+  else if (P.encarrec === 3 && pecesFetes()) startDlg(ambNom(DIALEG_MESTRE.peces), MESTRE_N, () => { fi(); P.encarrec = 4; autosave(); questBanner(); });
   else { n.k = ((n.k || 0) + 1) % DIALEG_MESTRE.despres.length; startDlg(DIALEG_MESTRE.despres[n.k], MESTRE_N, fi); }
 }
 hook('build', () => {
@@ -5909,10 +5998,12 @@ const PILA_O = obst(PILA.x, PILA.z, 1.5); PILA_O[3] = 1; // la pila fa nosa nom�
 
 /* ----- Peces 3D: tronc (al llarg de l'eix X), soca i plançó ----- */
 const MATF = {}; const matF = c => MATF[c] || (MATF[c] = new THREE.MeshLambertMaterial({ color: c, flatShading: true }));
-function troncMesh(sp, l) {
+// fusta verda (T8): el cor del tronc és més pàl·lid i verdós
+const corF = (F, verda) => verda ? new THREE.Color(F.cor).lerp(new THREE.Color(0xa8b070), .4).getHex() : F.cor;
+function troncMesh(sp, l, verda) {
   const F = FUSTA[sp], g = new THREE.Group(), r = F.r;
   const c = new THREE.Mesh(new THREE.CylinderGeometry(r * .92, r, l, 9), matF(F.escorca)); c.rotation.z = PI / 2; g.add(c);
-  for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r * .9, 9), matF(F.cor)); d.position.x = s * (l / 2 + .005); d.rotation.y = s * PI / 2; g.add(d); }
+  for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.CircleGeometry(r * .9, 9), matF(corF(F, verda))); d.position.x = s * (l / 2 + .005); d.rotation.y = s * PI / 2; g.add(d); }
   g.traverse(o => { o.castShadow = o.receiveShadow = true; }); return g;
 }
 function socaMesh(a) {
@@ -5958,7 +6049,7 @@ function aplicaBosc() {
   creixBosc(true);
   BOSC.troncs = P.troncs.map(trocATerra);
   if (P.arr) agafaTronc(P.arr, P.x - Math.cos(P.a) * (1 + P.arr.l / 2), P.z - Math.sin(P.a) * (1 + P.arr.l / 2), P.a);
-  fesPila();
+  fesPila(); aplicaBanc(); // T8: la peça dels cavallets, les peces fetes i la fusta que ja és seca
 }
 hook('reset', netejaBosc);
 
@@ -6096,7 +6187,7 @@ function updArr() {
 function deixaTronc(aPila) {
   const A = BOSC.arr, t = P.arr; sc.remove(A.corda); BOSC.arr = null; P.arr = null; PM.lent = 0;
   if (aPila) {
-    sc.remove(A.g); P.fusta.push({ sp: t.sp, q: t.q, l: t.l, v: 1 }); P.feina++; fesPila(); creixBosc(); AU.p('pick');
+    sc.remove(A.g); P.fusta.push({ sp: t.sp, q: t.q, l: t.l, v: 1, f: P.feina + 1 }); P.feina++; asseca(); fesPila(); creixBosc(); AU.p('pick');
     const c = comptaFusta(), ja = c.pi >= RAI_FUSTA.pi && c.roure >= RAI_FUSTA.roure;
     if (ja && P.encarrec === 1) { banner(tr(['Fusta per al rai', 'Madera para la balsa']), tr(['Ja n\'hi ha prou: digues-ho al mestre', 'Ya hay suficiente: díselo al maestro']), 4); AU.p('quest'); }
     else banner(tr(['Tronc a la pila', 'Tronco en la pila']), tr(['Pi ', 'Pino ']) + Math.min(c.pi, RAI_FUSTA.pi) + '/' + RAI_FUSTA.pi + ' · ' + tr(['Roure ', 'Roble ']) + Math.min(c.roure, RAI_FUSTA.roure) + '/' + RAI_FUSTA.roure, 3);
@@ -6106,13 +6197,14 @@ function deixaTronc(aPila) {
   }
   autosave();
 }
-const comptaFusta = () => { const c = { pi: 0, roure: 0 }; for (const f of (P && P.fusta) || []) c[f.sp] = (c[f.sp] || 0) + 1; return c; };
+// fusta del rai: troncs de la pila i peces que ja se n'han fet (T8)
+const comptaFusta = () => { const c = { pi: 0, roure: 0 }; for (const f of [...((P && P.fusta) || []), ...((P && P.peces) || [])]) c[f.sp] = (c[f.sp] || 0) + 1; return c; };
 const raiFet = () => { const c = comptaFusta(); return c.pi >= RAI_FUSTA.pi && c.roure >= RAI_FUSTA.roure; };
 // la pila de la drassana: troncs ajaguts de cinc en cinc, cada filera una mica més amunt
 function fesPila() {
   if (BOSC.pila) sc.remove(BOSC.pila); BOSC.pila = new THREE.Group(); sc.add(BOSC.pila);
   const y0 = H(PILA.x, PILA.z); (P.fusta || []).forEach((f, i) => {
-    const fil = Math.floor(i / 5), j = i % 5, r = FUSTA[f.sp].r, g = troncMesh(f.sp, f.l);
+    const fil = Math.floor(i / 5), j = i % 5, r = FUSTA[f.sp].r, g = troncMesh(f.sp, f.l, f.v);
     g.position.set(PILA.x + ((i * 7) % 3 - 1) * .15, y0 + .28 + fil * .46, PILA.z + (j - 2 + (fil % 2) * .5) * .58); BOSC.pila.add(g);
   });
   PILA_O[3] = P.fusta && P.fusta.length ? 0 : 1;
@@ -6183,7 +6275,7 @@ PANELS.inv.r = B => {
   };
   const plancons = Object.values(P.talats).filter(f => f >= 0).length, soques = Object.values(P.talats).filter(f => f < 0).length;
   B.innerHTML = `<div class="help" style="line-height:1.6">
-  <b>${es ? 'Herramientas' : 'Eines'}</b><br>${P.encarrec >= 1 ? (es ? 'Hacha (manual): para talar los árboles marcados.' : 'Destral (manual): per talar els arbres marcats.') : (es ? 'Todavía ninguna: el maestro te las dará.' : 'Encara cap: el mestre te les donarà.')}<br><br>
+  <b>${es ? 'Herramientas' : 'Eines'}</b><br>${P.encarrec >= 1 ? ['destral', 'serra_dos', 'aixa'].filter(k => obert(CX_EINES[k].obre)).map(k => tr(CX_EINES[k].n) + ' (manual): ' + tr(CX_EINES[k].us).toLowerCase()).join('<br>') : (es ? 'Todavía ninguna: el maestro te las dará.' : 'Encara cap: el mestre te les donarà.')}<br><br>
   <b>${es ? 'Madera en el astillero' : 'Fusta a la drassana'}</b>
   <table style="width:100%;border-collapse:collapse;margin:4px 0 2px;text-align:left"><tr style="opacity:.7"><td>${es ? 'Especie' : 'Espècie'}</td><td>${es ? 'Troncos' : 'Troncs'}</td><td>${es ? 'Estado' : 'Estat'}</td><td>${es ? 'Calidad' : 'Qualitat'}</td><td>${es ? 'Balsa' : 'Rai'}</td></tr>${fila('pi')}${fila('roure')}</table>
   <small>${es ? 'La madera recién talada está verde: se tiene que secar antes de serrarla.' : 'La fusta acabada de talar és verda: s\'ha d\'assecar abans de serrar-la.'}</small><br><br>
@@ -6191,6 +6283,406 @@ PANELS.inv.r = B => {
   ${P.troncs.length ? `<b>${es ? 'Troncos en el suelo' : 'Troncs a terra'}</b><br>${P.troncs.map(t => tr(FUSTA[t.sp].n) + ' (' + t.q + ')').join(' · ')}<br><br>` : ''}
   <b>${es ? 'Bosque de Sant Biel' : 'Bosc de Sant Biel'}</b><br>${es ? 'Árboles marcados que quedan' : 'Arbres marcats que queden'}: ${es ? 'pino' : 'pi'} ${madursQueden('pi')} · ${es ? 'roble' : 'roure'} ${madursQueden('roure')}<br>
   ${es ? 'Tocones sin replantar' : 'Soques sense replantar'}: ${soques} · ${es ? 'Plantones creciendo' : 'Plançons creixent'}: ${plancons}</div>`;
+};
+
+/* ===== games/mestres-daixa/g08_serrar.js ===== */
+/* ==========================================================================
+   g08b · MESTRES D'AIXA: assecar la fusta, serrar als cavallets amb la serra de dos, escairar amb l'aixa i el Còdex (T8)
+   - La fusta de la pila s'asseca amb la feina feta (ASSECA feines), sense rellotge. Es pot serrar verda, però la peça perd qualitat.
+   - Receptes (data/serrar.js): de cada tronc en surt una peça. El tronc es posa als cavallets i es fan els talls amb la
+     serra de dos (el mestre estira l'altra punta) i, si cal, s'escaira amb l'aixa.
+   - Minijoc de la serra (disseny §12.3): cadascú només estira. Quan la serra arriba a la punta del mestre, estires tu
+     (← / A); quan arriba a la teva, la deixes anar perquè estiri ell (→ / D). Fer-ho a temps = tall recte.
+   - Minijoc de l'aixa: seguir la línia marcada (← → / A D). Si l'aixa se'n va cap a la contraveta, la fusta s'esberla.
+   - Animacions: els models de Quaternius no en tenen de serrar ni d'aixa. Es fan amb codi sobre la postura de repòs:
+     IK de dos ossos (braç i avantbraç) que porta les mans als mànecs, i el tronc una mica inclinat.
+   Estat desat (P): peces [{ r, sp, q, v }] · banc (peça a mig fer als cavallets) · fusta[].f (feina en què va arribar a la pila)
+   ========================================================================== */
+hook('newPlayer', p => Object.assign(p, { peces: [], banc: null }));
+
+/* ----- Assecar: cada tronc de la pila és verd fins que s'han fet ASSECA feines més ----- */
+function asseca(callat) {
+  let n = 0; for (const f of P.fusta) if (f.v && P.feina - (f.f ?? 0) >= ASSECA) { f.v = 0; n++; }
+  if (n) { fesPila(); if (!callat) say(tr(n > 1 ? [n + ' troncs de la pila ja són secs', n + ' troncos de la pila ya están secos'] : ['Un tronc de la pila ja és sec', 'Un tronco de la pila ya está seco']), 3); }
+}
+const secs = sp => P.fusta.filter(f => f.sp === sp && !f.v).length, verds = sp => P.fusta.filter(f => f.sp === sp && f.v).length;
+const fetes = r => (P.peces || []).filter(p => p.r === r).length;
+const pecesFetes = () => Object.keys(RECEPTES).every(r => fetes(r) >= RECEPTES[r].cal);
+const algunSec = () => P.fusta.some(f => !f.v);
+
+/* ----- Els cavallets de serrar (g04: dos cavallets davant la pila de taulons) i les peces acabades ----- */
+const CAV = { x: DRP.taulons.x, z: DRP.taulons.z + 3 }; CAV.y = H(CAV.x, CAV.z) + .8;
+const PECES = { x: DRP.grada.x - 4.4, z: DRP.grada.z0 + 3.5 };
+const BANC = { g: null, trossos: [], serra: null, peces: null };
+MIRAR.push({ x: CAV.x, z: CAV.z - 1.6, r: 2.2, n: ['Cavallets', 'Caballetes'], t: ['Dos cavallets de serrar. S\'hi posa el tronc a bona alçada per escapçar-lo amb la serra de dos.', 'Dos caballetes de serrar. Se pone el tronco a buena altura para despuntarlo con la sierra de dos.'] });
+// travesser: tronc escairat (una cara plana, a dalt); la resta, tronc rodó
+function pecaMesh(sp, l, escairat, verda) {
+  const g = troncMesh(sp, l, verda); if (!escairat) return g;
+  const F = FUSTA[sp], c = new THREE.Mesh(new THREE.BoxGeometry(l * .98, .02, F.r * 1.4), matF(corF(F, verda))); c.position.y = F.r * .84; g.add(c);
+  g.children[0].scale.set(.9, 1, 1); return g;
+}
+function fesBanc() {
+  if (BANC.g) sc.remove(BANC.g); BANC.g = null; const b = P.banc; if (!b) return;
+  const R = RECEPTES[b.r], r = FUSTA[b.sp].r, esc = b.aixa >= 1;
+  BANC.g = pecaMesh(b.sp, b.xb - b.xa, esc, b.v); BANC.g.position.set(CAV.x + (b.xa + b.xb) / 2, CAV.y + r, CAV.z); sc.add(BANC.g); void R;
+}
+function fesPeces() {
+  if (BANC.peces) sc.remove(BANC.peces); BANC.peces = new THREE.Group(); sc.add(BANC.peces);
+  const y0 = H(PECES.x, PECES.z); let it = 0, iv = 0;
+  for (const p of P.peces || []) {
+    const R = RECEPTES[p.r], g = pecaMesh(p.sp, R.llarg, !!R.aixa, p.v); g.rotation.y = PI / 2;
+    if (R.aixa) g.position.set(PECES.x - 2.1, y0 + FUSTA[p.sp].r + iv++ * .5, PECES.z);
+    else g.position.set(PECES.x + (it % 4) * .44, y0 + FUSTA[p.sp].r + Math.floor(it++ / 4) * .4, PECES.z + (Math.floor(it / 4) % 2) * .2);
+    BANC.peces.add(g);
+  }
+}
+function aplicaBanc() {
+  for (const f of P.fusta) if (f.v && f.f == null) f.f = 0; // partides de la T7: el tronc va arribar abans de comptar-ho
+  P.peces = P.peces || []; asseca(true); fesBanc(); fesPeces(); fesPila();
+}
+function netejaBanc() { PAS.t = 0; aturaSerra(); aturaAixa(); for (const t of BANC.trossos) sc.remove(t.g); BANC.trossos = []; if (BANC.g) sc.remove(BANC.g); BANC.g = null; tornaMestre(); }
+hook('reset', netejaBanc);
+
+/* ----- Començar una peça: el tronc va de la pila als cavallets ----- */
+// talls d'una recepta: posicions al llarg del tronc (0 = centre dels cavallets). Dos talls: un a cada cap; un tall: el tronc
+// recolza a l'esquerra i es talla a la dreta (sempre fora dels cavallets, perquè el tros caigui)
+const tallsDe = R => R.talls === 2 ? [R.llarg / 2, -R.llarg / 2] : [R.llarg / 2];
+function triaTronc(sp, verda) { // el millor tronc sec (o verd, si es tria) de l'espècie
+  let b = -1; P.fusta.forEach((f, i) => { if (f.sp === sp && !!f.v === !!verda && (b < 0 || f.q > P.fusta[b].q)) b = i; }); return b;
+}
+function comencaPeca(r, verda) {
+  const R = RECEPTES[r], i = triaTronc(R.sp, verda); if (i < 0) return;
+  const f = P.fusta.splice(i, 1)[0], l = f.l, xa = R.talls === 2 ? -l / 2 : -R.llarg / 2;
+  P.banc = { r, sp: f.sp, q: f.q, v: f.v, l, xa, xb: xa + l, fets: 0, aixa: 0, qs: [] };
+  fesPila(); fesBanc(); AU.p('pick'); autosave();
+  if (verda) say(tr(['El mestre arrufa el nas: «Aquesta fusta encara és verda. Es torçarà quan s\'assequi.»', 'El maestro arruga la nariz: «Esta madera todavía está verde. Se torcerá cuando se seque.»']), 5);
+  seguentPas();
+}
+// què toca ara amb la peça dels cavallets: un tall, escairar o acabar
+function seguentPas() {
+  const b = P.banc; if (!b) return; const R = RECEPTES[b.r], T = tallsDe(R);
+  while (b.fets < T.length && !(T[b.fets] > b.xa + .05 && T[b.fets] < b.xb - .05)) { b.fets++; b.qs.push(1); } // el tronc ja és prou curt per aquell cap
+  if (b.fets < T.length) comencaSerra(T[b.fets]);
+  else if (R.aixa && !b.aixa) comencaAixa();
+  else acabaPeca();
+}
+function acabaPeca() {
+  const b = P.banc, R = RECEPTES[b.r], feina = b.qs.reduce((s, x) => s + x, 0) / b.qs.length;
+  const q = clamp(Math.round(b.q * PES_Q.tronc + feina * 100 * PES_Q.feina - (b.v ? VERDA_Q : 0)), 0, 100);
+  P.peces.push({ r: b.r, sp: b.sp, q, v: b.v }); P.banc = null; fesBanc(); fesPeces(); P.feina++; creixBosc(); asseca();
+  // el joc sempre diu què ha fallat (disseny §12.2)
+  const pitjor = b.v ? tr(['fusta verda: es pot torçar', 'madera verde: se puede torcer']) : feina < .6 ? tr(['talls poc nets', 'cortes poco limpios']) : b.q < 60 ? tr(['el tronc ja venia esquerdat', 'el tronco ya venía agrietado']) : tr(['bona feina', 'buen trabajo']);
+  banner(tr(R.n), tr(['Qualitat ', 'Calidad ']) + q + ' · ' + pitjor + ' · ' + fetes(b.r) + ' / ' + R.cal, 4); AU.p(pecesFetes() ? 'quest' : 'pick');
+  if (pecesFetes() && P.encarrec === 3) say(tr(['Ja tens totes les peces del rai. Digues-ho al mestre.', 'Ya tienes todas las piezas de la balsa. Díselo al maestro.']), 5);
+  autosave();
+}
+
+/* ----- El mestre a l'altra punta de la serra ----- */
+const MESTRE_CASA = { x: 0, z: 0, a: 0 }, PAS = { t: 0 }; // PAS: pausa curta entre un tall i el pas següent
+function mestreAlCavallet(cx) {
+  const n = npc('mestre'); if (!n) return; if (!MESTRE_CASA.on) Object.assign(MESTRE_CASA, { on: 1, x: n.x, z: n.z, a: n.a });
+  n.x = cx - .2; n.z = CAV.z + 1.05; n.y = H(n.x, n.z); n.a = -PI / 2; n.I.act = 'quiet';
+}
+function tornaMestre() {
+  const n = npc('mestre'); if (!n || !MESTRE_CASA.on) return; MESTRE_CASA.on = 0;
+  n.x = MESTRE_CASA.x; n.z = MESTRE_CASA.z; n.y = H(n.x, n.z); n.a = MESTRE_CASA.a; n.I.act = 'bracos'; n.I.ik = null;
+}
+
+/* ----- Peces 3D: la serra de dos (fulla al llarg de Z, un mànec a cada punta) ----- */
+function serraMesh() {
+  const g = new THREE.Group(), fe = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: .35, metalness: .85, side: THREE.DoubleSide }), fu = matF(0x8a5a32);
+  const sh = new THREE.Shape(); sh.moveTo(-.65, .14); sh.lineTo(.65, .14); sh.lineTo(.65, .06); sh.quadraticCurveTo(0, -.04, -.65, .06); sh.lineTo(-.65, .14);
+  const f = new THREE.Mesh(new THREE.ShapeGeometry(sh), fe); f.rotation.y = PI / 2; g.add(f); // fulla: el tall (corbat) a sota, y = 0
+  for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, .26, 8), fu); m.position.set(0, .2, s * .67); g.add(m); }
+  g.traverse(o => { o.castShadow = true; }); return g;
+}
+
+/* ----- Minijoc de la serra de dos ----- */
+const SR = { on: 0, cx: 0, x: 1, mou: 0, t: 0, w: 0, tard: 0, cops: 0, qs: [], desv: 0, costat: 1, prof: 0, ml: 0 };
+const mini = (id, html) => { const e = document.createElement('div'); e.id = id; e.className = 'mini'; e.hidden = true; e.innerHTML = html; document.body.appendChild(e); return e; };
+const sUIel = mini('serra', '<div class="tt"></div><div class="bar"><span class="qui">TU</span><i class="z0"></i><i class="z1"></i><b></b><span class="qui dr"></span></div><div class="fons"><canvas width="64" height="64"></canvas><div class="ts"></div></div>');
+const aUIel = mini('aixa', '<div class="tt"></div><div class="bar"><i></i><b></b></div><div class="prog"><u></u></div><div class="ts"></div>');
+const miniCss = document.createElement('style');
+miniCss.textContent = `.mini{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;width:calc(420px*var(--ui));padding:12px 16px 10px;background:#1a140ecc;border:1px solid #c8a35a88;border-radius:10px;text-align:center;pointer-events:none;font-family:var(--fb);color:#f1e6cc}
+.mini .tt{font:700 calc(15px*var(--ui)) var(--fh);letter-spacing:.12em;color:#f4e3b8;margin-bottom:8px}
+.mini .bar{position:relative;height:calc(24px*var(--ui));background:linear-gradient(90deg,#5a3a24,#7a5634 50%,#5a3a24);border-radius:5px;overflow:hidden;box-shadow:inset 0 0 6px #000}
+.mini .bar i{position:absolute;top:0;bottom:0;background:#8fc46a55;border-left:2px solid #d9f2b866;border-right:2px solid #d9f2b866;transition:background .1s}
+.mini .bar i.on{background:#8fc46acc;border-color:#d9f2b8}.mini .bar i.tard{background:#e0904acc;border-color:#ffc890}
+.mini .bar b{position:absolute;top:-2px;bottom:-2px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff}
+.mini .qui{position:absolute;z-index:1;left:6px;top:50%;transform:translateY(-50%);font:700 calc(11px*var(--ui)) var(--fh);color:#f4e3b8;letter-spacing:.1em;text-shadow:0 0 3px #000}.mini .qui.dr{left:auto;right:6px}
+.mini .fons{display:flex;align-items:center;gap:10px;margin-top:7px}.mini canvas{width:calc(52px*var(--ui));height:calc(52px*var(--ui));flex:none}
+.mini .ts{flex:1;font-size:calc(14px*var(--ui));margin-top:7px;color:#e0d2b0;min-height:1.3em}.mini .fons .ts{margin-top:0;text-align:left}.mini .ts.bo{color:#b8ec8a}.mini .ts.mal{color:#f0a070}
+.minijoc #prompt{display:none!important}.mini .prog{height:5px;margin-top:6px;background:#0006;border-radius:3px;overflow:hidden}.mini .prog u{display:block;height:100%;width:0;background:#c8a35a}`;
+document.head.appendChild(miniCss);
+const sUI = { tt: sUIel.querySelector('.tt'), z: [...sUIel.querySelectorAll('i')], ag: sUIel.querySelector('b'), qui: sUIel.querySelector('.dr'), ts: sUIel.querySelector('.ts'), cv: sUIel.querySelector('canvas') };
+const ZONA_S = .14; // amplada de cada punta de la barra (on la serra «arriba»)
+sUI.z[0].style.left = '0'; sUI.z[0].style.width = ZONA_S * 100 + '%'; sUI.z[1].style.right = '0'; sUI.z[1].style.width = ZONA_S * 100 + '%';
+function textSerra(msg, cls) {
+  const b = P.banc, R = RECEPTES[b.r], T = tallsDe(R).length;
+  sUI.tt.textContent = (tr(['Serra de dos · ', 'Sierra de dos · ']) + tr(R.n) + ' · ' + tr(['tall ', 'corte ']) + (b.fets + 1) + ' / ' + T).toUpperCase();
+  sUI.qui.textContent = tr(['MESTRE', 'MAESTRO']);
+  sUI.ts.textContent = msg || (OPT.touch ? tr(['Toca el botó d\'acció quan la serra arribi a una punta', 'Toca el botón de acción cuando la sierra llegue a una punta'])
+    : tr(['Serra a la punta del mestre: estira (← o A). A la teva: deixa-la anar (→ o D). També E, espai o clic.', 'Sierra en la punta del maestro: tira (← o A). En la tuya: suéltala (→ o D). También E, espacio o clic.']));
+  sUI.ts.className = 'ts ' + (cls || '');
+}
+// el tall vist de cara: la línia baixa per la secció del tronc, i es torça si es perd el ritme
+function dibuixaTall() {
+  const g = sUI.cv.getContext('2d'), F = FUSTA[P.banc.sp]; g.clearRect(0, 0, 64, 64);
+  g.fillStyle = '#' + F.cor.toString(16).padStart(6, '0'); g.strokeStyle = '#' + F.escorca.toString(16).padStart(6, '0'); g.lineWidth = 5;
+  g.beginPath(); g.arc(32, 32, 26, 0, PI * 2); g.fill(); g.stroke();
+  g.strokeStyle = '#4a2a14'; g.lineWidth = 1; for (let r = 6; r < 24; r += 5) { g.beginPath(); g.arc(32, 32, r, 0, PI * 2); g.stroke(); }
+  g.strokeStyle = '#111'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(32, 4); g.lineTo(32 + SR.desv * 14 * SR.prof, 4 + SR.prof * 56); g.stroke();
+}
+function comencaSerra(cx) {
+  const b = P.banc, sp = b.sp;
+  Object.assign(SR, { on: 1, cx, wx: CAV.x + cx, x: 1, mou: 0, t: 0, w: 0, tard: 0, cops: 0, qs: [], desv: 0, costat: Math.random() < .5 ? -1 : 1, prof: 0, ml: M.l, n: SERRA[sp].cops });
+  P.x = SR.wx + .2; P.z = CAV.z - 1.05; P.a = PI / 2; cyaw = P.a + 1.05; cpitch = .3;
+  mestreAlCavallet(SR.wx); if (!BANC.serra) BANC.serra = serraMesh(); sc.add(BANC.serra);
+  if (PM.Q) PM.Q.ax.visible = false; PM.act = null;
+  textSerra(); dibuixaTall(); sUIel.hidden = false; document.body.classList.add('minijoc'); AU.p('equip');
+}
+function aturaSerra() { if (!SR.on) return; SR.on = 0; sUIel.hidden = true; document.body.classList.remove('minijoc'); if (BANC.serra) sc.remove(BANC.serra); if (PM) PM.ik = null; const n = npc('mestre'); if (n) n.I.ik = null; }
+// so de la serra: un fregament de dents (soroll filtrat) que puja i baixa amb la passada
+function soSerra(d, bo) { if (!AU.c || AU.mute) return; const t = AU.c.currentTime; AU.noise(t, d * .9, bo ? .22 : .3, 'bandpass', bo ? 2600 : 1500, { f2: bo ? 3600 : 900, q: bo ? 4 : 2 }); }
+// estirar (d = -1, cap a tu) o deixar anar (d = 1, cap al mestre); d = 0: el que toqui
+function estira(d) {
+  if (!SR.on || DLG.on) return;
+  const toca = SR.x > .5 ? -1 : 1; if (!d) d = toca;
+  if (SR.mou) { SR.qs.push(0); SR.desv += .25 * SR.costat; so('rellisca'); textSerra(tr(['Massa d\'hora: la serra s\'encalla', 'Demasiado pronto: la sierra se atasca']), 'mal'); dibuixaTall(); return; }
+  if (d !== toca) { SR.qs.push(0); SR.desv += .25 * SR.costat; so('rellisca'); textSerra(d < 0 ? tr(['A destemps: és el torn del mestre, deixa-la anar (→)', 'A destiempo: es el turno del maestro, suéltala (→)']) : tr(['A destemps: ara estires tu (←)', 'A destiempo: ahora tiras tú (←)']), 'mal'); dibuixaTall(); return; }
+  const mg = SERRA[P.banc.sp].marge * MINI_ZONA[OPT.mini ?? 1], p = SR.tard ? .25 : clamp(1 - .5 * SR.w / mg, .5, 1);
+  SR.qs.push(p); SR.desv += (1 - p) * .35 * SR.costat; SR.desv *= .96; // un bon ritme redreça una mica el tall
+  Object.assign(SR, { mou: 1, dir: d, t: 0, w: 0, tard: 0 });
+  soSerra(SERRA[P.banc.sp].temps, p > .7);
+  textSerra(p > .9 ? tr(['Bon ritme!', '¡Buen ritmo!']) : p > .6 ? tr(['Bé', 'Bien']) : tr(['Tard: el mestre t\'esperava', 'Tarde: el maestro te esperaba']), p > .6 ? 'bo' : 'mal');
+}
+function updSerra(dt) {
+  const b = P.banc, S = SERRA[b.sp], mg = S.marge * MINI_ZONA[OPT.mini ?? 1];
+  if (SR.mou) {
+    SR.t += dt / S.temps; const e = SR.t >= 1 ? 1 : .5 - Math.cos(SR.t * PI) / 2; SR.x = SR.dir < 0 ? 1 - e : e;
+    const yb = CAV.y + 2 * FUSTA[b.sp].r * (1 - SR.prof); // serradures que cauen a banda i banda
+    if (Math.random() < dt * 30) spark(SR.wx + rr(-.05, .05), yb - .05, CAV.z + rr(-.35, .35), rr(-.4, .4), rr(-.2, .3), rr(-.4, .4), FUSTA[b.sp].cor, rr(.03, .06), rr(.6, 1), 6, 1);
+    if (SR.t >= 1) { SR.mou = 0; SR.cops++; SR.prof = Math.min(1, SR.cops / SR.n); dibuixaTall(); if (SR.cops >= SR.n) return fiTall(); }
+  } else {
+    SR.w += dt; if (SR.w > mg && !SR.tard) { SR.tard = 1; textSerra(SR.x > .5 ? tr(['Estira! (← o A)', '¡Tira! (← o A)']) : tr(['Deixa-la anar! (→ o D)', '¡Suéltala! (→ o D)']), 'mal'); }
+  }
+  sUI.z.forEach((z, i) => { const on = !SR.mou && (i === 1) === (SR.x > .5); z.className = on ? (SR.tard ? 'tard' : 'on') : ''; }); // la punta on toca estirar
+  sUI.ag.style.left = (ZONA_S / 2 + SR.x * (1 - ZONA_S)) * 100 + '%';
+  posaSerra();
+}
+function posaSerra() {
+  const b = P.banc, r = FUSTA[b.sp].r, s = lerp(-.25, .25, SR.x);
+  BANC.serra.position.set(SR.wx, CAV.y + 2 * r * (1 - SR.prof) - .02, CAV.z + s); BANC.serra.rotation.set(0, 0, SR.desv * .25 * SR.prof);
+}
+// tall acabat: el tros cau dels cavallets i el tronc queda més curt
+function fiTall() {
+  const b = P.banc, q = SR.qs.reduce((s, x) => s + x, 0) / SR.qs.length, recte = Math.abs(SR.desv) < .35, c = SR.cx;
+  b.qs.push(clamp(q - Math.abs(SR.desv) * .15, 0, 1)); b.fets++;
+  const [ta, tb] = c > 0 ? [c, b.xb] : [b.xa, c]; if (c > 0) b.xb = c; else b.xa = c;
+  const g = troncMesh(b.sp, tb - ta, b.v); g.position.set(CAV.x + (ta + tb) / 2, CAV.y + FUSTA[b.sp].r, CAV.z); sc.add(g);
+  BANC.trossos.push({ g, vy: 0, w: (c > 0 ? -1 : 1) * rr(1.5, 2.5), t: 0 }); so('terra');
+  aturaSerra(); fesBanc(); autosave();
+  say(tr(['Tall ', 'Corte ']) + (recte ? tr(['recte', 'recto']) : tr(['una mica tort', 'un poco torcido'])) + ' · ' + tr(['ritme ', 'ritmo ']) + Math.round(q * 100), 3);
+  PAS.t = .9;
+}
+function updTrossos(dt) {
+  for (const t of BANC.trossos.slice()) {
+    t.t += dt; const y0 = H(t.g.position.x, t.g.position.z) + .15;
+    if (t.g.position.y > y0) { t.vy -= 9.8 * dt; t.g.position.y = Math.max(y0, t.g.position.y + t.vy * dt); t.g.rotation.z = clamp(t.g.rotation.z + t.w * dt, -.9, .9); if (t.g.position.y <= y0) so('terra'); }
+    if (t.t > 8) { sc.remove(t.g); BANC.trossos.splice(BANC.trossos.indexOf(t), 1); } // els trossos van al feix de llenya
+  }
+}
+
+/* ----- Minijoc de l'aixa: seguir la línia marcada per escairar el travesser ----- */
+const AX = { on: 0, t: 0, cur: .5, c: .5, poc: 0, contra: 0, ph: 0, cop: 0, esb: 0, f1: 0, f2: 0 };
+const aUI = { tt: aUIel.querySelector('.tt'), zona: aUIel.querySelector('i'), ag: aUIel.querySelector('b'), prog: aUIel.querySelector('u'), ts: aUIel.querySelector('.ts') };
+function textAixa(msg, cls) {
+  aUI.tt.textContent = (tr(['Escairar amb l\'aixa · ', 'Escuadrar con la azuela · ']) + tr(RECEPTES[P.banc.r].n)).toUpperCase();
+  aUI.ts.textContent = msg || (OPT.touch ? tr(['Mou el joystick per seguir la línia', 'Mueve el joystick para seguir la línea']) : tr(['Segueix la línia amb ← → (o A D). A la dreta hi ha la contraveta: no t\'hi passis!', 'Sigue la línea con ← → (o A D). A la derecha está la contraveta: ¡no te pases!']));
+  aUI.ts.className = 'ts ' + (cls || '');
+}
+const aixaHW = () => AIXA.zona * MINI_ZONA[OPT.mini ?? 1] / 2;
+function comencaAixa() {
+  Object.assign(AX, { on: 1, t: 0, cur: .5, c: .5, poc: 0, contra: 0, ph: 0, cop: 0, esb: 0, f1: rr(0, 6), f2: rr(0, 6) });
+  P.z = CAV.z - 1.05; P.a = PI / 2; cyaw = P.a + 1.05; cpitch = .3; posaAixaP();
+  if (PM.Q) { PM.Q.ax.visible = false; eina(PM.Q, 'aixa').visible = true; } PM.act = null;
+  aUI.zona.style.width = aixaHW() * 200 + '%'; textAixa(); aUIel.hidden = false; document.body.classList.add('minijoc'); AU.p('equip'); fesBanc();
+}
+function aturaAixa() { if (!AX.on) return; AX.on = 0; aUIel.hidden = true; document.body.classList.remove('minijoc'); if (PM) { PM.ik = null; if (PM.Q && PM.Q.eines && PM.Q.eines.aixa) PM.Q.eines.aixa.visible = false; } }
+const posaAixaP = () => { const b = P.banc; P.x = lerp(b.xa + .45, b.xb - .45, clamp(AX.t / AIXA.temps, 0, 1)) + CAV.x; };
+function updAixa(dt) {
+  const hw = aixaHW(), b = P.banc;
+  AX.t += dt; posaAixaP();
+  // la línia es belluga (dues ones): com la veta d'una peça de debò, no és mai del tot recta
+  AX.c = .5 + AIXA.ona * (Math.sin(AX.t * AIXA.vel * 2.1 + AX.f1) * .65 + Math.sin(AX.t * AIXA.vel * 3.7 + AX.f2) * .35);
+  const mv = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0) + (OPT.touch ? clamp(TOUCH.mx, -1, 1) : 0);
+  AX.cur = clamp(AX.cur + mv * .55 * dt, 0, 1);
+  const d = AX.cur - AX.c, contra = d > hw, poc = d < -hw;
+  if (contra) { AX.contra += dt; if (!AX.esb) { AX.esb = 1; so('rellisca'); textAixa(tr(['Contraveta! La fusta s\'esberla', '¡Contraveta! La madera se astilla']), 'mal'); } }
+  else if (poc) { AX.poc += dt; AX.esb = 0; if (aUI.ts.className !== 'ts mal') textAixa(tr(['Massa poc: hi queda fusta per treure', 'Demasiado poco: queda madera por quitar']), 'mal'); }
+  else if (aUI.ts.className !== 'ts bo') { AX.esb = 0; textAixa(tr(['Bé: segueixes la veta', 'Bien: sigues la veta']), 'bo'); }
+  aUI.zona.style.left = (AX.c - hw) * 100 + '%'; aUI.ag.style.left = AX.cur * 100 + '%'; aUI.prog.style.width = clamp(AX.t / AIXA.temps, 0, 1) * 100 + '%';
+  // cops d'aixa: a cada cop, estelles (més grosses si esberla)
+  AX.ph = (AX.ph + dt / .9) % 1; const cop = AX.ph > .66;
+  if (cop && !AX.cop) { so('cop'); const F = FUSTA[b.sp]; for (let i = 0; i < (contra ? 10 : 5); i++) spark(P.x - .2 + rr(-.1, .1), CAV.y + 2 * F.r, CAV.z - .1, rr(-.8, .8), rr(1, 2.2), rr(-1.4, -.3), F.cor, contra ? rr(.08, .14) : rr(.04, .08), rr(.6, 1), 9, .5); }
+  AX.cop = cop;
+  if (AX.t >= AIXA.temps) {
+    const q = clamp(1 - (AX.poc * .5 + AX.contra * 1.2) / AIXA.temps, 0, 1);
+    b.qs.push(q); b.aixa = 1; aturaAixa(); fesBanc();
+    say(tr(['Travesser escairat · ', 'Travesaño escuadrado · ']) + (AX.contra > 1 ? tr(['s\'ha esberlat en algun punt', 'se ha astillado en algún punto']) : tr(['cara neta', 'cara limpia'])) + ' · ' + Math.round(q * 100), 3);
+    PAS.t = .7;
+  }
+}
+
+/* ----- L'aixa a la mà: fulla corbada travessera al mànec (mànec al llarg de +Y, el tall cap a +X) ----- */
+EINES.aixa = () => {
+  const g = new THREE.Group(), fusta = qmat('#8a5a32', { roughness: .8 }), fe = qmat('#8f8f8f', { roughness: .3, metalness: .9 });
+  qmesh(new THREE.CylinderGeometry(.016, .019, .62, 10), fusta, g, [0, .24, 0]);
+  qmesh(new THREE.BoxGeometry(.05, .06, .05), fe, g, [0, .55, 0]);
+  const fulla = new THREE.Shape([[-.03, -.02], [.13, -.045], [.16, -.035], [.16, .035], [.13, .045], [-.03, .02]].map(a => new THREE.Vector2(...a)));
+  const m = qmesh(new THREE.ExtrudeGeometry(fulla, { depth: .008, bevelEnabled: false }), fe, g, [.0, .55, 0]); m.rotation.set(PI / 2, 0, 0); m.rotation.z = -.25; // la fulla, plana i travessera
+  return g;
+};
+function ossos(Q) {
+  if (Q.os) return Q.os; let sk; Q.root.traverse(o => { if (o.isSkinnedMesh && !sk) sk = o.skeleton; });
+  Q.os = {}; for (const b of sk.bones) Q.os[b.name] = b; return Q.os;
+}
+function eina(Q, nom) { Q.eines = Q.eines || {}; if (!Q.eines[nom]) { Q.eines[nom] = agafa(nom, ossos(Q).hand_r); Q.eines[nom].visible = false; } return Q.eines[nom]; }
+
+/* ----- IK de dos ossos i postures fetes amb codi (sobre el clip de repòs) ----- */
+const _iv = [...Array(10)].map(() => new THREE.Vector3()), _iq = [...Array(4)].map(() => new THREE.Quaternion()), _im = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
+// gira un os en coordenades del món (premultiplica la seva orientació)
+function giraMon(b, q) { b.parent.getWorldQuaternion(_iq[0]); b.getWorldQuaternion(_iq[1]); _iq[1].premultiply(q); b.quaternion.copy(_iq[0].invert().multiply(_iq[1])); b.updateMatrixWorld(true); }
+function ik2(a, b, c, T, pole) {
+  const A = a.getWorldPosition(_iv[0]), B = b.getWorldPosition(_iv[1]), C = c.getWorldPosition(_iv[2]);
+  const l1 = A.distanceTo(B), l2 = B.distanceTo(C), dir = _iv[3].subVectors(T, A), d = clamp(dir.length(), Math.abs(l1 - l2) + .01, l1 + l2 - .005); dir.normalize();
+  const ca = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), sa = Math.sqrt(1 - ca * ca);
+  const pv = _iv[4].subVectors(pole, A); pv.addScaledVector(dir, -pv.dot(dir)).normalize();
+  const Bd = _iv[5].copy(A).addScaledVector(dir, l1 * ca).addScaledVector(pv, l1 * sa);
+  giraMon(a, _iq[2].setFromUnitVectors(_iv[6].subVectors(B, A).normalize(), _iv[7].subVectors(Bd, A).normalize()));
+  b.getWorldPosition(B); c.getWorldPosition(C);
+  giraMon(b, _iq[2].setFromUnitVectors(_iv[6].subVectors(C, B).normalize(), _iv[7].subVectors(T, B).normalize()));
+}
+// orienta la mà perquè l'eina que hi ha agafada (QT.PUNY) quedi amb el mànec al llarg de Y i el tall cap a X (món)
+function orientaMa(h, X, Y) {
+  _im.makeBasis(X, Y, _iv[8].crossVectors(X, Y)); _iq[3].setFromRotationMatrix(_im).multiply(_iq[2].copy(QT.PUNY.q).invert());
+  h.parent.getWorldQuaternion(_iq[0]); h.quaternion.copy(_iq[0].invert().multiply(_iq[3])); h.updateMatrixWorld(true);
+}
+// inclina el cos endavant (f = cap on mira) i porta les mans a R i L (si n'hi ha)
+function postura(I, f, incl, R, L, oriX, oriY) {
+  const o = ossos(I.Q); I.root.updateMatrixWorld(true);
+  giraMon(o.spine_02, _iq[2].setFromAxisAngle(_iv[9].crossVectors(UP, f).normalize(), incl));
+  const dreta = _iv[9].crossVectors(f, UP).normalize().clone(), pol = (os, s) => os.getWorldPosition(new THREE.Vector3()).addScaledVector(UP, -.7).addScaledVector(dreta, .45 * s).addScaledVector(f, -.25);
+  if (R) {
+    ik2(o.upperarm_r, o.lowerarm_r, o.hand_r, R, pol(o.upperarm_r, 1));
+    if (oriX) { // el canell no és el puny: es corregeix perquè el centre del puny (on hi ha el mànec) caigui a R
+      orientaMa(o.hand_r, oriX, oriY); const g = o.hand_r.localToWorld(QT.PUNY.c.clone());
+      ik2(o.upperarm_r, o.lowerarm_r, o.hand_r, R.clone().add(R).sub(g), pol(o.upperarm_r, 1)); orientaMa(o.hand_r, oriX, oriY);
+    }
+  }
+  if (L) ik2(o.upperarm_l, o.lowerarm_l, o.hand_l, L, pol(o.upperarm_l, -1));
+}
+const fDe = a => new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+// serrar: la mà dreta al mànec de la seva punta (s = -1 jugador, 1 mestre); l'esquerra, recolzada al tronc
+function ikSerra(I, s) {
+  const b = P.banc; if (!b || !SR.on) return; const r = FUSTA[b.sp].r, f = new THREE.Vector3(0, 0, -s);
+  const m = BANC.serra.position, R = new THREE.Vector3(m.x, m.y + .2, m.z + s * .67); // el mànec de la seva punta
+  const L = new THREE.Vector3(SR.wx + (SR.cx > 0 ? -.4 : .4), CAV.y + 2 * r + .03, CAV.z + s * .3); // la mà esquerra, al tronc que queda
+  postura(I, f, .28 + SR.prof * .15, R, L, f, UP);
+}
+// aixa: aixecar a poc a poc, baixar de cop sobre la cara del travesser (on ha d'entrar el tall), tornar
+function ikAixa(I) {
+  const b = P.banc; if (!b || !AX.on) return; const f = fDe(P.a), r = FUSTA[b.sp].r, p = AX.ph;
+  const th = p < .55 ? lerp(1.4, -.2, ease(p / .55)) : p < .66 ? lerp(-.2, 1.45, ((p - .55) / .11) ** 2) : lerp(1.45, 1.4, (p - .66) / .34);
+  const Y = UP.clone().multiplyScalar(Math.cos(th)).addScaledVector(f, Math.sin(th)).normalize(), X = UP.clone().multiplyScalar(-Math.sin(th)).addScaledVector(f, Math.cos(th)).normalize();
+  const tall = new THREE.Vector3(P.x - .2, CAV.y + 2 * r - .02, CAV.z - .08), cop = tall.clone().addScaledVector(Y, -.55).addScaledVector(X, -.16);
+  const alt = new THREE.Vector3(P.x - .15, P.y + 1.55, P.z).addScaledVector(f, .22), k = clamp((th + .2) / 1.65, 0, 1), R = alt.lerp(cop, k);
+  postura(I, f, .1 + k * .35, R, R.clone().addScaledVector(Y, .24), X, Y);
+}
+
+/* ----- Control: mentre se serra o s'escaira, el jugador no camina ----- */
+hook('player', dt => {
+  if (!SR.on && !AX.on) return false;
+  const surt = !DLG.on && (K.KeyW || K.KeyS || K.ArrowUp || K.ArrowDown || (OPT.touch && SR.on && Math.abs(TOUCH.mz) > .5));
+  if (surt) { // la peça es queda als cavallets: es pot continuar més tard
+    if (SR.on) aturaSerra(); if (AX.on) aturaAixa(); say(tr(['Deixes la feina a mitges: la peça es queda als cavallets.', 'Dejas el trabajo a medias: la pieza se queda en los caballetes.']), 3); return false;
+  }
+  if (SR.on) { updSerra(dt); if (M.l && !SR.ml && !DLG.on) estira(0); SR.ml = M.l; PM.ik = I => ikSerra(I, -1); const n = npc('mestre'); if (n) { mestreAlCavallet(SR.wx); n.I.ik = I => ikSerra(I, 1); } }
+  else { updAixa(dt); PM.ik = ikAixa; }
+  P.mv = 0; P.ph += dt * 2; PM.root.position.set(P.x, P.y = H(P.x, P.z), P.z); PM.root.rotation.y = -P.a + PI / 2; pose(PM, { t: time, mv: 0, ph: P.ph });
+  return true;
+});
+hook('key', c => {
+  if (!SR.on) return;
+  if (c === 'ArrowLeft' || c === 'KeyA') estira(-1); else if (c === 'ArrowRight' || c === 'KeyD') estira(1); else if (c === 'Space') estira(0);
+});
+hook('playLate', dt => {
+  updTrossos(dt); if (PAS.t > 0 && (PAS.t -= dt) <= 0 && P.banc && !SR.on && !AX.on) seguentPas();
+  // el mestre torna al banc quan ja no se serra i el jugador se n'ha anat
+  if (MESTRE_CASA.on && !SR.on && !AX.on && hyp(P.x - CAV.x, P.z - CAV.z) > 6) tornaMestre();
+});
+
+/* ----- Panell dels cavallets: receptes i troncs de la pila ----- */
+S.serrar = ['Serrar als cavallets', 'Serrar en los caballetes'];
+PANELS.serrar = { t: 'serrar', r: B => {
+  const es = OPT.lang === 'es', est = v => v ? (es ? 'verde' : 'verd') : (es ? 'seco' : 'sec');
+  const fila = r => {
+    const R = RECEPTES[r], fs = fetes(r), s = triaTronc(R.sp, 0), v = triaTronc(R.sp, 1), prou = fs >= R.cal;
+    const feina = R.talls + (es ? (R.talls > 1 ? ' cortes' : ' corte') : (R.talls > 1 ? ' talls' : ' tall')) + (es ? ' con la sierra de dos' : ' amb la serra de dos') + (R.aixa ? (es ? ' y escuadrar con la azuela' : ' i escairar amb l\'aixa') : '');
+    return `<div style="padding:10px 12px;margin-bottom:8px;background:#0b0c10c8;box-shadow:inset 0 0 0 1px #ffffff14"><b style="font-size:1.1em">${tr(R.n)}</b> · ${fs} / ${R.cal}${prou ? ' ✔' : ''}<br>
+      <span class="sub">${tr(R.d)}</span><br><small>${es ? 'Madera' : 'Fusta'}: ${tr(FUSTA[R.sp].n).toLowerCase()} · ${R.llarg} m · ${feina}.<br>
+      ${es ? 'En la pila' : 'A la pila'}: ${secs(R.sp)} ${es ? 'secos' : 'secs'}, ${verds(R.sp)} ${es ? 'verdes' : 'verds'}</small><br>
+      <button data-r="${r}" data-v="0" ${s < 0 || prou ? 'disabled' : ''}>${es ? 'Serrar un tronco seco' : 'Serrar un tronc sec'}${s >= 0 ? ' (' + (es ? 'calidad ' : 'qualitat ') + P.fusta[s].q + ')' : ''}</button>
+      <button data-r="${r}" data-v="1" ${v < 0 || prou ? 'disabled' : ''}>${es ? 'Con madera verde' : 'Amb fusta verda'}${v >= 0 ? ' (' + P.fusta[v].q + ')' : ''}</button></div>`;
+  };
+  B.innerHTML = `<div class="help" style="line-height:1.5">${Object.keys(RECEPTES).map(fila).join('')}
+    <small>${es ? 'La madera verde se tuerce al secarse: la pieza pierde calidad. La de la pila se seca mientras trabajas (cada tronco traído y cada pieza hecha cuentan).' : 'La fusta verda es torça en assecar-se: la peça perd qualitat. La de la pila s\'asseca mentre treballes (cada tronc portat i cada peça feta compten).'}
+    ${es ? 'Antes de cada pieza, ' : 'Abans de cada peça, '}${tr(MESTRE_N).toLowerCase()} ${es ? 'viene a coger la otra punta de la sierra.' : 've a agafar l\'altra punta de la serra.'}</small></div>`;
+  B.onclick = e => { const t = e.target.closest('[data-r]'); if (!t || t.disabled) return; closePanel(); comencaPeca(t.dataset.r, t.dataset.v === '1'); };
+} };
+
+/* ----- Què es pot fer a prop (E) ----- */
+// durant els minijocs, E és l'acció del minijoc (abans que «parlar», perquè el mestre és just a l'altra banda)
+NEAR.unshift(() => SR.on ? { k: 'serra', o: null, l: tr(['Estirar la serra', 'Tirar de la sierra']), fn: () => estira(0) } : AX.on ? { k: 'aixa', o: null, l: tr(['Escairant…', 'Escuadrando…']), fn: () => {} } : null);
+NEAR.push(() => {
+  if (!P || P.encarrec < 3 || P.arr || hyp(P.x - CAV.x, P.z - (CAV.z - .4)) > 2.8) return null;
+  if (P.banc) { const R = RECEPTES[P.banc.r]; return { k: 'cav', o: null, l: tr(['Continuar', 'Continuar']) + ' · ' + tr(R.n), fn: seguentPas }; }
+  return { k: 'cav', o: null, l: tr(['Serrar', 'Serrar']) + ' · ' + tr(['peces del rai', 'piezas de la balsa']), fn: () => openPanel('serrar') };
+});
+
+/* ----- Còdex: fustes, eines i mots de l'ofici ----- */
+const obert = o => o === 0 ? !!P.parlat : (P.encarrec || 0) >= o;
+let cxSel = { tab: 'fusta', id: null };
+function renderCodexM(B) {
+  const es = OPT.lang === 'es', T = cxSel.tab, tabs = [['fusta', es ? 'Maderas' : 'Fustes'], ['eina', es ? 'Herramientas' : 'Eines'], ['mot', es ? 'Palabras del oficio' : 'Mots de l\'ofici']];
+  let items;
+  if (T === 'fusta') items = Object.keys(CX_FUSTA).map(k => ({ id: k, n: tr(FUSTA[k].n), on: P.vistos.includes(k) }));
+  else if (T === 'eina') items = Object.keys(CX_EINES).map(k => ({ id: k, n: tr(CX_EINES[k].n), on: obert(CX_EINES[k].obre) }));
+  else items = Object.keys(CX_MOTS).map(k => ({ id: k, n: tr(CX_MOTS[k].n), on: obert(CX_MOTS[k].obre) }));
+  if (!items.find(i => i.id === cxSel.id)) cxSel.id = (items.find(i => i.on) || items[0]).id;
+  const id = cxSel.id, sel = items.find(i => i.id === id), punts = v => '●'.repeat(v) + '<span style="opacity:.3">' + '●'.repeat(5 - v) + '</span>';
+  let det = `<h3>???</h3><p class="sub">${T === 'fusta' ? (es ? 'Mira el árbol de cerca en el bosque (E).' : 'Mira l\'arbre de prop al bosc (E).') : (es ? 'El maestro todavía no te lo ha enseñado.' : 'El mestre encara no te l\'ha ensenyat.')}</p>`;
+  if (sel.on && T === 'fusta') { const C = CX_FUSTA[id];
+    det = `<h3>${tr(FUSTA[id].n)}</h3><div class="sub"><i>${C.lati}</i></div><p>${tr(C.rec)}</p><p>${tr(C.us)}</p>
+      <p class="sub" style="line-height:1.7">${CX_VALORS.map((n, i) => tr(n) + ' ' + punts(C.v[i])).join('<br>')}</p>
+      <p class="sub">${es ? 'En el astillero' : 'A la drassana'}: ${secs(id) + verds(id)} ${es ? 'troncos' : 'troncs'} (${verds(id)} ${es ? 'verdes' : 'verds'}) · ${(P.peces || []).filter(p => p.sp === id).length} ${es ? 'piezas hechas' : 'peces fetes'}</p>`; }
+  else if (sel.on && T === 'eina') { const E = CX_EINES[id]; det = `<h3>${tr(E.n)}</h3><div class="sub">${es ? 'Manual · isla 1, Sant Biel' : 'Manual · illa 1, Sant Biel'}</div><p>${tr(E.d)}</p><p class="sub">${es ? 'En el juego' : 'Al joc'}: ${tr(E.us)}</p>`; }
+  else if (sel.on) det = `<h3>${tr(CX_MOTS[id].n)}</h3><p>${tr(CX_MOTS[id].d)}</p>`;
+  B.innerHTML = `<div class="cx"><div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" class="${T === k ? 'on' : ''}">${n}</button>`).join('')}<span class="sub" style="margin-left:auto">${items.filter(i => i.on).length}/${items.length}</span></div>
+   <div class="cxb"><div class="cxl">${items.map(i => `<button data-id="${i.id}" class="${i.id === id ? 'on' : ''}${i.on ? '' : ' lk'}">${i.on ? i.n : '???'}</button>`).join('')}</div><div class="cxd">${det}</div></div></div>`;
+  B.onclick = e => { const t = e.target.closest('[data-tab],[data-id]'); if (!t) return; if (t.dataset.tab) cxSel = { tab: t.dataset.tab, id: null }; else cxSel.id = t.dataset.id; AU.p('ui'); renderCodexM(B); };
+}
+PANELS.codex = { t: 'codex', r: renderCodexM, key: 'KeyC', o: 5, id: 'pcx', sub: () => 'C' };
+
+/* ----- Inventari: s'hi afegeixen les peces fetes i la que hi ha als cavallets ----- */
+const invT7 = PANELS.inv.r;
+PANELS.inv.r = B => {
+  invT7(B); if (P.encarrec < 3 && !P.peces.length) return;
+  const es = OPT.lang === 'es', d = B.querySelector('.help');
+  const fila = r => { const l = P.peces.filter(p => p.r === r), q = l.length ? Math.round(l.reduce((s, p) => s + p.q, 0) / l.length) : 0, v = l.filter(p => p.v).length;
+    return `<tr><td><b>${tr(RECEPTES[r].n)}</b></td><td>${l.length} / ${RECEPTES[r].cal}</td><td>${l.length ? q : '—'}</td><td>${v ? v + (es ? ' de madera verde' : ' de fusta verda') : ''}</td></tr>`; };
+  d.insertAdjacentHTML('beforeend', `<br><br><b>${es ? 'Piezas de la balsa' : 'Peces del rai'}</b><table style="width:100%;border-collapse:collapse;margin:4px 0 2px;text-align:left"><tr style="opacity:.7"><td>${es ? 'Pieza' : 'Peça'}</td><td>${es ? 'Hechas' : 'Fetes'}</td><td>${es ? 'Calidad' : 'Qualitat'}</td><td></td></tr>${Object.keys(RECEPTES).map(fila).join('')}</table>
+    ${P.banc ? `<small>${es ? 'En los caballetes' : 'Als cavallets'}: ${tr(RECEPTES[P.banc.r].n)} (${es ? 'a medias' : 'a mig fer'})</small><br>` : ''}<small>${es ? 'Còdex: pulsa C.' : 'Còdex: prem C.'}</small>`);
 };
 
 /* ===== engine/g09_audio.js ===== */
@@ -6482,7 +6974,10 @@ function helpHTML() {
   ${es ? 'Golpea con' : 'Pica amb'} ${k('E')}, ${k(es ? 'Espacio' : 'Espai')} ${es ? 'o' : 'o'} ${k('Clic')} ${es ? 'cuando la aguja esté en la zona verde: los golpes limpios hacen caer el árbol lejos de ti y dan un tronco mejor.' : 'quan l\'agulla sigui a la zona verda: els cops nets fan caure l\'arbre lluny de tu i donen un tronc millor.'}
   ${es ? 'Arrastra el tronco hasta la pila del astillero y planta un plantón en cada tocón: crece mientras trabajas.' : 'Arrossega el tronc fins a la pila de la drassana i planta un plançó a cada soca: creix mentre treballes.'}
   ${es ? 'En Ajustes › Juego puedes hacer los minijuegos más fáciles o más exigentes.' : 'A Ajustos › Joc pots fer els minijocs més fàcils o més exigents.'}<br><br>
-  ${k('M')} ${es ? 'mapa' : 'mapa'} · ${k('L')} ${es ? 'diario' : 'diari'} · ${k('H')} ${es ? 'ayuda' : 'ajuda'} · ${k('Esc')} ${es ? 'pausa (guardar, ajustes, menú)' : 'pausa (desar, ajustos, menú)'}</div>`;
+  <b>${es ? 'Secar y serrar' : 'Assecar i serrar'}</b><br>${es ? 'La madera de la pila se seca mientras trabajas. En los caballetes (E) eliges qué pieza haces; el maestro coge la otra punta de la sierra de dos.' : 'La fusta de la pila s\'asseca mentre treballes. Als cavallets (E) tries quina peça fas; el mestre agafa l\'altra punta de la serra de dos.'}
+  ${es ? 'Cuando la sierra llega a su punta, tira tú' : 'Quan la serra arriba a la seva punta, estira tu'} (${k('←')} ${es ? 'o' : 'o'} ${k('A')}); ${es ? 'cuando llega a la tuya, suéltala' : 'quan arriba a la teva, deixa-la anar'} (${k('→')} ${es ? 'o' : 'o'} ${k('D')}). ${k('E')}, ${k(es ? 'Espacio' : 'Espai')} ${es ? 'o' : 'o'} ${k('Clic')} ${es ? 'hacen lo que toca.' : 'fan el que toca.'}
+  ${es ? 'Con la azuela, sigue la línea con' : 'Amb l\'aixa, segueix la línia amb'} ${k('← →')}: ${es ? 'a la derecha está la contraveta y la madera se astilla.' : 'a la dreta hi ha la contraveta i la fusta s\'esberla.'} ${k('W')} / ${k('S')} ${es ? 'dejan el trabajo a medias.' : 'deixen la feina a mitges.'}<br><br>
+  ${k('I')} ${es ? 'inventario' : 'inventari'} · ${k('C')} ${es ? 'Códex (maderas, herramientas y palabras del oficio)' : 'Còdex (fustes, eines i mots de l\'ofici)'} · ${k('M')} ${es ? 'mapa' : 'mapa'} · ${k('L')} ${es ? 'diario' : 'diari'} · ${k('H')} ${es ? 'ayuda' : 'ajuda'} · ${k('Esc')} ${es ? 'pausa (guardar, ajustes, menú)' : 'pausa (desar, ajustos, menú)'}</div>`;
 }
 
 /* ===== games/mestres-daixa/g12_select.js ===== */
@@ -6560,7 +7055,7 @@ MODES.select = dt => {
   pose(I, { t: SELM.t, mv: 0, ph: 0 });
 };
 // proves (?test): el que és propi d'aquest joc
-hook('vm', () => ({ QT, SELM, ARBRES, openSelect, selMPick, DRP, LOC, npc, PROTA, TALA, BOSC, PILA, cop, comptaFusta, raiFet, loadSave, objLines, get PM() { return PM; } }));
+hook('vm', () => ({ QT, SELM, ARBRES, openSelect, selMPick, DRP, LOC, npc, PROTA, TALA, BOSC, PILA, cop, comptaFusta, raiFet, loadSave, objLines, SR, AX, CAV, BANC, RECEPTES, estira, comencaPeca, pecesFetes, asseca, mestreEspera, get PM() { return PM; } }));
 
 /* ===== engine/g14_perf.js ===== */
 /* ==========================================================================
