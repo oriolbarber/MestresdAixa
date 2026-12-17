@@ -9,7 +9,7 @@ async def main():
         pg = await b.new_page(viewport={'width':1280,'height':720}); logs=[]
         pg.on('console', lambda m: logs.append(f'[{m.type}] {m.text}') if m.type in ('error','warning') else None)
         pg.on('pageerror', lambda e: logs.append(f'[pageerror] {e}'))
-        await pg.goto('file://'+ROOT+'/dist/grymbel.html?test')
+        await pg.goto('file://'+ROOT+'/dist/'+os.environ.get('JOC','grymbel')+'.html?test')  # JOC=mestres-daixa per provar un altre joc
         for i in range(40):
             await asyncio.sleep(3)
             st = await pg.evaluate('[document.getElementById("ltx").textContent, document.getElementById("load").hidden, !!window.VM]')

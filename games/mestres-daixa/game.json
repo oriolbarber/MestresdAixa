@@ -1,0 +1,39 @@
+{
+  "title": "MESTRES D'AIXA",
+  "htmlTitle": "Mestres d'Aixa",
+  "description": "Mestres d'Aixa: un joc de fusteria de ribera. Tria el teu aprenent, camina per l'illa de Sant Biel i coneix el mestre d'aixa de la drassana.",
+  "out": "mestres-daixa",
+  "modules": [],
+  "vendor": "games/mestres-daixa/vendor.js",
+  "template": "engine/template.html",
+  "style": "engine/style.css",
+  "load": [
+    "games/mestres-daixa/data/joc.js",
+    "games/mestres-daixa/data/protagonistes.js",
+    "engine/g01_core.js",
+    "games/mestres-daixa/data/textos.js",
+    "engine/g02_engine.js",
+    "engine/g03_world.js",
+    "games/mestres-daixa/g03_world.js",
+    "engine/g04_places.js",
+    "games/mestres-daixa/g04_places.js",
+    "engine/g05_models.js",
+    "games/mestres-daixa/g05_models.js",
+    "engine/g06_actor.js",
+    "engine/g07_story.js",
+    "games/mestres-daixa/g07_story.js",
+    "engine/g08_ui.js",
+    "engine/g09_audio.js",
+    "engine/g10_main.js",
+    "games/mestres-daixa/g10_main.js",
+    "games/mestres-daixa/g12_select.js",
+    "engine/g14_perf.js",
+    "engine/g99_boot.js"
+  ],
+  "fonts": [
+    ["Cinzel", "cinzel/files/cinzel-latin-500-normal.woff2", 500],
+    ["Cinzel", "cinzel/files/cinzel-latin-700-normal.woff2", 700],
+    ["EB Garamond", "eb-garamond/files/eb-garamond-latin-400-normal.woff2", 400]
+  ],
+  "fontsNote": "Tipografies Cinzel i EB Garamond: SIL Open Font License 1.1"
+}

@@ -7,8 +7,8 @@ https://creativecommons.org/publicdomain/zero/1.0/
 - roba_pages.glb         Modular Character Outfits · Male_Peasant (cos amb roba de pagès)
 - cap_home.glb           Universal Base Characters · Superhero_Male (només se n'aprofita el cap, ulls i celles)
 - hair_*.glb             Universal Base Characters · cabells i barba
-- anim1.glb, anim2.glb   Universal Animation Library 1 i 2 (Idle_Loop, Walk_Loop, Fixing_Kneeling,
-                         TreeChopping_Loop, Farm_Harvest), sense el maniquí
+- anim1.glb, anim2.glb   Universal Animation Library 1 i 2 (Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Idle_Talking_Loop,
+                         Idle_FoldArms_Loop, Fixing_Kneeling, TreeChopping_Loop, Farm_Harvest), sense el maniquí
 
 Originals baixats de https://github.com/Dallolz/moorfall-assets (carpetes characters/, outfits/, hair/,
 animations/; el seu LICENSE.md els declara CC0 de Quaternius). Reduïts amb eines/prepara.mjs:

@@ -44,6 +44,13 @@ node build.js grymbel   # munta dist/grymbel.html i docs/grymbel/index.html (sen
   crida **ganxos** (vegeu més avall) i el joc i el mòdul de combat s'hi enganxen. Ho prova `games/buit/` (`node build.js buit`):
   un joc sense combat, sense contingut i sense cap fitxer de `modules/`, on es camina, es desa i es tornen a carregar les partides.
   Encara són del motor la nit amb lluna i l'alba de `g02` (aspecte per defecte) i les estadístiques de personatge (`hp`, `mp`, `sp`, `lvl`).
+- **Mestres d'Aixa (T6):** `games/mestres-daixa/` (`node build.js mestres-daixa`), sense `modules/`. Fa de dia (`applyDay()` a
+  `g03_world.js`: cel propi, sol alt, aigua blava), té la seva illa, la drassana (`g04_places.js`) i personatges de Quaternius (CC0):
+  un model buit de tipus `'qt'` (`MB.aprenent`, `MB.mestre`) que porta a dins el personatge muntat per `construeix()` (`g05_models.js`)
+  i s'anima amb `POSEX.qt` (clips reals: quiet, caminar, córrer, parlar…). Els `.glb` són a `games/mestres-daixa/models/`; els incrusta
+  el **vendor propi del joc** (`"vendor": "games/mestres-daixa/vendor.js"` a `game.json`: Three.js + `GLTFLoader` + models com a bytes).
+  El visor `prototips/protagonistes-3d/` fa servir els mateixos `.glb`. Proves: `JOC=mestres-daixa python3 test/load.py`
+  i `JOC=mestres-daixa python3 test/multi.py test/escenaris/t6-mestres.json`.
 - `engine/template.html` té l'HTML (menús, HUD, panells). `engine/style.css` té tot l'estil. `/*FONTS*/` s'hi substitueix per les tipografies que diu `game.json`.
 - La primera compilació genera `dist/vendor.min.js` (Three.js r160 + postprocessat) amb esbuild.
 
@@ -197,6 +204,7 @@ Objectiu: que el mateix motor serveixi per a altres jocs.
 
 ### Fase 3 · Joc de fusteria de ribera (nom provisional: *Drassana*)
 Joc **sense combat**: recol·lectar, transformar, construir i navegar. Vinculat a l'MP07.
+- [x] **Illa 1 i personatges** (T6): Sant Biel, drassana, 4 protagonistes de Quaternius, mestre d'aixa que parla
 - [ ] **Tala:** arbres amb espècie real (pi, roure, alzina, om, faig…), cada una amb propietats (duresa, flexibilitat, resistència a l'aigua)
 - [ ] **Transformació:** tronc → serrat → assecat → peces (taulons, costelles)
 - [ ] **Eines:** destral, serra, aixa, ribot, barrina… Es milloren i obren receptes noves

@@ -1,4 +1,4 @@
-// Prepara els models de Quaternius (CC0) per incrustar-los al visor: textures a 512 px en JPEG,
+// Prepara els models de Quaternius (CC0) per incrustar-los al joc i al visor: textures a 512 px en JPEG,
 // només les animacions que fem servir i sense el maniquí de les animacions.
 // Ús: node prepara.mjs <carpeta amb els .glb originals> <carpeta de sortida>
 // Dependències (fora del projecte): npm i @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions sharp
@@ -31,6 +31,6 @@ const nomesClips = noms => async doc => {
 await fes('outfits/Male_Peasant.glb', 'roba_pages.glb');
 await fes('characters/Superhero_Male.glb', 'cap_home.glb');
 for (const h of ['Hair_Beard', 'Hair_Long', 'Hair_Buzzed', 'Hair_SimpleParted']) await fes(`hair/${h}.glb`, h.toLowerCase() + '.glb');
-await fes('animations/UAL1.glb', 'anim1.glb', [nomesClips(['Idle_Loop', 'Walk_Loop', 'Fixing_Kneeling'])]);
-await fes('animations/UAL2.glb', 'anim2.glb', [nomesClips(['TreeChopping_Loop', 'Farm_Harvest'])]);
+await fes('animations/UAL1.glb', 'anim1.glb', [nomesClips(['Idle_Loop', 'Walk_Loop', 'Fixing_Kneeling', 'Jog_Fwd_Loop', 'Idle_Talking_Loop'])]);
+await fes('animations/UAL2.glb', 'anim2.glb', [nomesClips(['TreeChopping_Loop', 'Farm_Harvest', 'Idle_FoldArms_Loop'])]);
 console.log('fet');
