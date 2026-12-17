@@ -1,6 +1,7 @@
 // Munta un joc en un sol HTML (sense connexió) a partir de engine/, modules/<m>/ i games/<joc>/
 // Ús: npm install && node build.js grymbel   (sense paràmetre: grymbel)
 // games/<joc>/game.json diu quins mòduls carrega ("modules") i l'ordre exacte dels fitxers ("load").
+// Opcional: "vendor" (p. ex. games/mestres-daixa/vendor.js) substitueix engine/vendor.js per a aquest joc.
 // Les dades del joc (taules de contingut) són a games/<joc>/data/. A la plantilla, {{title}}, {{htmlTitle}} i {{description}}
 // es substitueixen pels camps del mateix nom de game.json.
 const fs=require('fs'),path=require('path');
@@ -31,7 +32,10 @@ const fonts=(G.fonts||[]).map(a=>ff(...a)).join('\n')+(G.fontsNote?'\n/* '+G.fon
 const css=fs.readFileSync(G.style||'engine/style.css','utf8').replace('/*FONTS*/',()=>fonts);
 if(!fs.existsSync('dist'))fs.mkdirSync('dist');
 if(!fs.existsSync('dist/vendor.min.js')) require('esbuild').buildSync({entryPoints:['engine/vendor.js'],bundle:true,minify:true,format:'iife',outfile:'dist/vendor.min.js',legalComments:'none'});
-const vendor=fs.readFileSync('dist/vendor.min.js','utf8');
+// un joc pot portar el seu propi vendor ("vendor" a game.json): Three.js + extres (carregador GLTF) i models .glb incrustats
+const vfile=G.vendor?'dist/vendor-'+out+'.min.js':'dist/vendor.min.js';
+if(G.vendor) require('esbuild').buildSync({entryPoints:[G.vendor],bundle:true,minify:true,format:'iife',outfile:vfile,legalComments:'none',loader:{'.glb':'binary'}});
+const vendor=fs.readFileSync(vfile,'utf8');
 const game="(()=>{'use strict';\n"+load.map(f=>'/* ===== '+f+' ===== */\n'+fs.readFileSync(f,'utf8')).join('\n')+"\n})();";
 for(const [n,s] of [['vendor',vendor],['game',game]]) if(/<\/script/i.test(s)) throw new Error('</script in '+n);
 const html=t.replace('/*CSS*/',()=>css).replace('/*VENDOR*/',()=>vendor).replace('/*GAME*/',()=>game);

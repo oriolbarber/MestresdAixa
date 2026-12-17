@@ -3,7 +3,8 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME=os.environ.get('CHROME') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)  # None = Chromium de Playwright
 import asyncio, sys, json
 from playwright.async_api import async_playwright
-URL='file://'+ROOT+'/dist/grymbel.html?test'
+JOC=os.environ.get('JOC','grymbel')  # p. ex. JOC=mestres-daixa
+URL='file://'+ROOT+'/dist/'+JOC+'.html?test'
 async def main():
     steps = json.load(open(sys.argv[1]))
     async with async_playwright() as p:

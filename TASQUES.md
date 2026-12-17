@@ -70,13 +70,18 @@ Llegeix abans `disseny/mestres-daixa.md` (esborrany 0.4: §9 MVP, §11 personatg
 L'MVP són **dues illes**: de la illa 1 (**Sant Biel**) se surt amb el **rai** i de la illa 2 (**Santa Emi**) amb el **bot de rems**. Tot sense combat i sense rellotge.
 Les dades de fusteria noves (receptes, valors de les fustes) les ha de validar l'Oriol abans de la PR.
 
-### T6 · Illa 1 (Sant Biel): món i personatges
+### [x] T6 · Illa 1 (Sant Biel): món i personatges
 > A partir de `games/buit/`, crea `games/mestres-daixa/` amb la **illa 1**: bosc, platja i una drassana sense electricitat
 > (cobert, grada d'avarar, banc de treball). Arbres de 2 espècies (pi i roure) que es distingeixen a simple vista.
 > Protagonista en tercera persona amb nom i **4 models** a triar (§11.1). El **mestre d'aixa** és a la drassana i parla.
 
 **Fet quan:** `node build.js mestres-daixa` genera un HTML que s'obre sense errors; es tria model, es camina per la illa
 i es parla amb el mestre.
+→ **Fet** (17/12/2026): `games/mestres-daixa/` (a partir del joc buit). Illa de Sant Biel de dia: platja, pineda (pi de copa
+plana i tronc rogenc), roureda (copa rodona i clara, tronc gris), camí i drassana (cobert de teula, banc de treball, grada d'avarar,
+troncs, taulons i barques). Es tria un dels 4 protagonistes de Quaternius (els del visor aprovat) i el nom; el mestre d'aixa
+(barretina, barba blanca) parla i dona el primer objectiu. Amb `E` es miren de prop els arbres i les peces de la drassana.
+Els models són a `games/mestres-daixa/models/` i el joc té el seu propi vendor (`"vendor"` a `game.json`) amb el carregador GLTF.
 
 ### T7 · Tala, troncs i replantar
 > Talar amb la destral (minijoc d'un gest, la precisió compta, §12.3): l'arbre cau i queda un tronc de la seva espècie
