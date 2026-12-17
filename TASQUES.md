@@ -112,6 +112,10 @@ Qualitat de la peça = tronc + feina − fusta verda, i el joc diu què ha falla
 sobre el clip de repòs: els models de Quaternius no en porten). **Còdex** (tecla C): fustes (pi, roure: valors del §4, com reconèixer-les,
 usos), 9 eines manuals de l'illa 1 i 13 mots de l'ofici (`data/codex.js`). Les peces acabades queden apilades al costat de la grada.
 Codi a `g08_serrar.js`. Prova: `JOC=mestres-daixa python3 test/multi.py test/escenaris/t8-serrar.json`.
+Ajustos després de provar-ho l'Oriol: el tronc arrossegat no travessa la pila; **córrer amb Maj** amb barra d'energia (arrossegant, només
+una mica més ràpid); la guia (llum) només marca el primer cop de cada pas; **pendents**: arrossegar costa més pujant, va més de pressa
+baixant, la cua se'n va cap avall i un tronc deixat de través en un vessant **rodola** (`PENDENT` a `data/fusta.js`, `CORRE` a `data/joc.js`).
+Clip nou `Sprint_Loop` a `anim1.glb`. Prova: `test/escenaris/t8-ajustos.json`.
 
 ### T9 · Tasques del mestre, diners i botiga
 > El mestre dona la feina següent i revisa la peça (✔ / ~ / ✘ amb explicació, §12.1). Reparar barques de pescadors

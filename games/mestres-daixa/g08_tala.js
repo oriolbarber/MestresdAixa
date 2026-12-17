@@ -13,7 +13,9 @@ const TALA = { on: 0, a: null, x: 0, dir: 1, c: .5, hw: .1, sw: 0, imp: -1, p: 0
 const BOSC = { soques: new Map(), plancons: new Map(), troncs: [], arr: null, caient: [], pila: null };
 const IMPACTE = .42; // segons des que comença el cop de l'animació fins que la destral toca el tronc
 const PILA = { x: DRP.troncs.x, z: DRP.troncs.z + 3.6 };
-const PILA_O = obst(PILA.x, PILA.z, 1.5); PILA_O[3] = 1; // la pila fa nosa només quan hi ha troncs
+// la pila fa nosa només on hi ha troncs: cinc cercles al llarg dels troncs (fan fins a 6 m) i una caixa per al tronc que s'arrossega
+const PILA_O = [-2.2, -1.1, 0, 1.1, 2.2].map(dx => { const o = obst(PILA.x + dx, PILA.z + .15, 1.5); o[3] = 1; return o; });
+PILA.box = null;
 
 /* ----- Peces 3D: tronc (al llarg de l'eix X), soca i plançó ----- */
 const MATF = {}; const matF = c => MATF[c] || (MATF[c] = new THREE.MeshLambertMaterial({ color: c, flatShading: true }));
@@ -36,9 +38,25 @@ function arbreMesh(a, k) { const m = new THREE.Mesh(geoArbre(a), new THREE.MeshL
 // un tronc posat entre dos punts (extrems a terra): serveix per als de terra i per al que s'arrossega
 const _tv = new THREE.Vector3(), _tx = new THREE.Vector3(1, 0, 0);
 function posaTronc(g, ax, ay, az, bx, by, bz) { g.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2); g.quaternion.setFromUnitVectors(_tx, _tv.set(bx - ax, by - ay, bz - az).normalize()); }
-function trocATerra(t) {
-  const g = troncMesh(t.sp, t.l), r = FUSTA[t.sp].r, dx = Math.cos(t.a) * t.l / 2, dz = Math.sin(t.a) * t.l / 2;
-  posaTronc(g, t.x - dx, H(t.x - dx, t.z - dz) + r, t.z - dz, t.x + dx, H(t.x + dx, t.z + dz) + r, t.z + dz); sc.add(g); return g;
+function trocATerra(t) { const g = troncMesh(t.sp, t.l); posaATerra(g, t); sc.add(g); return g; }
+function posaATerra(g, t) {
+  const r = FUSTA[t.sp].r, dx = Math.cos(t.a) * t.l / 2, dz = Math.sin(t.a) * t.l / 2;
+  posaTronc(g, t.x - dx, H(t.x - dx, t.z - dz) + r, t.z - dz, t.x + dx, H(t.x + dx, t.z + dz) + r, t.z + dz); g.rotateX(t.gir || 0);
+}
+// pendent del terra (desnivell per metre) en x i en z
+const pend = (x, z) => [(H(x + .5, z) - H(x - .5, z)), (H(x, z + .5) - H(x, z - .5))];
+// troncs a terra en un vessant: si són de través, rodolen avall (giren sobre el seu eix) fins que el terra és més pla o arriben a l'aigua
+function updRodola(dt) {
+  P.troncs.forEach((t, i) => {
+    const [gx, gz] = pend(t.x, t.z), nx = -Math.sin(t.a), nz = Math.cos(t.a), g = gx * nx + gz * nz; // pendent de través
+    const v0 = t.v || 0; t.v = Math.abs(g) > PENDENT.rodola || v0 > 0 ? Math.max(0, v0 + (Math.abs(g) * 9.8 * .5 - PENDENT.frec) * dt) : 0;
+    if (!t.v) { if (v0) { t.so = 0; autosave(); } return; }
+    const s = g > 0 ? -1 : 1, x2 = t.x + nx * s * t.v * dt, z2 = t.z + nz * s * t.v * dt;
+    if (H(x2, z2) < WL + .2 || !walkable(x2, z2)) { t.v = 0; t.so = 0; autosave(); return; }
+    t.x = x2; t.z = z2; t.gir = ((t.gir || 0) + s * t.v * dt / FUSTA[t.sp].r) % (PI * 2); posaATerra(BOSC.troncs[i], t);
+    if (Math.random() < dt * 8) spark(t.x, H(t.x, t.z) + .1, t.z, rr(-.3, .3), .4, rr(-.3, .3), 0xa89878, .3, .6, 0, 2);
+    if (!t.so && t.v > 1) { t.so = 1; so('terra'); say(tr(['El tronc rodola pel pendent!', '¡El tronco rueda por la pendiente!']), 2); }
+  });
 }
 
 /* ----- Arbres de la instància: amagar-los (talats) o tornar-los a posar (han crescut) ----- */
@@ -194,11 +212,24 @@ function arrossega(t) {
   agafaTronc(t, t.x, t.z, t.a); AU.p('pick');
   say(tr(['Lligues el tronc amb la corda i l\'arrossegues. Porta\'l a la pila de la drassana.', 'Atas el tronco con la cuerda y lo arrastras. Llévalo a la pila del astillero.']), 4);
 }
-function updArr() {
+function updArr(dt) {
   const A = BOSC.arr; if (!A) return; const r = FUSTA[P.arr.sp].r, l = P.arr.l;
   let dx = A.fx - P.x, dz = A.fz - P.z, d = hyp(dx, dz) || 1; A.fx = P.x + dx / d * 1; A.fz = P.z + dz / d * 1;
   dx = A.rx - A.fx; dz = A.rz - A.fz; d = hyp(dx, dz) || 1; A.rx = A.fx + dx / d * l; A.rz = A.fz + dz / d * l;
-  const fy = H(A.fx, A.fz) + r + .25, ry = Math.max(H(A.rx, A.rz), WL - .5) + r; posaTronc(A.g, A.fx, fy, A.fz, A.rx, ry, A.rz);
+  // en un vessant, la cua tira cap avall i el tronc rodola una mica sobre el seu eix
+  { const mx = (A.fx + A.rx) / 2, mz = (A.fz + A.rz) / 2, [gx, gz] = pend(mx, mz), nx = -dz / d, nz = dx / d, g = gx * nx + gz * nz, s = g > 0 ? -1 : 1;
+    if (Math.abs(g) > .08) { const m = Math.min(Math.abs(g), .6) * PENDENT.deriva * dt; A.rx += nx * s * m; A.rz += nz * s * m; A.gir = (A.gir || 0) + s * m * 2 / r;
+      dx = A.rx - A.fx; dz = A.rz - A.fz; d = hyp(dx, dz) || 1; A.rx = A.fx + dx / d * l; A.rz = A.fz + dz / d * l; } }
+  // el tronc no travessa la pila: si algun punt hi entra, la cua es desplaça cap a fora (pel costat més proper) i es torna a ajustar
+  const B = PILA.box; if (B) for (let it = 0; it < 3; it++) {
+    let mx = 0, mz = 0, mk = 0;
+    for (const k of [.25, .5, .75, 1]) { const x = lerp(A.fx, A.rx, k), z = lerp(A.fz, A.rz, k); if (x < B.x0 - r || x > B.x1 + r || z < B.z0 - r || z > B.z1 + r) continue;
+      const e = [[B.x0 - r - x, 0], [B.x1 + r - x, 0], [0, B.z0 - r - z], [0, B.z1 + r - z]].sort((a, b) => Math.abs(a[0] + a[1]) - Math.abs(b[0] + b[1]))[0];
+      if (Math.abs(e[0] + e[1]) / k > Math.abs(mx + mz)) { mx = e[0] / k; mz = e[1] / k; mk = 1; } }
+    if (!mk) break; A.rx += mx * 1.05; A.rz += mz * 1.05;
+    dx = A.rx - A.fx; dz = A.rz - A.fz; d = hyp(dx, dz) || 1; A.rx = A.fx + dx / d * l; A.rz = A.fz + dz / d * l;
+  }
+  const fy = H(A.fx, A.fz) + r + .25, ry = Math.max(H(A.rx, A.rz), WL - .5) + r; posaTronc(A.g, A.fx, fy, A.fz, A.rx, ry, A.rz); A.g.rotateX(A.gir || 0);
   const p = A.corda.geometry.attributes.position; if (PM.Q) PM.Q.ax.getWorldPosition(_tv); else _tv.set(P.x, P.y + 1, P.z);
   p.setXYZ(0, _tv.x, _tv.y, _tv.z); p.setXYZ(1, A.fx, fy, A.fz); p.needsUpdate = true;
   if (P.mv && Math.random() < .25) spark(A.rx, H(A.rx, A.rz) + .1, A.rz, rr(-.3, .3), .4, rr(-.3, .3), 0xa89878, .3, .7, 0, 2); // pols del tronc que frega
@@ -226,7 +257,9 @@ function fesPila() {
     const fil = Math.floor(i / 5), j = i % 5, r = FUSTA[f.sp].r, g = troncMesh(f.sp, f.l, f.v);
     g.position.set(PILA.x + ((i * 7) % 3 - 1) * .15, y0 + .28 + fil * .46, PILA.z + (j - 2 + (fil % 2) * .5) * .58); BOSC.pila.add(g);
   });
-  PILA_O[3] = P.fusta && P.fusta.length ? 0 : 1;
+  const l = Math.max(0, ...(P.fusta || []).map(f => f.l)), n = (P.fusta || []).length;
+  PILA.box = n ? { x0: PILA.x - l / 2 - .2, x1: PILA.x + l / 2 + .2, z0: PILA.z - 1.2 - .3, z1: PILA.z + 1.45 + .3 } : null;
+  for (const o of PILA_O) o[3] = n && Math.abs(o[0] - PILA.x) < l / 2 ? 0 : 1;
 }
 
 /* ----- Plantar ----- */
@@ -256,11 +289,15 @@ hook('player', dt => {
   return true;
 });
 hook('key', c => { if (TALA.on && c === 'Space') cop(); });
-hook('speed', () => P && P.arr ? FUSTA[P.arr.sp].pes : 1);
+// arrossegant: pesa segons l'espècie, i costa més pujar que baixar
+hook('speed', () => {
+  if (!P || !P.arr) return 1; const [gx, gz] = pend(P.x, P.z), g = gx * Math.cos(P.a) + gz * Math.sin(P.a); // pendent cap on vas
+  return FUSTA[P.arr.sp].pes * clamp(1 - g * PENDENT.puja, PENDENT.minim, PENDENT.baixa);
+});
 hook('playLate', dt => {
   if (TALA.sw > 0) { TALA.sw -= dt; if (TALA.imp > 0) { TALA.imp -= dt; if (TALA.imp <= 0 && TALA.a) impacte(); } }
   for (const a of ARBRES) if (a.wob > 0) { a.wob = a.fet ? 0 : Math.max(0, a.wob - dt); if (!a.fet) posaArbre(a, true, Math.sin(a.wob * 45) * a.wob * .05 || 0); } // l'arbre tremola amb cada cop
-  updCaient(dt); updArr();
+  updCaient(dt); updArr(dt); updRodola(dt);
 });
 
 /* ----- Què es pot fer a prop (E): té prioritat sobre «mirar» ----- */
@@ -269,7 +306,7 @@ const distSeg = (t, px, pz) => { const dx = Math.cos(t.a) * t.l / 2, dz = Math.s
 NEAR.push(() => {
   if (!P || PLANTA.t || BOSC.caient.length) return null;
   if (TALA.on) return { k: 'tala', o: TALA.a, l: tr(['Cop de destral', 'Hachazo']), fn: cop };
-  if (P.arr) { const pila = prop(PILA, 5); return { k: 'deixa', o: null, l: pila ? tr(['Deixar el tronc a la pila', 'Dejar el tronco en la pila']) : tr(['Deixar anar el tronc', 'Soltar el tronco']), fn: () => deixaTronc(pila) }; }
+  if (P.arr) { const B = PILA.box, pila = B ? hyp(Math.max(B.x0 - P.x, 0, P.x - B.x1), Math.max(B.z0 - P.z, 0, P.z - B.z1)) < 2.6 : prop(PILA, 5); /* a tocar de la pila */ return { k: 'deixa', o: null, l: pila ? tr(['Deixar el tronc a la pila', 'Dejar el tronco en la pila']) : tr(['Deixar anar el tronc', 'Soltar el tronco']), fn: () => deixaTronc(pila) }; }
   for (const t of P.troncs) if (distSeg(t, P.x, P.z) < 1.5) return { k: 'tronc', o: t, l: tr(['Arrossegar', 'Arrastrar']) + ' · ' + tr(FUSTA[t.sp].tronc) + ' (' + t.q + ')', fn: () => arrossega(t) };
   for (const [a] of BOSC.soques) {
     if (!prop(a, 1.9)) continue;

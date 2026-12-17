@@ -10,10 +10,11 @@ POSEX.qt = (I, s) => {
   const Q = I.Q; if (!Q) return;
   const dt = I.lt == null ? 0 : clamp(s.t - I.lt, 0, .1); I.lt = s.t;
   // I.lent: arrossega un tronc (no corre) · I.cop: torna a començar l'acció (un altre cop de destral)
-  const mv = s.mv || 0, want = mv > .55 && !I.lent ? 'corre' : mv > .05 ? 'caminar' : (I.act || 'quiet'), a = Q.acc[want];
+  // I.esprint: corre amb Maj (g10_main.js); arrossegant, només camina més de pressa
+  const mv = s.mv || 0, want = mv > .55 && !I.lent ? (I.esprint ? 'esprint' : 'corre') : mv > .05 ? 'caminar' : (I.act || 'quiet'), a = Q.acc[want];
   if (Q.cur !== a) { a.reset().play(); if (Q.cur) Q.cur.crossFadeTo(a, .2, false); Q.cur = a; } else if (I.cop) a.reset().play();
   I.cop = 0;
-  if (want === 'corre') a.timeScale = clamp(mv * 1.15, .8, 1.3); else if (want === 'caminar') a.timeScale = clamp(mv * 2.2, .6, 1.2); else a.timeScale = 1;
+  if (want === 'corre') a.timeScale = clamp(mv * 1.15, .8, 1.3); else if (want === 'caminar') a.timeScale = clamp(mv * 2.2, .6, 1.2) * (I.esprint ? 1.3 : 1); else a.timeScale = 1;
   Q.mixer.update(dt);
   if (I.ik) I.ik(I); // postures fetes amb codi sobre el clip (serrar, aixa: g08_serrar.js)
 };

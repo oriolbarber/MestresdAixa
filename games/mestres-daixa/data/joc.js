@@ -6,6 +6,9 @@ const SAVE_KEY = 'mda_save', SAVE_OLD = 'mda_save_old', OPT_KEY = 'mda_opt', OPT
 const IT = {}, BOSS_LOOT = [], LEG_LOOT = [], SHOP = []; // objectes, botí i botiga: arribaran amb la T7 i la T9
 // una sola «classe»: l'aprenent (no té vida ni energia que es gastin; el motor les demana igualment)
 const CL = { aprenent: { n: ['Aprenent', 'Aprendiz'], hp: 100, mp: 0, sp: 100, v: 4.6, c: 0xc8a35a } };
+// córrer amb Maj: velocitat (× la normal; arrossegant un tronc, una mica menys), energia que gasta i recupera per segon,
+// segons que cal estar sense córrer per començar a recuperar-ne i energia mínima per tornar a córrer si t'has cansat del tot
+const CORRE = { v: 1.45, arr: 1.3, gasta: 18, gastaArr: 26, recupera: 14, espera: .8, minim: 30 };
 
 /* ----- Illa de Sant Biel ----- */
 // llocs (coordenades del món, en metres): la drassana mira al sud, cap al mar (+z)
@@ -44,15 +47,18 @@ const objLines = () => {
   }
   return [tr(['Les peces del rai són a punt. Aviat el mestre t\'ensenyarà a muntar-lo.', 'Las piezas de la balsa están listas. Pronto el maestro te enseñará a montarla.'])];
 };
-// guia: el mestre, la pila (si arrossegues un tronc), el tronc a terra més a prop o l'arbre marcat més a prop de l'espècie que falta
+// guia: el mestre, la pila (si arrossegues un tronc), el tronc a terra més a prop o l'arbre marcat més a prop de l'espècie que falta.
+// Només guia la primera vegada de cada pas: un cop has talat un pi (o un roure), ja no il·lumina els següents.
 const target = () => {
   if (!P) return null;
   if (mestreEspera()) return { x: LOC.drassana.x - 6, z: LOC.drassana.z - 6, t: tr(['Mestre d\'aixa', 'Carpintero de ribera']) };
-  if (P.encarrec === 3) return { x: CAV.x, z: CAV.z - 1, t: tr(['Cavallets', 'Caballetes']) };
+  if (P.encarrec === 3) return P.peces.length || P.banc ? null : { x: CAV.x, z: CAV.z - 1, t: tr(['Cavallets', 'Caballetes']) };
   if (P.encarrec !== 1) return null;
-  if (P.arr) return { x: PILA.x, z: PILA.z, t: tr(['Pila de troncs', 'Pila de troncos']) };
-  if (P.troncs.length) { const t = mesAProp(P.troncs); return { x: t.x, z: t.z, t: tr(FUSTA[t.sp].tronc) }; }
-  const sp = comptaFusta().pi < RAI_FUSTA.pi ? 'pi' : 'roure', a = mesAProp(ARBRES.filter(a => a.madur && !a.fet && a.sp === sp));
+  const primer = !P.fusta.length; // la pila i els troncs a terra, només fins que n'has portat un
+  if (P.arr) return primer ? { x: PILA.x, z: PILA.z, t: tr(['Pila de troncs', 'Pila de troncos']) } : null;
+  if (P.troncs.length) { if (!primer) return null; const t = mesAProp(P.troncs); return { x: t.x, z: t.z, t: tr(FUSTA[t.sp].tronc) }; }
+  // l'arbre marcat més a prop, només si encara no n'has talat cap d'aquesta espècie
+  const sp = comptaFusta().pi < RAI_FUSTA.pi ? 'pi' : 'roure', a = !Object.keys(P.talats).some(k => ARBRES[k] && ARBRES[k].sp === sp) && mesAProp(ARBRES.filter(a => a.madur && !a.fet && a.sp === sp));
   return a ? { x: a.x, z: a.z, t: tr(FUSTA[sp].n) + tr([' marcat', ' marcado']) } : null;
 };
 const migrateSave = s => s && s.v === 3 && CL[s.cls] && PROTA[s.model] ? s : null;

@@ -15,3 +15,7 @@ const MADUR = 1.2;
 const CREIX = { jove: 4, madur: 10 };
 // minijoc: amplada de la zona bona segons l'opció «Precisió dels minijocs» (fàcil, normal, exigent)
 const MINI_ZONA = [1.7, 1, .7];
+// pendents (T8): arrossegar costa més pujant (× 1 − pendent·puja, mínim «minim») i va una mica més de pressa baixant (fins a «baixa»).
+// Un tronc a terra de través en un pendent de més de «rodola» (desnivell per metre) rodola avall; «frec» el frena.
+// Arrossegant-lo en un vessant, la cua se'n va cap avall («deriva»).
+const PENDENT = { puja: 2.4, minim: .4, baixa: 1.25, rodola: .2, frec: 1.6, deriva: 1.4 };

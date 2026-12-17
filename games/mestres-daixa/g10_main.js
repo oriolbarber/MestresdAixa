@@ -3,7 +3,21 @@
    ========================================================================== */
 // sense combat: fora la guia del motor no, però sí els botons tàctils i les barres que no fan res
 for (const b of document.querySelectorAll('#tbtns [data-t], #ttop [data-t]')) if (!['use', 'inv', 'map', 'pause'].includes(b.dataset.t)) b.style.display = 'none';
-for (const e of document.querySelectorAll('#hud .bar, #hLvl, #hGold')) e.style.display = 'none';
+for (const e of document.querySelectorAll('#hud .bar.hp, #hud .bar.mp, #hLvl, #hGold')) e.style.display = 'none';
+// la barra d'energia (sp) sí que es veu: es gasta corrent (Maj) i es recupera caminant o quiet
+const barraSp = document.querySelector('#hud .bar.sp');
+const CORRENT = { on: 0, cansat: 0, t: 0 };
+hook('speed', () => CORRENT.on ? (P.arr ? CORRE.arr : CORRE.v) : 1);
+hook('playLate', dt => {
+  const vol = (K.ShiftLeft || K.ShiftRight) && P.mv > .5 && !DLG.on, max = mx('sp');
+  if (P.sp <= 0 && !CORRENT.cansat) { CORRENT.cansat = 1; say(tr(['Estàs cansat: camina una estona per recuperar l\'alè', 'Estás cansado: camina un rato para recuperar el aliento']), 3); }
+  if (CORRENT.cansat && P.sp >= CORRE.minim) CORRENT.cansat = 0;
+  CORRENT.on = vol && !CORRENT.cansat ? 1 : 0;
+  if (CORRENT.on) { P.sp = Math.max(0, P.sp - (P.arr ? CORRE.gastaArr : CORRE.gasta) * dt); CORRENT.t = 0; }
+  else if ((CORRENT.t += dt) > CORRE.espera) P.sp = Math.min(max, P.sp + CORRE.recupera * dt);
+  if (PM) PM.esprint = CORRENT.on;
+  barraSp.style.opacity = P.sp >= max ? .35 : 1; barraSp.style.filter = CORRENT.cansat ? 'hue-rotate(-60deg) saturate(1.6)' : '';
+});
 hook('hud', () => setTxt('hName', P.nom ? P.nom + ' · ' + tr(['aprenent', 'aprendiz']) : tr(CLS().n)));
 
 // càmera del menú principal: una volta lenta per davant de la drassana, mirant cap a terra
@@ -26,7 +40,7 @@ function startGame(sv, tria) {
 function helpHTML() {
   const es = OPT.lang === 'es', k = s => `<kbd>${s}</kbd>`;
   return `<div class="help"><b>${es ? 'Qué es' : 'Què és'}</b><br>${es ? 'Eres aprendiz en el astillero de Sant Biel, la primera isla. Habla con el carpintero de ribera, explora la isla (playa, pinar y robledal) y haz madera para la balsa. Sin combate y sin reloj.' : 'Ets aprenent a la drassana de Sant Biel, la primera illa. Parla amb el mestre d\'aixa, explora l\'illa (platja, pineda i roureda) i fes fusta per al rai. Sense combat i sense rellotge.'}<br><br>
-  <b>${es ? 'Controles' : 'Controls'}</b><br>${k('W A S D')} ${es ? 'mover' : 'moure\'s'} · ${k(es ? 'Ratón' : 'Ratolí')} ${es ? 'cámara (clic para capturarlo)' : 'càmera (clic per capturar-lo)'} · ${k(es ? 'Rueda' : 'Roda')} zoom<br>
+  <b>${es ? 'Controles' : 'Controls'}</b><br>${k('W A S D')} ${es ? 'mover' : 'moure\'s'} · ${k(es ? 'Mayús' : 'Maj')} ${es ? 'correr (gasta energía; arrastrando un tronco, solo un poco más rápido)' : 'córrer (gasta energia; arrossegant un tronc, només una mica més ràpid)'} · ${k(es ? 'Ratón' : 'Ratolí')} ${es ? 'cámara (clic para capturarlo)' : 'càmera (clic per capturar-lo)'} · ${k(es ? 'Rueda' : 'Roda')} zoom<br>
   ${k('E')} ${es ? 'hablar y mirar de cerca (árboles, herramientas, grada)' : 'parlar i mirar de prop (arbres, eines, grada)'}<br>
   <br><b>${es ? 'Talar y replantar' : 'Talar i replantar'}</b><br>${es ? 'Cuando el maestro te dé el hacha, ponte delante de un árbol con un anillo blanco y pulsa' : 'Quan el mestre et doni la destral, posa\'t davant d\'un arbre amb una anella blanca i prem'} ${k('E')}.
   ${es ? 'Golpea con' : 'Pica amb'} ${k('E')}, ${k(es ? 'Espacio' : 'Espai')} ${es ? 'o' : 'o'} ${k('Clic')} ${es ? 'cuando la aguja esté en la zona verde: los golpes limpios hacen caer el árbol lejos de ti y dan un tronco mejor.' : 'quan l\'agulla sigui a la zona verda: els cops nets fan caure l\'arbre lluny de tu i donen un tronc millor.'}
