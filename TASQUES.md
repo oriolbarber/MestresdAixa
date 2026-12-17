@@ -117,11 +117,22 @@ una mica més ràpid); la guia (llum) només marca el primer cop de cada pas; **
 baixant, la cua se'n va cap avall i un tronc deixat de través en un vessant **rodola** (`PENDENT` a `data/fusta.js`, `CORRE` a `data/joc.js`).
 Clip nou `Sprint_Loop` a `anim1.glb`. Prova: `test/escenaris/t8-ajustos.json`.
 
-### T9 · Tasques del mestre, diners i botiga
+### [x] T9 · Tasques del mestre, diners i botiga
 > El mestre dona la feina següent i revisa la peça (✔ / ~ / ✘ amb explicació, §12.1). Reparar barques de pescadors
 > (raspar, canviar una post, calafatar) dona diners; les barques no són del jugador. Botiga amb eines manuals i materials.
 
 **Fet quan:** es pot fer una reparació, cobrar-la i comprar una eina; el mestre explica per què una peça està malament.
+→ **Fet** (17/12/2026): quan les peces del rai són fetes, el mestre explica que la **corda de cànem** costa 30 pessetes i dona la primera
+feina: **la Marieta** (barca blava d'en Pau): **raspar** el buc i **calafatar** 4 juntes (l'estopa d'aquesta vegada la posa ell). Quan l'ha
+cobrada, dona **l'Estrella** (barca blanca de la Tona): **canviar una post podrida** (serrar-la a la marca i clavar 6 claus) i calafatar les
+2 juntes de la post nova; els claus i l'estopa s'han de comprar. Minijocs en un panell amb el costat del buc dibuixat: raspar és el **gest net**
+(§13.2: arrossegar el rascador amb el ratolí, el dit o les fletxes; de llarg neteja, de través ratlla la fusta; percentatge net); calafatar i
+clavar, picar a la zona bona. El **mestre revisa** (✔ ≥ 75 · ~ ≥ 50 · ✘ s'ha de refer) i explica què ha fallat; amb ✔ paga sencer, amb ~ menys,
+amb ✘ cal refer aquella fase. Les barques **són dels pescadors**: un cop cobrades se les emporten a pescar i tornen al cap de 4 feines amb una
+feina nova (60 % de la paga). **Botiga** a l'armari del cobert: corda, claus, estopa i quitrà, i 3 eines manuals que fan les feines més fàcils
+(rascador d'acer, maceta de calafat, destral nova). Diners al HUD (pta). El mestre també **revisa cada peça serrada**: una peça ✘ no serveix i
+cal un altre tronc. En tenir la corda i les dues barques cobrades, el mestre dona el pas al muntatge (T10). Còdex: 4 eines i 7 mots nous.
+Codi a `g08_repara.js` i `data/botiga.js`. Prova: `JOC=mestres-daixa python3 test/multi.py test/escenaris/t9-barques.json`.
 
 ### T10 · El rai i el viatge a Santa Emi
 > A la grada, muntar el **rai per fases** (§10, preg. 3). La fusta i la feina fan les estadístiques. Avarar-lo i fer el

@@ -81,11 +81,13 @@ function seguentPas() {
 function acabaPeca() {
   const b = P.banc, R = RECEPTES[b.r], feina = b.qs.reduce((s, x) => s + x, 0) / b.qs.length;
   const q = clamp(Math.round(b.q * PES_Q.tronc + feina * 100 * PES_Q.feina - (b.v ? VERDA_Q : 0)), 0, 100);
-  P.peces.push({ r: b.r, sp: b.sp, q, v: b.v }); P.banc = null; fesBanc(); fesPeces(); P.feina++; creixBosc(); asseca();
-  // el joc sempre diu què ha fallat (disseny §12.2)
-  const pitjor = b.v ? tr(['fusta verda: es pot torçar', 'madera verde: se puede torcer']) : feina < .6 ? tr(['talls poc nets', 'cortes poco limpios']) : b.q < 60 ? tr(['el tronc ja venia esquerdat', 'el tronco ya venía agrietado']) : tr(['bona feina', 'buen trabajo']);
-  banner(tr(R.n), tr(['Qualitat ', 'Calidad ']) + q + ' · ' + pitjor + ' · ' + fetes(b.r) + ' / ' + R.cal, 4); AU.p(pecesFetes() ? 'quest' : 'pick');
-  if (pecesFetes() && P.encarrec === 3) say(tr(['Ja tens totes les peces del rai. Digues-ho al mestre.', 'Ya tienes todas las piezas de la balsa. Díselo al maestro.']), 5);
+  // el mestre la revisa (T9): ✘ vol dir que no serveix i s'ha de refer amb un altre tronc; el que ha fallat, ho explica ell
+  const ns = b.qs.length - (R.aixa ? 1 : 0), serra = b.qs.slice(0, ns).reduce((s, x) => s + x, 0) / Math.max(1, ns), ok = q >= REVISA.mal;
+  if (ok) P.peces.push({ r: b.r, sp: b.sp, q, v: b.v });
+  P.banc = null; fesBanc(); fesPeces(); P.feina++; creixBosc(); asseca();
+  banner(tr(R.n) + ' ' + nota(q), tr(['Qualitat ', 'Calidad ']) + q + ' · ' + (ok ? '' : tr(['s\'ha de refer · ', 'hay que rehacerla · '])) + fetes(b.r) + ' / ' + R.cal, 4); AU.p(ok && pecesFetes() ? 'quest' : 'pick');
+  revisaPeca(R, q, { v: b.v, serra, aixa: R.aixa ? b.qs[ns] : 1, ak: b.ak, tronc: b.q });
+  if (pecesFetes() && P.encarrec === 3) setTimeout(() => say(tr(['Ja tens totes les peces del rai. Digues-ho al mestre.', 'Ya tienes todas las piezas de la balsa. Díselo al maestro.']), 5), 800);
   autosave();
 }
 
@@ -240,7 +242,7 @@ function updAixa(dt) {
   AX.cop = cop;
   if (AX.t >= AIXA.temps) {
     const q = clamp(1 - (AX.poc * .5 + AX.contra * 1.2) / AIXA.temps, 0, 1);
-    b.qs.push(q); b.aixa = 1; aturaAixa(); fesBanc();
+    b.qs.push(q); b.ak = AX.contra > AX.poc ? 'contra' : 'poc'; b.aixa = 1; aturaAixa(); fesBanc();
     say(tr(['Travesser escairat · ', 'Travesaño escuadrado · ']) + (AX.contra > 1 ? tr(['s\'ha esberlat en algun punt', 'se ha astillado en algún punto']) : tr(['cara neta', 'cara limpia'])) + ' · ' + Math.round(q * 100), 3);
     PAS.t = .7;
   }

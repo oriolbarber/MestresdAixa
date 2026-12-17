@@ -39,6 +39,8 @@ const DIALEG_MESTRE = {
     [['Un arbre que talem, un plançó que plantem. Si no, d\'aquí a quatre dies no hi haurà bosc.', 'Un árbol que talamos, un plantón que plantamos. Si no, dentro de cuatro días no habrá bosque.']],
     [['La fusta tallada verda es torça en assecar-se. Paciència: primer cal deixar-la assecar.', 'La madera cortada verde se tuerce al secarse. Paciencia: primero hay que dejarla secar.']],
     [['L\'aixa sempre a favor de veta. Si vas a contraveta, la fusta s\'esberla i la peça queda plena d\'estelles.', 'La azuela siempre a favor de veta. Si vas a contraveta, la madera se astilla y la pieza queda llena de astillas.']],
+    [['Una junta mal calafatada és aigua dins la barca. Calafatar és feina de paciència: cop a cop.', 'Una junta mal calafateada es agua dentro de la barca. Calafatear es trabajo de paciencia: golpe a golpe.']],
+    [['Mesura dues vegades i talla una. Una post curta ja no s\'allarga.', 'Mide dos veces y corta una. Una tabla corta ya no se alarga.']],
   ],
   // T7: l'encàrrec de la fusta del rai (quan ja distingeixes els arbres) i quan la fusta ja és a la pila
   encarrec: [
@@ -62,9 +64,28 @@ const DIALEG_MESTRE = {
   ],
   peces: [
     ['A veure aquestes peces... Sis troncs de quatre metres i dos travessers ben escairats. Bona feina, {nom}!', 'A ver estas piezas... Seis troncos de cuatro metros y dos travesaños bien escuadrados. ¡Buen trabajo, {nom}!'],
-    ['Les deixarem al costat de la grada. Per lligar-les ens caldrà corda bona: d\'això en parlarem aviat.', 'Las dejaremos al lado de la grada. Para atarlas nos hará falta cuerda buena: de eso hablaremos pronto.'],
+    ['Les deixarem al costat de la grada. Per lligar-les ens caldrà corda bona.', 'Las dejaremos al lado de la grada. Para atarlas nos hará falta cuerda buena.'],
+  ],
+  // T9: guanyar diners adobant barques dels pescadors i comprar la corda del rai a la botiga
+  diners: [
+    ['Per lligar el rai ens cal corda de cànem, {nom}, i la corda no es regala: costa trenta pessetes.', 'Para atar la balsa nos hace falta cuerda de cáñamo, {nom}, y la cuerda no se regala: cuesta treinta pesetas.'],
+    ['Al nostre ofici, els diners es guanyen adobant barques. En Pau ha deixat la Marieta, la barca blava de la platja: té el buc ple d\'algues i les juntes li fan aigua.', 'En nuestro oficio, el dinero se gana arreglando barcas. Pau ha dejado la Marieta, la barca azul de la playa: tiene el casco lleno de algas y las juntas le hacen agua.'],
+    ['Primer, raspa-li el buc. Sempre de llarg, a favor de veta: si rasques de través, ratlles la fusta.', 'Primero, ráspale el casco. Siempre a lo largo, a favor de veta: si rascas de través, rayas la madera.'],
+    ['Després, calafata les juntes: estopa dins la junta a cops de maceta i quitrà al damunt. L\'estopa i el quitrà d\'aquesta vegada els poso jo.', 'Después, calafatea las juntas: estopa dentro de la junta a golpes de maceta y alquitrán encima. La estopa y el alquitrán de esta vez los pongo yo.'],
+    ['Quan acabis, vine i ho miraré. Si està ben fet, et donaré el que ha deixat en Pau. Però la barca és seva: un cop adobada, se l\'emporta a pescar.', 'Cuando acabes, ven y lo miraré. Si está bien hecho, te daré lo que ha dejado Pau. Pero la barca es suya: una vez arreglada, se la lleva a pescar.'],
+    ['Amb el que guanyis, a l\'armari del cobert hi tinc la botiga: corda, claus, estopa i alguna eina bona.', 'Con lo que ganes, en el armario del cobertizo tengo la tienda: cuerda, clavos, estopa y alguna herramienta buena.'],
+  ],
+  estrella: [
+    ['Ah, i la Tona té l\'Estrella, la barca blanca, amb una post del folre podrida. Caldrà canviar-la.', 'Ah, y Tona tiene la Estrella, la barca blanca, con una tabla del forro podrida. Habrá que cambiarla.'],
+    ['El tauló te\'l dono jo, de la pila. Però els claus els hauràs de comprar, i estopa per calafatar les juntes de la post nova.', 'El tablón te lo doy yo, de la pila. Pero los clavos los tendrás que comprar, y estopa para calafatear las juntas de la tabla nueva.'],
+  ],
+  llest: [
+    ['Corda de cànem i dues barques ben adobades. Ja et guanyes les garrofes amb l\'ofici, {nom}!', 'Cuerda de cáñamo y dos barcas bien arregladas. ¡Ya te ganas el pan con el oficio, {nom}!'],
+    ['Ara sí: tenim les peces i la corda. Aviat muntarem el rai a la grada. Mentrestant, si hi ha barques per adobar, endavant.', 'Ahora sí: tenemos las piezas y la cuerda. Pronto montaremos la balsa en la grada. Mientras, si hay barcas para arreglar, adelante.'],
   ],
 };
+// T9: el mestre posa l'estopa i el quitrà de la primera feina; s'obren les barques i la botiga
+function comencaDiners() { P.encarrec = 5; P.mat.estopa = (P.mat.estopa || 0) + 1; autosave(); questBanner(); setTimeout(() => say(tr(['Còdex: entrades noves d\'eines i mots per adobar barques (C)', 'Códex: entradas nuevas de herramientas y palabras para arreglar barcas (C)']), 5), 3600); }
 const ambNom = L => L.map(l => [l[0].replace('{nom}', P.nom || 'aprenent'), l[1].replace('{nom}', P.nom || 'aprendiz')]);
 function parlaMestre() {
   const n = npc('mestre'); n.I.act = 'parla';
@@ -73,7 +94,11 @@ function parlaMestre() {
   else if (!P.encarrec && P.vistos.length >= 2) startDlg(ambNom(DIALEG_MESTRE.encarrec), MESTRE_N, () => { fi(); P.encarrec = 1; autosave(); questBanner(); });
   else if (P.encarrec === 1 && raiFet()) startDlg(ambNom(DIALEG_MESTRE.prou), MESTRE_N, () => { fi(); P.encarrec = 2; autosave(); questBanner(); });
   else if (P.encarrec === 2 && algunSec()) startDlg(ambNom(DIALEG_MESTRE.serrar), MESTRE_N, () => { fi(); P.encarrec = 3; autosave(); questBanner(); setTimeout(() => say(tr(['Còdex: entrades noves de fustes, eines i mots (C)', 'Códex: entradas nuevas de maderas, herramientas y palabras (C)']), 5), 3600); });
-  else if (P.encarrec === 3 && pecesFetes()) startDlg(ambNom(DIALEG_MESTRE.peces), MESTRE_N, () => { fi(); P.encarrec = 4; autosave(); questBanner(); });
+  else if (P.encarrec === 3 && pecesFetes()) startDlg(ambNom([...DIALEG_MESTRE.peces, ...DIALEG_MESTRE.diners]), MESTRE_N, () => { fi(); comencaDiners(); });
+  // T9: les partides que es van desar amb l'encàrrec 4 (peces fetes) passen directament a la feina de les barques
+  else if (P.encarrec === 4) startDlg(ambNom(DIALEG_MESTRE.diners), MESTRE_N, () => { fi(); comencaDiners(); });
+  else if (barcaPerCobrar()) revisaRep(barcaPerCobrar(), fi);
+  else if (P.encarrec === 5 && llestT9()) startDlg(ambNom(DIALEG_MESTRE.llest), MESTRE_N, () => { fi(); P.encarrec = 6; autosave(); questBanner(); });
   else { n.k = ((n.k || 0) + 1) % DIALEG_MESTRE.despres.length; startDlg(DIALEG_MESTRE.despres[n.k], MESTRE_N, fi); }
 }
 hook('build', () => {

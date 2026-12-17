@@ -1,0 +1,126 @@
+[
+[
+"xgo",
+"(async()=>{ await VM.QT.ready; document.getElementById('sel').hidden=true; VM.startGame(null,{model:'B',nom:'Oriol'}); const P=VM.P; P.parlat=1; P.vistos=['pi','roure']; P.encarrec=3; for(let k=0;k<6;k++) P.peces.push({r:'tronc_rai',sp:'pi',q:80,v:0}); for(let k=0;k<2;k++) P.peces.push({r:'travesser',sp:'roure',q:78,v:0}); P.feina=12; VM.toTitle(); for(let i=0;i<3;i++) VM.tick(.05); VM.startGame(JSON.parse(JSON.stringify(P))); for(let i=0;i<10;i++) VM.tick(.05); const n=VM.npc('mestre'); VM.P.x=n.x+.4; VM.P.z=n.z+2.4; for(let i=0;i<5;i++) VM.tick(.05); VM.interact(); for(let i=0;i<20;i++){ VM.advDlg(); VM.advDlg(); } for(let i=0;i<3;i++) VM.tick(.05); return {encarrec:VM.P.encarrec, mat:VM.P.mat, obj:VM.objLines(), tgt:VM.target(), est:[VM.estatBarca('blava'),VM.estatBarca('blanca')]} })()"
+],
+[
+"xvista",
+"(()=>{ const B=VM.BARQUES[0]; VM.P.x=B.x-1.2; VM.P.z=B.z-2.6; VM.P.a=Math.atan2(B.z-VM.P.z,B.x-VM.P.x); VM.setYaw(VM.P.a+2.4); VM.setPitch(.45); for(let i=0;i<8;i++) VM.tick(.05); return {vis:VM.BARQUES.map(b=>b.g.visible)} })()"
+],
+[
+"t9_barca_bruta",
+"1"
+],
+[
+"xrasp",
+"(()=>{ VM.interact(); for(let y=50;y<150;y+=9) VM.raspa(40,y,690,y); VM.raspa(300,60,305,220); VM.raspa(306,220,310,60); VM.updRep(.05); return {mode:VM.mode, k:VM.REP.k, q:VM.qRaspar()} })()"
+],
+[
+"t9_raspar",
+"1"
+],
+[
+"xrasp2",
+"(()=>{ for(let y=40;y<260;y+=7) VM.raspa(40,y,690,y); VM.updRep(.05); return {mode:VM.mode, rep:VM.repDe('blava')} })()"
+],
+[
+"xcal",
+"(()=>{ VM.comencaFase('blava'); VM.updRep(.05); for(let s=0;s<9;s++){ VM.REP.x=VM.REP.c; VM.REP.sw=0; VM.picaRep(); VM.updRep(.05); } VM.updRep(.05); return {k:VM.REP.k, ji:VM.REP.ji} })()"
+],
+[
+"t9_calafat",
+"1"
+],
+[
+"xcal2",
+"(()=>{ for(let s=0;s<20 && VM.REP.on;s++){ VM.REP.x=VM.REP.c; VM.REP.sw=0; VM.picaRep(); for(let i=0;i<20 && VM.REP.fi>0;i++) VM.updRep(.05); } for(let i=0;i<5;i++) VM.tick(.05); return {mode:VM.mode, rep:VM.repDe('blava'), obj:VM.objLines(), espera:VM.mestreEspera()} })()"
+],
+[
+"xcobra",
+"(()=>{ const n=VM.npc('mestre'); VM.P.x=n.x+.4; VM.P.z=n.z+2.4; for(let i=0;i<5;i++) VM.tick(.05); VM.interact(); const l=[]; for(let i=0;i<4;i++){ VM.advDlg(); } l.push(document.getElementById('dlgT').textContent); return {l} })()"
+],
+[
+"t9_revisa",
+"1"
+],
+[
+"xcobra2",
+"(()=>{ for(let i=0;i<20;i++){ VM.advDlg(); VM.advDlg(); } for(let i=0;i<3;i++) VM.tick(.05); return {gold:VM.P.gold, rep:VM.repDe('blava'), est:[VM.estatBarca('blava'),VM.estatBarca('blanca')], vis:VM.BARQUES.map(b=>b.g.visible), obj:VM.objLines(), tgt:VM.target()} })()"
+],
+[
+"xbot",
+"(()=>{ VM.P.x=VM.DRP.armari.x; VM.P.z=VM.DRP.armari.z; for(let i=0;i<3;i++) VM.tick(.05); VM.interact(); return {mode:VM.mode} })()"
+],
+[
+"t9_botiga",
+"1"
+],
+[
+"xcompra",
+"(()=>{ const a=VM.compra('claus'), b=VM.compra('estopa'), c=VM.compra('corda'); VM.closePanel(); return {a,b,c,gold:VM.P.gold, mat:VM.P.mat, obj:VM.objLines()} })()"
+],
+[
+"xpost",
+"(()=>{ const B=VM.BARQUES[1]; VM.P.x=B.x+1.5; VM.P.z=B.z-2.2; for(let i=0;i<3;i++) VM.tick(.05); VM.interact(); VM.updRep(.05); return {mode:VM.mode, k:VM.REP.k, post:VM.REP.post} })()"
+],
+[
+"t9_post_serrar",
+"1"
+],
+[
+"xpost2",
+"(()=>{ VM.REP.x=VM.REP.post.m+.01; VM.REP.sw=0; VM.picaRep(); VM.updRep(.05); for(let s=0;s<3;s++){ VM.REP.x=VM.REP.c; VM.REP.sw=0; VM.picaRep(); VM.updRep(.05);} VM.REP.x=(VM.REP.c+.5)%1; VM.REP.sw=0; VM.picaRep(); VM.updRep(.05); return {post:VM.REP.post} })()"
+],
+[
+"t9_post_clavar",
+"1"
+],
+[
+"xpost3",
+"(()=>{ for(let s=0;s<5 && VM.REP.on;s++){ VM.REP.x=VM.REP.c; VM.REP.sw=0; VM.picaRep(); for(let i=0;i<20 && VM.REP.fi>0;i++) VM.updRep(.05);} VM.comencaFase('blanca'); VM.updRep(.05); for(let s=0;s<12 && VM.REP.on;s++){ VM.REP.x=(VM.REP.c+.5)%1; VM.REP.sw=0; VM.picaRep(); for(let i=0;i<20 && VM.REP.fi>0;i++) VM.updRep(.05);} for(let i=0;i<3;i++) VM.tick(.05); return {rep:VM.repDe('blanca'), mode:VM.mode} })()"
+],
+[
+"xmal",
+"(()=>{ const n=VM.npc('mestre'); VM.P.x=n.x+.4; VM.P.z=n.z+2.4; for(let i=0;i<5;i++) VM.tick(.05); VM.interact(); const l=[]; for(let i=0;i<8;i++){ VM.advDlg(); if(VM.DLG.on) l.push(document.getElementById('dlgT').textContent); VM.advDlg(); } for(let i=0;i<3;i++) VM.tick(.05); return {l, rep:VM.repDe('blanca'), gold:VM.P.gold, mat:VM.P.mat} })()"
+],
+[
+"xbe",
+"(()=>{ VM.comencaFase('blanca'); VM.updRep(.05); for(let s=0;s<12 && VM.REP.on;s++){ VM.REP.x=VM.REP.c; VM.REP.sw=0; VM.picaRep(); for(let i=0;i<20 && VM.REP.fi>0;i++) VM.updRep(.05);} const n=VM.npc('mestre'); VM.P.x=n.x+.4; VM.P.z=n.z+2.4; for(let i=0;i<5;i++) VM.tick(.05); VM.interact(); for(let i=0;i<20;i++){ VM.advDlg(); VM.advDlg(); } for(let i=0;i<3;i++) VM.tick(.05); return {gold:VM.P.gold, mat:VM.P.mat, rep:VM.repDe('blanca'), obj:VM.objLines(), espera:VM.mestreEspera()} })()"
+],
+[
+"xcorda",
+"(()=>{ const c=VM.compra('corda'); VM.interact(); for(let i=0;i<20;i++){ VM.advDlg(); VM.advDlg(); } for(let i=0;i<3;i++) VM.tick(.05); return {c, encarrec:VM.P.encarrec, gold:VM.P.gold, obj:VM.objLines()} })()"
+],
+[
+"xeina",
+"(()=>{ VM.P.gold+=40; const r=VM.compra('rascador'); VM.P.feina+=4; for(let i=0;i<3;i++) VM.tick(.05); return {r, eines:VM.P.eines, gold:VM.P.gold, est:[VM.estatBarca('blava'),VM.estatBarca('blanca')], vis:VM.BARQUES.map(b=>b.g.visible)} })()"
+],
+[
+"xvista2",
+"(()=>{ const B=VM.BARQUES[1]; VM.P.x=B.x+1.4; VM.P.z=B.z-2.6; VM.P.a=Math.atan2(B.z-VM.P.z,B.x-VM.P.x); VM.setYaw(VM.P.a-2.2); VM.setPitch(.4); for(let i=0;i<8;i++) VM.tick(.05); return {vis:VM.BARQUES.map(b=>b.g.visible), est:[VM.estatBarca('blava'),VM.estatBarca('blanca')]} })()"
+],
+[
+"t9_post_nova",
+"1"
+],
+[
+"xdesa",
+"(()=>{ VM.autosave(); VM.toTitle(); for(let i=0;i<3;i++) VM.tick(.05); VM.startGame(VM.loadSave()); for(let i=0;i<10;i++) VM.tick(.05); return {gold:VM.P.gold, eines:VM.P.eines, mat:VM.P.mat, rep:VM.P.rep, encarrec:VM.P.encarrec} })()"
+],
+[
+"xinv",
+"(()=>{ VM.openPanel('inv'); return 1 })()"
+],
+[
+"t9_inventari",
+"1"
+],
+[
+"xpeca",
+"(()=>{ VM.closePanel(); const P=VM.P; P.encarrec=3; P.peces=P.peces.filter(p=>p.r!=='travesser'); P.fusta=[{sp:'roure',q:40,l:4.3,v:1,f:P.feina}]; VM.comencaPeca('travesser', true); for(let i=0;i<6;i++) VM.tick(.05); let g=0; while(VM.SR.on && g++<40){ VM.SR.w=9; VM.SR.tard=1; VM.estira(0); for(let i=0;i<16;i++) VM.tick(.05); } for(let i=0;i<24;i++) VM.tick(.05); for(let i=0;i<14;i++){ VM.AX.cur=1; VM.tick(.05);} for(let i=0;i<200 && VM.AX.on;i++){ VM.AX.cur=1; VM.tick(.05);} for(let i=0;i<30;i++) VM.tick(.05); return {dlg:VM.DLG.on, txt:VM.DLG.lines, peces:VM.P.peces.length, obj:VM.objLines()} })()"
+],
+[
+"t9_peca_mal",
+"1"
+]
+]

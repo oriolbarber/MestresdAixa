@@ -3,7 +3,7 @@
    Illa 1, Sant Biel: platja, bosc de pins i roures i una drassana sense electricitat. Sense combat ni rellotge.
    ========================================================================== */
 const SAVE_KEY = 'mda_save', SAVE_OLD = 'mda_save_old', OPT_KEY = 'mda_opt', OPT_OLD = 'mda_opt_old', EXPORT_FILE = 'mestres-daixa-partida.json';
-const IT = {}, BOSS_LOOT = [], LEG_LOOT = [], SHOP = []; // objectes, botí i botiga: arribaran amb la T7 i la T9
+const IT = {}, BOSS_LOOT = [], LEG_LOOT = [], SHOP = []; // el motor els demana; la botiga del joc és pròpia (data/botiga.js, T9)
 // una sola «classe»: l'aprenent (no té vida ni energia que es gastin; el motor les demana igualment)
 const CL = { aprenent: { n: ['Aprenent', 'Aprendiz'], hp: 100, mp: 0, sp: 100, v: 4.6, c: 0xc8a35a } };
 // córrer amb Maj: velocitat (× la normal; arrossegant un tronc, una mica menys), energia que gasta i recupera per segon,
@@ -27,9 +27,9 @@ const SEGS = []; for (const p of PATHS) for (let i = 1; i < p.length; i++) SEGS.
 const WATERS = [{ x: 0, z: 0, r: 470, c: 0x0f4a5c, op: 0, dy: 0, map: 0x3a7fa0 }];
 const CLEAR = [[LOC.drassana.x, LOC.drassana.z, 40]];
 
-/* ----- Missions: conèixer el mestre i el bosc (T6), fer la fusta del rai (T7), serrar-ne les peces (T8); T9–T10 hi afegiran feines ----- */
+/* ----- Missions: conèixer el mestre i el bosc (T6), fer la fusta del rai (T7), serrar-ne les peces (T8), guanyar diners i comprar la corda (T9); T10 hi afegirà el muntatge ----- */
 // el mestre té alguna cosa a dir: la primera vegada, quan ja coneixes els arbres (encàrrec de la fusta) i quan la fusta és a punt
-const mestreEspera = () => P && (!P.parlat || (P.vistos.length >= 2 && !P.encarrec) || (P.encarrec === 1 && raiFet()) || (P.encarrec === 2 && algunSec()) || (P.encarrec === 3 && pecesFetes()));
+const mestreEspera = () => P && (!P.parlat || (P.vistos.length >= 2 && !P.encarrec) || (P.encarrec === 1 && raiFet()) || (P.encarrec === 2 && algunSec()) || (P.encarrec === 3 && pecesFetes()) || P.encarrec === 4 || !!barcaPerCobrar() || (P.encarrec === 5 && llestT9()));
 const npcMark = n => n.id === 'mestre' && mestreEspera();
 const objLines = () => {
   if (!P) return [];
@@ -43,8 +43,27 @@ const objLines = () => {
   if (P.encarrec === 3) {
     if (pecesFetes()) return [tr(['Digues al mestre que les peces del rai són a punt', 'Dile al maestro que las piezas de la balsa están listas'])];
     const pc = Object.keys(RECEPTES).map(r => tr(RECEPTES[r].n) + ' ' + Math.min(fetes(r), RECEPTES[r].cal) + ' / ' + RECEPTES[r].cal).join(' · ');
+    // una peça rebutjada (✘) gasta el tronc: si no en queda cap de l'espècie, cal talar-ne un altre
+    const sense = !P.banc && Object.keys(RECEPTES).find(r => fetes(r) < RECEPTES[r].cal && !P.fusta.some(f => f.sp === RECEPTES[r].sp));
+    if (sense) return [tr(['Et falta un tronc de ', 'Te falta un tronco de ']) + tr(FUSTA[RECEPTES[sense].sp].n).toLowerCase() + tr([': talla\'n un altre i porta\'l a la pila', ': tala otro y llévalo a la pila']), pc];
     return [P.banc ? tr(['Acaba la peça que tens als cavallets', 'Acaba la pieza que tienes en los caballetes']) : tr(['Serra les peces del rai als cavallets de la drassana', 'Sierra las piezas de la balsa en los caballetes del astillero']), pc];
   }
+  if (P.encarrec === 4) return [tr(['Les peces són a punt: parla amb el mestre', 'Las piezas están listas: habla con el maestro'])];
+  if (P.encarrec === 5) {
+    if (llestT9()) return [tr(['Digues al mestre que ja tens la corda i les barques adobades', 'Dile al maestro que ya tienes la cuerda y las barcas arregladas'])];
+    const L = [], c = barcaPerCobrar(), din = tr(['Diners: ', 'Dinero: ']) + pta(P.gold);
+    if (c) L.push(tr(['Torna al mestre: que revisi ', 'Vuelve al maestro: que revise ']) + nomBarca(c) + tr([' i te la pagui', ' y te la pague']));
+    const id = ['blava', 'blanca'].find(id => !repDe(id).n && estatBarca(id) === 'feina');
+    if (id && !c) {
+      const r = repDe(id), fs = fasesDe(id), mf = falta(id);
+      L.push(tr(['Repara ', 'Repara ']) + nomBarca(id) + tr([id === 'blava' ? ' (la barca blava)' : ' (la barca blanca)', id === 'blava' ? ' (la barca azul)' : ' (la barca blanca)']) + ': ' + fs.map((k, i) => (i < r.f ? '✔ ' : '') + tr(FASE_N[k])).join(' · '));
+      if (mf.length) L.push(tr(['Compra a la botiga (armari del cobert): ', 'Compra en la tienda (armario del cobertizo): ']) + mf.map(k => tr(BOTIGA[k].n).toLowerCase()).join(', '));
+    }
+    if (!P.mat.corda) L.push(tr(['Compra corda de cànem a la botiga', 'Compra cuerda de cáñamo en la tienda']) + ' · ' + din + ' / ' + pta(BOTIGA.corda.v));
+    else L.push(tr(['Corda del rai ✔', 'Cuerda de la balsa ✔']) + ' · ' + din);
+    return L;
+  }
+  if (P.encarrec === 6) return [tr(['Les peces i la corda del rai són a punt. Aviat el mestre t\'ensenyarà a muntar-lo.', 'Las piezas y la cuerda de la balsa están listas. Pronto el maestro te enseñará a montarla.']), tr(['Mentrestant, pots adobar barques per guanyar diners', 'Mientras, puedes arreglar barcas para ganar dinero']) + ' · ' + pta(P.gold)];
   return [tr(['Les peces del rai són a punt. Aviat el mestre t\'ensenyarà a muntar-lo.', 'Las piezas de la balsa están listas. Pronto el maestro te enseñará a montarla.'])];
 };
 // guia: el mestre, la pila (si arrossegues un tronc), el tronc a terra més a prop o l'arbre marcat més a prop de l'espècie que falta.
@@ -53,6 +72,12 @@ const target = () => {
   if (!P) return null;
   if (mestreEspera()) return { x: LOC.drassana.x - 6, z: LOC.drassana.z - 6, t: tr(['Mestre d\'aixa', 'Carpintero de ribera']) };
   if (P.encarrec === 3) return P.peces.length || P.banc ? null : { x: CAV.x, z: CAV.z - 1, t: tr(['Cavallets', 'Caballetes']) };
+  // T9: la primera barca, la primera vegada; i la botiga, només fins a la primera compra
+  if (P.encarrec === 5) {
+    const r = repDe('blava'); if (!r.n && !r.f) { const B = barcaDe('blava'); return { x: B.x, z: B.z, t: tr(B.n) }; }
+    const cal = !P.compres && ((!P.mat.corda && P.gold >= BOTIGA.corda.v) || (estatBarca('blanca') === 'feina' && falta('blanca').some(k => P.gold >= BOTIGA[k].v)));
+    return cal ? { x: DRP.armari.x, z: DRP.armari.z, t: tr(['Botiga del mestre', 'Tienda del maestro']) } : null;
+  }
   if (P.encarrec !== 1) return null;
   const primer = !P.fusta.length; // la pila i els troncs a terra, només fins que n'has portat un
   if (P.arr) return primer ? { x: PILA.x, z: PILA.z, t: tr(['Pila de troncs', 'Pila de troncos']) } : null;
