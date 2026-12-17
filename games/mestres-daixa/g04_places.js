@@ -93,8 +93,8 @@ const TXT_ARBRE = {
 };
 hook('near', () => {
   for (const m of MIRAR) if (hyp(m.x - P.x, m.z - P.z) < m.r) return { k: 'mirar', o: m, l: tr(['Mirar', 'Mirar']) + ' · ' + tr(m.n), fn: () => mirar(m.n, m.t) };
-  let best = null, bd = 2.6; for (const a of ARBRES) { const d = hyp(a.x - P.x, a.z - P.z); if (d < bd) { bd = d; best = a; } }
-  if (best) { const T = TXT_ARBRE[best.sp]; return { k: 'arbre', o: best, l: tr(['Mirar', 'Mirar']) + ' · ' + tr(T.n), fn: () => { mirar(T.n, T.t); if (!P.vistos.includes(best.sp)) { P.vistos.push(best.sp); if (P.vistos.length === 2) banner(tr(['Pins i roures', 'Pinos y robles']), tr(['Ja els saps distingir', 'Ya los sabes distinguir']), 3.5); } } }; }
+  let best = null, bd = 2.6; for (const a of ARBRES) { if (a.fet) continue; const d = hyp(a.x - P.x, a.z - P.z); if (d < bd) { bd = d; best = a; } }
+  if (best) { const T = TXT_ARBRE[best.sp], t = best.madur ? T.t.map((x, i) => x + [' Té una anella blanca: és prou gran per talar.', ' Tiene un anillo blanco: es bastante grande para talar.'][i]) : T.t; return { k: 'arbre', o: best, l: tr(['Mirar', 'Mirar']) + ' · ' + tr(T.n), fn: () => { mirar(T.n, t); if (!P.vistos.includes(best.sp)) { P.vistos.push(best.sp); if (P.vistos.length === 2) banner(tr(['Pins i roures', 'Pinos y robles']), tr(['Ja els saps distingir', 'Ya los sabes distinguir']), 3.5); } } }; }
   return null;
 });
 hook('playLate', () => { if (!DRP.sostre) return; const a = Math.abs(P.x - DRP.cobert.x) > 7.5 || Math.abs(P.z - DRP.cobert.z) > 5.5; for (const m of DRP.sostre) m.visible = a; });

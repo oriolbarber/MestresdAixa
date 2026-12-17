@@ -24,9 +24,28 @@ const SEGS = []; for (const p of PATHS) for (let i = 1; i < p.length; i++) SEGS.
 const WATERS = [{ x: 0, z: 0, r: 470, c: 0x0f4a5c, op: 0, dy: 0, map: 0x3a7fa0 }];
 const CLEAR = [[LOC.drassana.x, LOC.drassana.z, 40]];
 
-/* ----- Missions: de moment, conèixer el mestre i el bosc (T7–T10 hi afegiran feines) ----- */
-const npcMark = n => n.id === 'mestre' && P && !P.parlat;
-const objLines = () => !P ? [] : !P.parlat ? [tr(['Parla amb el mestre d\'aixa, a la drassana', 'Habla con el carpintero de ribera, en el astillero'])]
-  : [tr(['Explora l\'illa i aprèn a distingir pins i roures', 'Explora la isla y aprende a distinguir pinos y robles']), (P.vistos || []).length + ' / 2 ' + tr(['espècies mirades de prop', 'especies vistas de cerca'])];
-const target = () => P && !P.parlat ? { x: LOC.drassana.x - 6, z: LOC.drassana.z - 6, t: tr(['Mestre d\'aixa', 'Carpintero de ribera']) } : null;
+/* ----- Missions: conèixer el mestre i el bosc (T6), fer la fusta del rai (T7); T8–T10 hi afegiran feines ----- */
+// el mestre té alguna cosa a dir: la primera vegada, quan ja coneixes els arbres (encàrrec de la fusta) i quan la fusta és a punt
+const mestreEspera = () => P && (!P.parlat || (P.vistos.length >= 2 && !P.encarrec) || (P.encarrec === 1 && raiFet()));
+const npcMark = n => n.id === 'mestre' && mestreEspera();
+const objLines = () => {
+  if (!P) return [];
+  if (!P.parlat) return [tr(['Parla amb el mestre d\'aixa, a la drassana', 'Habla con el carpintero de ribera, en el astillero'])];
+  if (!P.encarrec && P.vistos.length < 2) return [tr(['Explora l\'illa i aprèn a distingir pins i roures', 'Explora la isla y aprende a distinguir pinos y robles']), P.vistos.length + ' / 2 ' + tr(['espècies mirades de prop', 'especies vistas de cerca'])];
+  if (!P.encarrec) return [tr(['Torna a la drassana: el mestre té feina per a tu', 'Vuelve al astillero: el maestro tiene trabajo para ti'])];
+  if (P.encarrec === 1 && raiFet()) return [tr(['Digues al mestre que ja tens la fusta del rai', 'Dile al maestro que ya tienes la madera de la balsa'])];
+  const c = comptaFusta(), fusta = tr(['Pi ', 'Pino ']) + Math.min(c.pi, RAI_FUSTA.pi) + ' / ' + RAI_FUSTA.pi + ' · ' + tr(['Roure ', 'Roble ']) + Math.min(c.roure, RAI_FUSTA.roure) + ' / ' + RAI_FUSTA.roure;
+  if (P.encarrec === 1) return [P.arr ? tr(['Arrossega el tronc fins a la pila de la drassana', 'Arrastra el tronco hasta la pila del astillero']) : tr(['Talla arbres marcats (anella blanca) i porta els troncs a la drassana', 'Tala árboles marcados (anillo blanco) y lleva los troncos al astillero']), fusta];
+  return [tr(['La fusta del rai s\'asseca a la pila. Mentrestant, replanta el bosc.', 'La madera de la balsa se seca en la pila. Mientras, replanta el bosque.'])];
+};
+// guia: el mestre, la pila (si arrossegues un tronc), el tronc a terra més a prop o l'arbre marcat més a prop de l'espècie que falta
+const target = () => {
+  if (!P) return null;
+  if (mestreEspera()) return { x: LOC.drassana.x - 6, z: LOC.drassana.z - 6, t: tr(['Mestre d\'aixa', 'Carpintero de ribera']) };
+  if (P.encarrec !== 1) return null;
+  if (P.arr) return { x: PILA.x, z: PILA.z, t: tr(['Pila de troncs', 'Pila de troncos']) };
+  if (P.troncs.length) { const t = mesAProp(P.troncs); return { x: t.x, z: t.z, t: tr(FUSTA[t.sp].tronc) }; }
+  const sp = comptaFusta().pi < RAI_FUSTA.pi ? 'pi' : 'roure', a = mesAProp(ARBRES.filter(a => a.madur && !a.fet && a.sp === sp));
+  return a ? { x: a.x, z: a.z, t: tr(FUSTA[sp].n) + tr([' marcat', ' marcado']) } : null;
+};
 const migrateSave = s => s && s.v === 3 && CL[s.cls] && PROTA[s.model] ? s : null;

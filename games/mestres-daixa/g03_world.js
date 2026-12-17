@@ -50,8 +50,8 @@ function arbreGeo(sp, v) {
   }
   return b.merged('m');
 }
-// tots els arbres de l'illa (la T7 els farà talar): { sp: 'pi' | 'roure', x, z, s }
-const ARBRES = [];
+// tots els arbres de l'illa: { k: índex, sp: 'pi' | 'roure', v: variant, x, z, s, it: instància, madur, o: obstacle, mk: anella } (la tala és a g07_tala.js)
+const ARBRES = [], ANELLA = {};
 function buildTrees() {
   const rnd = mulberry(1803), L = { pi0: [], pi1: [], roure0: [], roure1: [] }, mates = [], roques = [];
   for (let z = -300; z < 300; z += 6.5) for (let x = -300; x < 300; x += 6.5) {
@@ -61,11 +61,22 @@ function buildTrees() {
     if (r > dens) { if (r < dens + .03) mates.push([px, pz]); continue; }
     // els pins volen la terra baixa i sorrenca prop del mar; els roures, l'interior i les obagues més altes
     const pRoure = smooth(4, 9, h) * (bosc ? 1 : .6), sp = rnd() < pRoure ? 'roure' : 'pi', v = rnd() < .5 ? 0 : 1, s = .8 + rnd() * .45;
-    ARBRES.push({ sp, x: px, z: pz, s });
-    L[sp + v].push({ x: px, y: h - .15, z: pz, s, ry: rnd() * 6.3, c: new THREE.Color().setHSL(.1, .1, .5 + rnd() * .2).multiplyScalar(1.6) });
-    obst(px, pz, (sp === 'pi' ? .35 : .55) * s + .2, 't');
+    const it = { x: px, y: h - .15, z: pz, s, ry: rnd() * 6.3, c: new THREE.Color().setHSL(.1, .1, .5 + rnd() * .2).multiplyScalar(1.6) }, ro = (sp === 'pi' ? .35 : .55) * s + .2;
+    L[sp + v].push(it);
+    ARBRES.push({ k: ARBRES.length, sp, v, x: px, z: pz, s, it, madur: s >= MADUR, o: obst(px, pz, ro, 't'), or: ro });
   }
   for (const k in L) if (L[k].length) instChunks(arbreGeo(k.slice(0, -1), +k.slice(-1)), swayMat(k[0] === 'p' ? .012 : .02), L[k], true);
+  // els arbres madurs (els que es poden talar, T7) porten una anella de pintura blanca al tronc, a l'alçada del pit
+  const MK = [], M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E4 = new THREE.Euler();
+  for (const a of ARBRES) if (a.madur) {
+    const inc = a.sp === 'pi' ? .12 + a.v * .06 : 0, y = 1.3, rl = a.sp === 'pi' ? lerp(.3, .16, y / (6.4 + a.v * .8)) : lerp(.5, .32, y / (2.8 + a.v * .4));
+    const p = new THREE.Vector3(Math.sin(inc) * y, y, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), a.it.ry).multiplyScalar(a.s).add(new THREE.Vector3(a.x, a.it.y, a.z));
+    Q4.setFromEuler(E4.set(0, a.it.ry, 0)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -inc)));
+    a.mk = { x: p.x, y: p.y, z: p.z, s: a.s * (rl + .015) / .3, q: Q4.clone() }; MK.push(a.mk);
+  }
+  if (MK.length) { const g = new THREE.CylinderGeometry(.3, .3, .16, 9, 1, true), m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xf2efe6, side: THREE.DoubleSide }), MK.length);
+    MK.forEach((k, i) => { m.setMatrixAt(i, M4.compose(new THREE.Vector3(k.x, k.y, k.z), k.q, new THREE.Vector3(k.s, 1, k.s))); k.m = m; k.i = i; });
+    m.computeBoundingSphere(); sc.add(m); ANELLA.m = m; }
   const brnd = mulberry(77), ML = mates.map(([x, z]) => ({ x, y: H(x, z) - .1, z, s: .6 + brnd() * .5, ry: brnd() * 6.3, c: new THREE.Color().setHSL(.25, .2, .5).multiplyScalar(1.7) }));
   if (ML.length) instChunks(vegGeo('bush', brnd), swayMat(.03), ML, true);
   const RL = roques.map(([x, z]) => { const s = .5 + brnd() * 1.1; obst(x, z, s); return { x, y: H(x, z) - .2, z, s, ry: brnd() * 6.3, c: new THREE.Color(0xb8b0a0).multiplyScalar(1.2) }; });

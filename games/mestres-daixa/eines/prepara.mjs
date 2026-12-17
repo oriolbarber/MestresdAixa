@@ -32,5 +32,5 @@ await fes('outfits/Male_Peasant.glb', 'roba_pages.glb');
 await fes('characters/Superhero_Male.glb', 'cap_home.glb');
 for (const h of ['Hair_Beard', 'Hair_Long', 'Hair_Buzzed', 'Hair_SimpleParted']) await fes(`hair/${h}.glb`, h.toLowerCase() + '.glb');
 await fes('animations/UAL1.glb', 'anim1.glb', [nomesClips(['Idle_Loop', 'Walk_Loop', 'Fixing_Kneeling', 'Jog_Fwd_Loop', 'Idle_Talking_Loop'])]);
-await fes('animations/UAL2.glb', 'anim2.glb', [nomesClips(['TreeChopping_Loop', 'Farm_Harvest', 'Idle_FoldArms_Loop'])]);
+await fes('animations/UAL2.glb', 'anim2.glb', [nomesClips(['TreeChopping_Loop', 'Farm_Harvest', 'Idle_FoldArms_Loop', 'Farm_PlantSeed'])]);
 console.log('fet');
