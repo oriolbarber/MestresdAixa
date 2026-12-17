@@ -49,11 +49,12 @@ const pend = (x, z) => [(H(x + .5, z) - H(x - .5, z)), (H(x, z + .5) - H(x, z - 
 function updRodola(dt) {
   P.troncs.forEach((t, i) => {
     const [gx, gz] = pend(t.x, t.z), nx = -Math.sin(t.a), nz = Math.cos(t.a), g = gx * nx + gz * nz; // pendent de través
-    const v0 = t.v || 0; t.v = Math.abs(g) > PENDENT.rodola || v0 > 0 ? Math.max(0, v0 + (Math.abs(g) * 9.8 * .5 - PENDENT.frec) * dt) : 0;
+    const v0 = t.v || 0, sin = Math.abs(g) / Math.sqrt(1 + g * g); // velocitat al llarg del pendent (m/s)
+    t.v = Math.abs(g) > PENDENT.rodola || v0 > 0 ? clamp(v0 + (9.8 * sin / 1.5 - PENDENT.frec) * dt, 0, PENDENT.vmax) : 0;
     if (!t.v) { if (v0) { t.so = 0; autosave(); } return; }
-    const s = g > 0 ? -1 : 1, x2 = t.x + nx * s * t.v * dt, z2 = t.z + nz * s * t.v * dt;
+    const s = g > 0 ? -1 : 1, h = t.v * dt / Math.sqrt(1 + g * g), x2 = t.x + nx * s * h, z2 = t.z + nz * s * h; // h: avanç en planta
     if (H(x2, z2) < WL + .2 || !walkable(x2, z2)) { t.v = 0; t.so = 0; autosave(); return; }
-    t.x = x2; t.z = z2; t.gir = ((t.gir || 0) + s * t.v * dt / FUSTA[t.sp].r) % (PI * 2); posaATerra(BOSC.troncs[i], t);
+    t.x = x2; t.z = z2; t.gir = ((t.gir || 0) + s * t.v * dt / FUSTA[t.sp].r) % (PI * 2); // rodar sense lliscar: angle = distància / radi posaATerra(BOSC.troncs[i], t);
     if (Math.random() < dt * 8) spark(t.x, H(t.x, t.z) + .1, t.z, rr(-.3, .3), .4, rr(-.3, .3), 0xa89878, .3, .6, 0, 2);
     if (!t.so && t.v > 1) { t.so = 1; so('terra'); say(tr(['El tronc rodola pel pendent!', '¡El tronco rueda por la pendiente!']), 2); }
   });
@@ -218,7 +219,7 @@ function updArr(dt) {
   dx = A.rx - A.fx; dz = A.rz - A.fz; d = hyp(dx, dz) || 1; A.rx = A.fx + dx / d * l; A.rz = A.fz + dz / d * l;
   // en un vessant, la cua tira cap avall i el tronc rodola una mica sobre el seu eix
   { const mx = (A.fx + A.rx) / 2, mz = (A.fz + A.rz) / 2, [gx, gz] = pend(mx, mz), nx = -dz / d, nz = dx / d, g = gx * nx + gz * nz, s = g > 0 ? -1 : 1;
-    if (Math.abs(g) > .08) { const m = Math.min(Math.abs(g), .6) * PENDENT.deriva * dt; A.rx += nx * s * m; A.rz += nz * s * m; A.gir = (A.gir || 0) + s * m * 2 / r;
+    if (Math.abs(g) > .08) { const m = Math.min(Math.abs(g), .6) * PENDENT.deriva * dt; A.rx += nx * s * m; A.rz += nz * s * m; A.gir = (A.gir || 0) + s * m / r;
       dx = A.rx - A.fx; dz = A.rz - A.fz; d = hyp(dx, dz) || 1; A.rx = A.fx + dx / d * l; A.rz = A.fz + dz / d * l; } }
   // el tronc no travessa la pila: si algun punt hi entra, la cua es desplaça cap a fora (pel costat més proper) i es torna a ajustar
   const B = PILA.box; if (B) for (let it = 0; it < 3; it++) {
